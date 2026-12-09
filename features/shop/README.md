@@ -32,6 +32,15 @@ Por defecto la página del producto muestra solo el precio final (`settings.json
 
 > ⚠️ Este repo es público: `data/catalog.json` y `data/listado-raw.txt` exponen los costos mayoristas aunque el panel tenga `noindex`. El listado del proveedor dice “solo para distribuidores mayoristas”; si eso te preocupa, saca los costos del repo y deja solo precios de venta.
 
+## Modo cliente (panel)
+
+Para mostrarle el panel a un cliente sin que vea costos ni ganancia:
+
+- **Celular:** toca 5 veces seguidas el título “Shop”.
+- **Computador:** `Ctrl + Alt + C`.
+
+En modo cliente solo se ven precios de venta y el total del pedido (se ocultan costo, ganancia, rebaja y la configuración; si aplicaste rebaja, el precio mostrado ya la incluye). El mismo gesto lo desactiva. Se guarda en `sessionStorage`: sobrevive a recargas y se apaga al cerrar la pestaña. No es seguridad: los costos siguen en `data/catalog.json`.
+
 ## Mensajes de WhatsApp
 
 Editables en `settings.json → mensajes`. Variables: `{producto} {cantidad} {precio} {total} {items} {ciudad} {link}`.

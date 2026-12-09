@@ -28,7 +28,7 @@ input:focus,select:focus{outline:none;border-color:var(--acc)}
 
 /* ---------- Panel del dueño ---------- */
 .top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
-.top h1{margin:0;font-size:28px;letter-spacing:-.5px}
+.top h1{margin:0;font-size:28px;letter-spacing:-.5px;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .top h1 span{color:var(--acc)}
 .top p{margin:4px 0 0;color:var(--mut);font-size:14px}
 .cfg{font-family:var(--mono);font-size:12px;color:var(--mut);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;line-height:1.6}

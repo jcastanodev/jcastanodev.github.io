@@ -65,17 +65,16 @@
   // =====================================================================
   function viewDueno() {
     const KEY = 'shop-pedido-dueno';
+    // Modo cliente: oculta costos/ganancia. Se activa con gesto secreto y dura la sesión de la pestaña.
+    const MODO = 'shop-modo-cliente';
+    let cli = sessionStorage.getItem(MODO) === '1';
     let pedido = store.get(KEY, { items: [], rebaja: 0, ciudad: S.envio.gratisEn[0] });
     let q = '', cat = 'Todas', soloPrecio = false, soloDest = false;
     const cats = ['Todas', ...new Set(CAT.map((c) => c.categoria))];
     const tramos = S.ganancia.tramos.map((t) => `${t.porcentaje}%${t.hasta ? ' ≤' + fmt(t.hasta) : ' resto'}`).join(' · ');
 
     app.innerHTML = `<div class="wrap">
-      <div class="top">
-        <div><h1>Shop <span>·</span> panel de ventas</h1>
-          <p>${CAT.length} productos del listado · ${PROD.length} destacados con página propia</p></div>
-        <div class="cfg">ganancia: <b>${tramos}</b><br>mínimo/unidad <b>${fmt(S.ganancia.minimoPorUnidad)}</b> · piso tras rebaja <b>${fmt(S.ganancia.pisoTrasRebaja)}</b> · redondeo <b>${fmt(S.redondeo)}</b></div>
-      </div>
+      <div class="top" id="top"></div>
       <div class="layout">
         <main>
           <div class="search"><input id="q" type="search" placeholder="Buscar: monitor 24, epson, router, cámara…" autocomplete="off" autofocus>
@@ -91,6 +90,29 @@
     </div>`;
 
     const save = () => store.set(KEY, pedido);
+
+    function renderTop() {
+      document.title = cli ? 'Shop · catálogo | jcastanodev' : 'Shop · panel de ventas | jcastanodev';
+      $('#top').innerHTML = `<div><h1 id="ttl">Shop <span>·</span> ${cli ? 'catálogo' : 'panel de ventas'}</h1>
+          <p>${cli ? `${CAT.length} productos · 🚚 entrega gratis en ${esc(S.envio.gratisEn.join(', '))}` : `${CAT.length} productos del listado · ${PROD.length} destacados con página propia`}</p></div>
+        ${cli ? '' : `<div class="cfg">ganancia: <b>${tramos}</b><br>mínimo/unidad <b>${fmt(S.ganancia.minimoPorUnidad)}</b> · piso tras rebaja <b>${fmt(S.ganancia.pisoTrasRebaja)}</b> · redondeo <b>${fmt(S.redondeo)}</b></div>`}`;
+    }
+    function toggleModo() {
+      cli = !cli;
+      try { cli ? sessionStorage.setItem(MODO, '1') : sessionStorage.removeItem(MODO); } catch { /* sin storage */ }
+      renderTop(); renderList(); renderOrder();
+    }
+    // Gesto: 5 toques seguidos en el título, o Ctrl + Alt + C
+    let taps = 0, tapT = 0;
+    $('#top').addEventListener('click', (e) => {
+      if (!e.target.closest('#ttl')) return;
+      const now = Date.now(); taps = now - tapT < 700 ? taps + 1 : 1; tapT = now;
+      if (taps >= 5) { taps = 0; toggleModo(); }
+    });
+    if (!window._shopKey) {
+      window._shopKey = true;
+      document.addEventListener('keydown', (e) => { if (e.ctrlKey && e.altKey && e.code === 'KeyC') { e.preventDefault(); toggleModo(); } });
+    }
     const add = (id) => { const it = pedido.items.find((i) => i.id === id); it ? it.qty++ : pedido.items.push({ id, qty: 1 }); save(); renderOrder(); toast('Agregado al pedido'); };
 
     function renderList() {
@@ -111,7 +133,7 @@
           <div class="th ${im ? '' : 'no'}">${im ? `<img src="${esc(im)}" alt="" loading="lazy">` : '📦'}</div>
           <div class="nm"><b>${c.destacado ? '★ ' : ''}${esc(titleFor(c))}</b>
             <small>${esc(c.categoria)}${c.destacado ? ` · <a href="${BASE}/${c.destacado}/" target="_blank">/${esc(c.destacado)}</a>` : ''}</small>
-            <div class="money">${pr
+            <div class="money">${pr && cli ? `<span class="p">${fmt(pr.venta)}</span>` : pr
               ? `<span class="c">costo ${fmt(pr.costo)}</span><span class="g">+${fmt(pr.ganancia)} (${Math.round(pr.ganancia / pr.costo * 100)}%)</span><span class="p">venta ${fmt(pr.venta)}</span>`
               : '<span class="chip warn">sin precio · cotizar</span>'}</div>
           </div>
@@ -135,25 +157,25 @@
         if (p) { costo += p.costo * l.qty; venta += p.venta * l.qty; ganancia += p.ganancia * l.qty; base += p0.venta * l.qty; } else pendientes++;
         return `<div class="oi"><div>${esc(titleFor(l.it))}
             <div class="q"><button data-dec="${esc(l.id)}">−</button><span class="mono">${l.qty}</span><button data-inc="${esc(l.id)}">+</button></div></div>
-          <div class="pr">${p ? `${r ? `<s>${fmt(p0.venta)}</s><br>` : ''}${fmt(p.venta)} c/u<br><span class="mut">+${fmt(p.ganancia)}</span>` : 'a cotizar'}</div></div>`;
+          <div class="pr">${!p ? 'a cotizar' : cli ? `${fmt(p.venta)} c/u${l.qty > 1 ? `<br><span class="mut">${fmt(p.venta * l.qty)}</span>` : ''}` : `${r ? `<s>${fmt(p0.venta)}</s><br>` : ''}${fmt(p.venta)} c/u<br><span class="mut">+${fmt(p.ganancia)}</span>`}</div></div>`;
       }).join('');
       const msgItems = lines.map((l) => { const p = precio(l.it, r); return `• ${l.qty} x ${titleFor(l.it)} — ${p ? fmt(p.venta * l.qty) : 'a cotizar'}`; }).join('\n');
       const msg = fill(S.mensajes.cotizacionDueno, { items: msgItems, total: fmt(venta) + (pendientes ? ' + ítems a cotizar' : '') });
       $('#order').innerHTML = `<h2>Pedido <button class="btn sm" id="clr" ${lines.length ? '' : 'disabled'}>Vaciar</button></h2>
         ${lines.length ? rows : '<div class="empty">Busca productos y toca “+ Pedido”.</div>'}
-        <div class="reb"><label>Rebaja sobre tu ganancia <b>${r}%</b></label><input type="range" id="reb" min="0" max="100" step="5" value="${r}"></div>
+        ${cli ? '' : `<div class="reb"><label>Rebaja sobre tu ganancia <b>${r}%</b></label><input type="range" id="reb" min="0" max="100" step="5" value="${r}"></div>`}
         <div class="tot">
-          <span>Costo proveedor</span><span>${fmt(costo)}</span>
+          ${cli ? '' : `<span>Costo proveedor</span><span>${fmt(costo)}</span>
           <span>Tu ganancia</span><span class="g">${fmt(ganancia)}</span>
-          ${r ? `<span>Ahorro del cliente</span><span>${fmt(base - venta)}</span>` : ''}
-          <span>Total cliente</span><span class="big">${fmt(venta)}</span>
+          ${r ? `<span>Ahorro del cliente</span><span>${fmt(base - venta)}</span>` : ''}`}
+          <span>${cli ? 'Total' : 'Total cliente'}</span><span class="big">${fmt(venta)}</span>
         </div>
-        ${pendientes ? `<p class="note">${pendientes} ítem(s) sin precio: confirma con el proveedor antes de enviar.</p>` : ''}
+        ${pendientes ? `<p class="note">${cli ? `${pendientes} producto(s) con precio por confirmar.` : `${pendientes} ítem(s) sin precio: confirma con el proveedor antes de enviar.`}</p>` : ''}
         <div class="btns">
           <a class="btn wa big ${lines.length ? '' : 'dis'}" target="_blank" rel="noopener" href="${waAny(msg)}">Enviar cotización por WhatsApp</a>
           <button class="btn" id="cp" ${lines.length ? '' : 'disabled'}>Copiar cotización</button>
         </div>`;
-      $('#reb').oninput = (e) => { pedido.rebaja = +e.target.value; save(); renderOrder(); };
+      if ($('#reb')) $('#reb').oninput = (e) => { pedido.rebaja = +e.target.value; save(); renderOrder(); };
       $('#clr').onclick = () => { pedido.items = []; pedido.rebaja = 0; save(); renderOrder(); };
       $('#cp').onclick = () => copy(msg);
     }
@@ -173,7 +195,7 @@
       it.qty += i ? 1 : -1; if (it.qty <= 0) pedido.items = pedido.items.filter((x) => x !== it);
       save(); renderOrder();
     });
-    renderList(); renderOrder();
+    renderTop(); renderList(); renderOrder();
   }
 
   // =====================================================================
