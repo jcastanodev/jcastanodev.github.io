@@ -81,5 +81,12 @@
   "proj-arepas-type": "Proyecto personal · 2026",
   "proj-arepas-desc": "App Flutter para el inventario y los repartidores de una fábrica de arepas, con roles de **administrador y repartidor** y un mapa con la ubicación de los repartidores y los puntos de entrega. Backend en **AWS Amplify Gen 3** (Postgres, Better Auth y Data API compatible con PostgREST).",
   "proj-arepas-package": "Como Amplify Gen 3 no incluye SDK móvil, estoy construyendo un **paquete Dart reutilizable**, amplify_gen3_client.",
-  "proj-arepas-tests": "Pruebas unitarias y de widgets"
+  "proj-arepas-tests": "Pruebas unitarias y de widgets",
+  "proj-roomies-type": "Proyecto personal · App Android y Windows",
+  "proj-roomies-desc": "App para llevar los gastos entre roomies: **quién pagó, quién debe y cuánto tienes en cada bolsillo**. Espacios compartidos con código, pagos recurrentes, presupuestos por categoría y metas de ahorro.",
+  "proj-roomies-sync": "Funciona **sin nube ni cuentas**: cada dispositivo guarda su copia y se sincroniza cifrado por la Wi-Fi local.",
+  "proj-roomies-link": "Ver y descargar Roomies",
+  "proj-trepi-type": "Proyecto personal",
+  "proj-trepi-desc": "Plataforma que conecta tu agente de IA por **MCP** con tus redes, ads, inbox, web, ecommerce y marketplace, y te devuelve oportunidades para hacer crecer tu negocio. Diseñada para **negocios e independientes**.",
+  "proj-trepi-webhooks": "Recibe eventos en tiempo real por webhooks (mensajes, pedidos, leads), los analiza y se los entrega a tu agente."
 }

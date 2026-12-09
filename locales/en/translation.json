@@ -81,5 +81,12 @@
   "proj-arepas-type": "Personal project · 2026",
   "proj-arepas-desc": "Flutter app for an arepa factory's inventory and delivery drivers, with **admin and delivery-driver roles** and a map with driver locations and delivery points. Backend on **AWS Amplify Gen 3** (Postgres, Better Auth and a PostgREST-compatible Data API).",
   "proj-arepas-package": "Since Amplify Gen 3 ships no mobile SDK, I am building a **reusable Dart package**, amplify_gen3_client.",
-  "proj-arepas-tests": "Unit and widget tests"
+  "proj-arepas-tests": "Unit and widget tests",
+  "proj-roomies-type": "Personal project · Android and Windows app",
+  "proj-roomies-desc": "App to track shared expenses between roommates: **who paid, who owes and how much is in each wallet**. Spaces shared by code, recurring payments, category budgets and savings goals.",
+  "proj-roomies-sync": "Works **with no cloud and no accounts**: each device keeps its own copy and syncs, encrypted, over local Wi-Fi.",
+  "proj-roomies-link": "See and download Roomies",
+  "proj-trepi-type": "Personal project",
+  "proj-trepi-desc": "Platform that connects your AI agent through **MCP** to your social networks, ads, inbox, website, ecommerce and marketplace, and brings back opportunities to grow your business. Built for **businesses and independents**.",
+  "proj-trepi-webhooks": "Receives real-time events through webhooks (messages, orders, leads), analyzes them and hands them to your agent."
 }
