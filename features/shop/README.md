@@ -5,7 +5,7 @@ Catálogo de reventa de tecnología a partir del listado mayorista de **Punto Te
 | Ruta | Para quién | Qué hace |
 |---|---|---|
 | `/features/shop/` | Solo Juan (`noindex`) | Buscador de todo el listado, costo + ganancia + precio de venta, armar pedidos de varios productos, rebaja porcentual sobre la ganancia, cotización por WhatsApp. |
-| `/features/shop/<slug>/` | Clientes | Página de un producto destacado (foto, características, precio, desglose, pedir/cotizar por WhatsApp, pedido de varios productos). Tiene Open Graph para que el link se vea bonito en WhatsApp. Ej: `/features/shop/camara-ip-ranger/` |
+| `/features/shop/<slug>/` | Clientes | Página de un producto destacado (foto, características, precio, pedir/cotizar por WhatsApp, pedido de varios productos). Tiene Open Graph para que el link se vea bonito en WhatsApp. Ej: `/features/shop/camara-ip-ranger/` |
 | `/features/shop/item/?id=<id>` | Clientes | Igual que la anterior pero para **cualquier** ítem del listado que aún no es destacado (sin foto ni vista previa). El botón “🔗 Link” del panel la copia. |
 
 WhatsApp de pedidos: **323 488 9823** (`settings.json → whatsapp`).
@@ -25,12 +25,10 @@ venta    = redondear_arriba(costo + ganancia, redondeo)
 
 ## Transparencia con el cliente
 
-`settings.json → publico.mostrarDesglose: true` muestra en la página del producto:
+Por defecto la página del producto muestra solo el precio final (`settings.json → publico.mostrarDesglose: false`). Ponlo en `true` para mostrar además:
 
 - **Precio del producto** (lo que te cuesta)
 - **Servicio de entrega gratis y gestión** (tu ganancia)
-
-Ponlo en `false` si prefieres mostrar solo el precio final.
 
 > ⚠️ Este repo es público: `data/catalog.json` y `data/listado-raw.txt` exponen los costos mayoristas aunque el panel tenga `noindex`. El listado del proveedor dice “solo para distribuidores mayoristas”; si eso te preocupa, saca los costos del repo y deja solo precios de venta.
 

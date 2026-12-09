@@ -24,7 +24,7 @@
   },
 
   "publico": {
-    "mostrarDesglose": true,
+    "mostrarDesglose": false,
     "_mostrarDesglose": "true = en la página del producto el cliente ve 'precio del producto' + 'servicio de envío gratis'. false = solo ve el precio final.",
     "etiquetaCosto": "Precio del producto",
     "etiquetaGanancia": "Servicio de entrega gratis y gestión",
