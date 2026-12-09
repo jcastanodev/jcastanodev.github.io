@@ -65,9 +65,9 @@
   // =====================================================================
   function viewDueno() {
     const KEY = 'shop-pedido-dueno';
-    // Modo cliente: oculta costos/ganancia. Se activa con gesto secreto y dura la sesión de la pestaña.
-    const MODO = 'shop-modo-cliente';
-    let cli = sessionStorage.getItem(MODO) === '1';
+    // Por defecto: modo cliente (sin costos/ganancia). El gesto secreto activa el modo dueño y dura la sesión de la pestaña.
+    const MODO = 'shop-modo-dueno';
+    let cli = (() => { try { return sessionStorage.getItem(MODO) !== '1'; } catch { return true; } })();
     let pedido = store.get(KEY, { items: [], rebaja: 0, ciudad: S.envio.gratisEn[0] });
     let q = '', cat = 'Todas', soloPrecio = false, soloDest = false;
     const cats = ['Todas', ...new Set(CAT.map((c) => c.categoria))];
@@ -99,7 +99,7 @@
     }
     function toggleModo() {
       cli = !cli;
-      try { cli ? sessionStorage.setItem(MODO, '1') : sessionStorage.removeItem(MODO); } catch { /* sin storage */ }
+      try { cli ? sessionStorage.removeItem(MODO) : sessionStorage.setItem(MODO, '1'); } catch { /* sin storage */ }
       renderTop(); renderList(); renderOrder();
     }
     // Gesto: 5 toques seguidos en el título, o Ctrl + Alt + C
