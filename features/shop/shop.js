@@ -227,7 +227,7 @@
       }).join('')}</div></div>` : ''}
       <div class="foot">Precios en pesos colombianos, sujetos a disponibilidad. · <a href="https://wa.me/${S.whatsapp}">WhatsApp ${S.whatsapp.replace(/^57/, '')}</a></div>
     </div>
-    <div class="cartbar" id="cartbar"><div class="in"><div id="cartinfo"></div><div style="display:flex;gap:8px"><button class="btn sm" id="cartclr">Vaciar</button><a class="btn wa" id="cartsend" target="_blank" rel="noopener">Enviar pedido</a></div></div></div>`;
+    <div class="cartbar" id="cartbar"><div class="cartlist" id="cartlist"></div><div class="in"><button class="carttgl" id="carttgl" aria-expanded="false"><span id="cartinfo"></span><span class="arr">▴</span></button><div class="cartbtns"><button class="btn sm" id="cartclr">Vaciar</button><a class="btn wa" id="cartsend" target="_blank" rel="noopener">Enviar pedido</a></div></div></div>`;
 
     const updBuy = () => {
       const tpl = pr ? S.mensajes.pedirProducto : S.mensajes.cotizarProducto;
@@ -238,10 +238,20 @@
       store.set(KEY, cart);
       const lines = cart.map((c) => ({ ...c, it: BY_ID[c.id] })).filter((l) => l.it && precio(l.it));
       const bar = $('#cartbar'); bar.classList.toggle('on', lines.length > 0);
-      if (!lines.length) return;
+      if (!lines.length) { bar.classList.remove('open'); return; }
       const total = lines.reduce((s, l) => s + precio(l.it).venta * l.qty, 0);
       const n = lines.reduce((s, l) => s + l.qty, 0);
-      $('#cartinfo').innerHTML = `Tu pedido: ${n} producto${n === 1 ? '' : 's'} · <b>${fmt(total)}</b>`;
+      $('#cartinfo').innerHTML = `Tu pedido: ${n} producto${n === 1 ? '' : 's'} · <b>${fmt(total)}</b> <u>${bar.classList.contains('open') ? 'Ocultar' : 'Ver'} detalle</u>`;
+      $('#cartlist').innerHTML = lines.map((l) => {
+        const v = precio(l.it).venta, im = imgOf(l.it);
+        return `<div class="ci">
+          <div class="th ${im ? '' : 'no'}">${im ? `<img src="${esc(im)}" alt="" loading="lazy">` : '📦'}</div>
+          <div class="nm"><a href="${esc(linkFor(l.it))}">${esc(titleFor(l.it))}</a><small>${fmt(v)} c/u</small></div>
+          <div class="qty sm"><button data-dec="${esc(l.id)}" aria-label="Quitar uno">−</button><span>${l.qty}</span><button data-inc="${esc(l.id)}" aria-label="Agregar uno">+</button></div>
+          <b>${fmt(v * l.qty)}</b>
+          <button class="rm" data-rm="${esc(l.id)}" aria-label="Eliminar">✕</button>
+        </div>`;
+      }).join('');
       const items = lines.map((l) => `• ${l.qty} x ${titleFor(l.it)} — ${fmt(precio(l.it).venta * l.qty)}`).join('\n');
       $('#cartsend').href = wa(fill(S.mensajes.pedidoVarios, { items, total: fmt(total), ciudad }));
     };
@@ -250,6 +260,15 @@
     $('#city').onchange = (e) => { ciudad = e.target.value; store.set('shop-ciudad', ciudad); updBuy(); updCart(); };
     if ($('#add')) $('#add').onclick = () => { const c = cart.find((x) => x.id === item.id); c ? (c.qty += qty) : cart.push({ id: item.id, qty }); updCart(); toast('Agregado a tu pedido'); };
     $('#cartclr').onclick = () => { cart = []; updCart(); };
+    $('#carttgl').onclick = () => { const o = $('#cartbar').classList.toggle('open'); $('#carttgl').setAttribute('aria-expanded', o); updCart(); };
+    $('#cartlist').onclick = (e) => {
+      const b = e.target.closest('[data-inc],[data-dec],[data-rm]'); if (!b) return;
+      const id = b.dataset.inc || b.dataset.dec || b.dataset.rm;
+      const c = cart.find((x) => x.id === id); if (!c) return;
+      c.qty += b.dataset.inc ? 1 : b.dataset.dec ? -1 : -c.qty;
+      if (c.qty <= 0) cart = cart.filter((x) => x !== c);
+      updCart();
+    };
     updBuy(); updCart();
   }
 

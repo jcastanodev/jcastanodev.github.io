@@ -117,8 +117,28 @@ input:focus,select:focus{outline:none;border-color:var(--acc)}
 .cartbar{position:fixed;left:0;right:0;bottom:0;background:rgba(20,24,33,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:12px 18px;display:none;z-index:40}
 .cartbar.on{display:block}
 .cartbar .in{max-width:1180px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.cartbar .in div{font-size:14px}
 .cartbar .in b{font-family:var(--mono);color:var(--acc)}
+.carttgl{background:none;border:0;color:var(--txt);font:inherit;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:8px;padding:4px 0;text-align:left}
+.carttgl u{color:var(--mut);font-size:12px;text-underline-offset:3px}
+.carttgl .arr{color:var(--mut);transition:transform .2s}
+.cartbar.open .carttgl .arr{transform:rotate(180deg)}
+.cartbtns{display:flex;gap:8px}
+.cartlist{display:none;max-width:1180px;margin:0 auto 12px;max-height:min(50vh,360px);overflow:auto;border-bottom:1px solid var(--line);padding-bottom:8px}
+.cartbar.open .cartlist{display:block}
+.ci{display:grid;grid-template-columns:44px 1fr auto auto auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.ci:first-child{border-top:0}
+.ci .th{width:44px;height:44px;background:#fff;border-radius:9px;display:grid;place-items:center;padding:4px;overflow:hidden}
+.ci .th.no{background:var(--panel);font-size:20px}
+.ci .th img{max-width:100%;max-height:100%;object-fit:contain}
+.ci .nm{min-width:0;font-size:14px}
+.ci .nm a{color:var(--txt);text-decoration:none;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ci .nm a:hover{color:var(--acc)}
+.ci .nm small{color:var(--mut);font-family:var(--mono);font-size:12px}
+.ci b{font-family:var(--mono);color:var(--acc);font-size:14px;min-width:96px;text-align:right}
+.ci .qty.sm button{width:28px;height:28px;font-size:16px}
+.ci .rm{background:none;border:0;color:var(--mut);cursor:pointer;font-size:14px;padding:6px}
+.ci .rm:hover{color:var(--warn)}
+@media (max-width:560px){.ci{grid-template-columns:40px 1fr auto;row-gap:6px}.ci .qty{grid-column:2}.ci b{grid-column:3;grid-row:1}.ci .rm{grid-column:3;grid-row:2;justify-self:end}}
 .foot{margin-top:40px;color:var(--mut);font-size:12px;text-align:center}
 .dis{pointer-events:none;opacity:.45}
 .search select{max-width:280px}
