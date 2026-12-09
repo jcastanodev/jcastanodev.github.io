@@ -34,17 +34,6 @@
   <link rel="preload" href="assets/profile1.gif" as="image" />
   <link rel="preload" href="assets/profile2.gif" as="image" />
   <link rel="preload" href="assets/profile3.gif" as="image" />
-  <script src="https://cdn.jsdelivr.net/npm/appwrite@16.1.0"></script>
-  <script>
-    (async () => {
-      const { Client, Account } = Appwrite;
-      const client = new Client();
-      client.setProject('67bddedf002ffdbcc6cb');
-      const account = new Account(client);
-      const result = await account.get();
-      console.log("appwrite account", result);
-    })();
-  </script>
 </head>
 
 <body class="flex flex-col w-full h-full overflow-x-auto overflow-y-auto bg-black min-w-80" style="min-width: 310px">
