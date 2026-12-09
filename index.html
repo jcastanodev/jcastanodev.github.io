@@ -57,11 +57,11 @@
     <div class="container flex items-center justify-between max-w-lg p-2 mx-auto md:max-w-7xl">
       <div class="flex items-center">
         <a href="https://jcastanodev.github.io/">
-          <img src="./assets/icon.png" alt="icon" class="w-12 p-1 mr-4 bg-white rounded-full" />
+          <img src="./assets/icon.png" alt="jcastanodev - inicio" class="w-12 p-1 mr-4 bg-white rounded-full" />
         </a>
       </div>
       <div>
-        <select id="language-select"
+        <select id="language-select" aria-label="Idioma"
           class="px-3 py-2 text-black bg-white rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
           <option value="en">English</option>
           <option value="es">Español</option>
@@ -87,9 +87,9 @@
                     -webkit-filter: blur(8px);
                   "></div>
               <div class="relative p-1 group">
-                <img id="profile-image" src="./assets/profile2.gif" alt="profile" class="w-full rounded-full"
+                <img id="profile-image" src="./assets/profile2.gif" alt="Juan Camilo Castaño" class="w-full rounded-full"
                   style="filter: blur(0px); -webkit-filter: blur(0px)" />
-                <img src="./assets/profile.png" alt="profile"
+                <img src="./assets/profile.png" alt=""
                   class="w-[90%] rounded-full absolute top-[5%] left-[5%] transition-all duration-500" />
                 <div id="next-profile-image-button"
                   class="absolute top-0 bottom-0 left-0 right-0 flex rounded-full opacity-0 cursor-pointer">
@@ -115,48 +115,48 @@
             <div class="mt-4">
               <ul>
                 <li>
-                  <a target="_blank" href="mailto:jcastanodev@gmail.com" class="hover:underline">
+                  <a target="_blank" rel="noopener" href="mailto:jcastanodev@gmail.com" class="hover:underline">
                     <span>
                       <i class="mr-4 fas fa-envelope"></i>jcastanodev@gmail.com
                     </span>
                   </a>
                 </li>
                 <li class="flex mt-2">
-                  <a target="_blank" href="tel:+573334012556" class="hover:underline">
+                  <a target="_blank" rel="noopener" href="tel:+573334012556" class="hover:underline" aria-label="Llamar">
                     <i class="fa-solid fa-phone"></i>
                   </a>
                   <span class="mx-2">|</span>
-                  <a target="_blank" href="https://wa.me/573334012556" class="hover:underline">
+                  <a target="_blank" rel="noopener" href="https://wa.me/573334012556" class="hover:underline">
                     <i class="mr-4 fa-brands fa-whatsapp"></i>3334012556
                   </a>
                 </li>
                 <li class="mt-2">
-                  <a target="_blank" href="https://jcastanodev.github.io/" class="hover:underline">
+                  <a target="_blank" rel="noopener" href="https://jcastanodev.github.io/" class="hover:underline">
                     <i class="mr-4 fas fa-globe"></i>Web
                   </a>
                 </li>
                 <li class="mt-2">
-                  <a target="_blank" href="https://www.facebook.com/jcastanodev" class="hover:underline">
+                  <a target="_blank" rel="noopener" href="https://www.facebook.com/jcastanodev" class="hover:underline">
                     <i class="mr-4 fab fa-facebook-f"></i>Facebook
                   </a>
                 </li>
                 <li class="mt-2">
-                  <a target="_blank" href="https://www.instagram.com/jcastanodev" class="hover:underline">
+                  <a target="_blank" rel="noopener" href="https://www.instagram.com/jcastanodev" class="hover:underline">
                     <i class="mr-4 fab fa-instagram"></i>Instagram
                   </a>
                 </li>
                 <li class="mt-2">
-                  <a target="_blank" href="https://x.com/jcastanodev" class="hover:underline">
+                  <a target="_blank" rel="noopener" href="https://x.com/jcastanodev" class="hover:underline">
                     <i class="mr-4 fab fa-twitter"></i>X (Twitter)
                   </a>
                 </li>
                 <li class="mt-2">
-                  <a target="_blank" href="https://www.linkedin.com/in/jcastanodev" class="hover:underline">
+                  <a target="_blank" rel="noopener" href="https://www.linkedin.com/in/jcastanodev" class="hover:underline">
                     <i class="mr-4 fab fa-linkedin-in"></i>LinkedIn
                   </a>
                 </li>
                 <li class="mt-2">
-                  <a target="_blank" href="https://github.com/jcastanodev" class="hover:underline">
+                  <a target="_blank" rel="noopener" href="https://github.com/jcastanodev" class="hover:underline">
                     <i class="mr-4 fa-brands fa-github"></i>GitHub
                   </a>
                 </li>
@@ -170,14 +170,14 @@
               cursor: pointer;
               transition: max-height 0.5s ease-in-out;
             ">
-              <img src="https://ghchart.rshah.org/jcastanodev" alt="github-activity" class="w-full p-3 bg-white rounded-lg" />
+              <img src="https://ghchart.rshah.org/jcastanodev" alt="Actividad de Juan Camilo Castaño en GitHub" class="w-full p-3 bg-white rounded-lg" />
             </div>
           </div>
         </div>
         <div class="w-full max-w-lg my-auto md:max-w-max md:flex-1">
-          <h2 class="text-3xl text-center font-bold text-white" data-i18n="hello">
+          <h1 class="text-3xl text-center font-bold text-white" data-i18n="hello">
             ¡Hola! Soy Juan Camilo Castaño
-          </h2>
+          </h1>
           <span id="short-presentation-text" data-i18n="short-presentation" class="hidden"></span>
           <span id="full-presentation-text" data-i18n="presentation" class="hidden"></span>
           <p id="presentation-text" class="mt-4 text-white" data-i18n="short-presentation"
@@ -245,9 +245,9 @@
               <p class="mt-2 text-sm text-gray-400">Flutter | Dart | AWS Amplify Gen 3 | Postgres | Clean Architecture | <span data-i18n="proj-arepas-tests">Pruebas unitarias y de widgets</span> | GitHub Actions CI</p>
             </article>
           </section>
-          <h3 class="mt-10 text-xl text-center text-gradient" data-i18n="welcome">
+          <p class="mt-10 text-xl text-center text-gradient" data-i18n="welcome">
             ¡Bienvenido a mi espacio digital!
-          </h3>
+          </p>
           <div class="mt-10 trepi-section">
             <button type="button" id="trepi-open" class="trepi-cta" aria-haspopup="dialog">
               <span data-i18n="trepi-cta">Conoce Trepi</span><i class="fa-solid fa-arrow-right"></i>
