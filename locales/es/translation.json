@@ -76,5 +76,10 @@
   "edu-platzi": "Arquitectura de software, Platzi (2023)",
   "edu-santander": "Google: IA y productividad, Santander Open Academy (2024)",
   "edu-lasan": "Técnico en sistemas, LASAN (2013)",
-  "edu-languages": "Idiomas: español nativo, inglés B1"
+  "edu-languages": "Idiomas: español nativo, inglés B1",
+  "proj-arepas-status": "En construcción",
+  "proj-arepas-type": "Proyecto personal · 2026",
+  "proj-arepas-desc": "App Flutter para el inventario y los repartidores de una fábrica de arepas, con roles de **administrador y repartidor** y un mapa con la ubicación de los repartidores y los puntos de entrega. Backend en **AWS Amplify Gen 3** (Postgres, Better Auth y Data API compatible con PostgREST).",
+  "proj-arepas-package": "Como Amplify Gen 3 no incluye SDK móvil, estoy construyendo un **paquete Dart reutilizable**, amplify_gen3_client.",
+  "proj-arepas-tests": "Pruebas unitarias y de widgets"
 }

@@ -76,5 +76,10 @@
   "edu-platzi": "Software architecture, Platzi (2023)",
   "edu-santander": "Google: AI and productivity, Santander Open Academy (2024)",
   "edu-lasan": "Systems technician, LASAN (2013)",
-  "edu-languages": "Languages: native Spanish, English B1"
+  "edu-languages": "Languages: native Spanish, English B1",
+  "proj-arepas-status": "In progress",
+  "proj-arepas-type": "Personal project · 2026",
+  "proj-arepas-desc": "Flutter app for an arepa factory's inventory and delivery drivers, with **admin and delivery-driver roles** and a map with driver locations and delivery points. Backend on **AWS Amplify Gen 3** (Postgres, Better Auth and a PostgREST-compatible Data API).",
+  "proj-arepas-package": "Since Amplify Gen 3 ships no mobile SDK, I am building a **reusable Dart package**, amplify_gen3_client.",
+  "proj-arepas-tests": "Unit and widget tests"
 }
