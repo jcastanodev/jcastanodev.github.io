@@ -12,6 +12,8 @@ i18next
     },
     backend: {
       loadPath: '/locales/{{lng}}/{{ns}}.json',
+      // Bump on every translation change so browsers skip the cached JSON.
+      queryStringParams: { v: '3' },
     },
     interpolation: { escapeValue: false },
   })
