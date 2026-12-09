@@ -27,7 +27,6 @@
   <link rel="alternate" hreflang="en" href="https://jcastanodev.github.io/en/" />
   <link rel="shortcut icon" href="../assets/favicon.ico" type="image/x-icon" />
   <link href="../tailwind.css?v=2" rel="stylesheet" />
-  <link href="../css/trepi.css?v=13" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A=="
     crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -220,101 +219,6 @@
               <p class="mt-2 text-sm text-gray-400">Flutter | Dart | AWS Amplify Gen 3 | Postgres | Clean Architecture | <span data-i18n="proj-arepas-tests">Unit and widget tests</span> | GitHub Actions CI</p>
             </article>
           </section>
-          <p class="mt-10 text-xl text-center text-gradient" data-i18n="welcome">
-            ¡Welcome to my digital space!
-          </p>
-          <div class="mt-10 trepi-section">
-            <button type="button" id="trepi-open" class="trepi-cta" aria-haspopup="dialog">
-              <span data-i18n="trepi-cta">Meet Trepi</span><i class="fa-solid fa-arrow-right"></i>
-            </button>
-          </div>
-          <dialog id="trepi-modal" class="trepi-modal" aria-labelledby="trepi-modal-title">
-            <div class="trepi-modal-body">
-              <button type="button" class="trepi-close"><span aria-hidden="true">&times;</span><span class="trepi-sr" data-i18n="trepi-close">Close</span></button>
-              <div class="trepi-modal-content">
-            <h2 id="trepi-modal-title" class="trepi-reveal">Trepi</h2>
-            <p class="mt-4 trepi-reveal" data-i18n="trepi-intro">Your AI agent + MCP with Trepi: it supports your business or work and finds opportunities to grow it. Built for **businesses and freelancers**.</p>
-            <div class="t3d-fit" role="img" aria-label="Diagram: the client's AI agent connects through MCP to Trepi, which manages social media, ads, inbox, web, ecommerce and marketplace, and sends business opportunities back.">
-              <div class="t3d-stage" aria-hidden="true">
-                <div class="t3d-sway"><div class="t3d-tilt">
-                  <div class="t3d-floor"></div>
-                  <svg class="t3d-back" viewBox="0 0 480 600">
-                    <path id="t3d-back-path" class="link" d="M370 295 H440 V45 H340" />
-                    <text x="462" y="170" transform="rotate(90 462 170)" data-i18n="trepi-opportunities">Opportunities</text>
-                    <circle class="pk" r="5" cx="0" cy="0" />
-                    <circle class="pk" r="5" cx="0" cy="0" />
-                  </svg>
-                  <div class="t3d-beam" style="left:240px;top:80px;height:56px"><i class="pk"></i></div>
-                  <div class="t3d-beam" style="left:240px;top:204px;height:46px"><i class="pk"></i></div>
-                  <div class="t3d-beam" style="left:240px;top:340px;height:60px"><i class="pk"></i></div>
-                  <div class="t3d-card t3d-agent"><i class="ex" style="--n:1"></i><i class="ex" style="--n:2"></i><i class="ex" style="--n:3"></i><i class="ex" style="--n:4"></i><i class="ex" style="--n:5"></i><i class="ex" style="--n:6"></i><div class="face"></div>
-                    <div class="txt"><div class="t3d-title" data-i18n="trepi-agent">Your AI agent</div><div class="t3d-sub" data-i18n="trepi-agent-sub">the one you already use</div></div>
-                  </div>
-                  <div class="t3d-ring"><i class="r3"></i><i class="r1"></i><i class="r2"></i><div class="core">MCP</div></div>
-                  <div class="t3d-card t3d-trepi"><i class="ex" style="--n:1"></i><i class="ex" style="--n:2"></i><i class="ex" style="--n:3"></i><i class="ex" style="--n:4"></i><i class="ex" style="--n:5"></i><i class="ex" style="--n:6"></i><div class="face"></div>
-                    <div class="txt"><div class="t3d-title">Trepi</div><div class="t3d-sub" data-i18n="trepi-trepi-sub">Business opportunities for everyone</div></div>
-                  </div>
-                  <div class="t3d-plate"><div class="slab"></div>
-                  <div class="t3d-chip" style="left:20px;top:20px"><div class="in" data-i18n="trepi-social">Social</div></div>
-                  <div class="t3d-chip" style="left:165px;top:20px"><div class="in">Ads</div></div>
-                  <div class="t3d-chip" style="left:310px;top:20px"><div class="in">Inbox</div></div>
-                  <div class="t3d-chip" style="left:20px;top:80px"><div class="in">Web</div></div>
-                  <div class="t3d-chip" style="left:165px;top:80px"><div class="in">Ecommerce</div></div>
-                  <div class="t3d-chip" style="left:310px;top:80px"><div class="in">Marketplace</div></div>
-                  </div>
-                </div></div>
-              </div>
-            </div>
-            <div class="t3x trepi-reveal">
-              <div class="t3x-stem"></div>
-              <button type="button" class="t3x-btn" aria-expanded="true" aria-controls="t3x-panel">
-                <span class="t3x-plus"><i class="t3x-ring"></i></span>
-                <span data-i18n="trepi-more-label">Integrations and webhooks</span>
-              </button>
-              <div id="t3x-panel" class="t3x-panel"><div class="t3x-inner">
-                <div class="trepi-card t3x-card">
-                  <h3 class="text-xl font-bold text-white"><i class="fa-solid fa-bolt" style="color:#f2cc6f"></i> <span data-i18n="trepi-webhooks-title">Webhooks</span></h3>
-                  <p class="mt-2" data-i18n="trepi-webhooks-desc">Receive real-time events from your platforms (messages, orders, leads). Trepi analyzes them and delivers them to your AI agent through MCP.</p>
-                  <div class="t3x-flow">
-                    <span class="t3x-step" data-i18n="trepi-step-platform">Your platform</span><i class="t3x-arrow"></i>
-                    <span class="t3x-step t3x-step-hot">Webhook</span><i class="t3x-arrow"></i>
-                    <span class="t3x-step t3x-step-trepi">Trepi</span><i class="t3x-arrow"></i>
-                    <span class="t3x-step" data-i18n="trepi-step-agent">AI agent</span>
-                  </div>
-                  <pre class="t3x-code"><span class="ln"><span class="c1">POST</span> /webhooks/trepi</span><span class="ln">{ "event": "message.received",</span><span class="ln">  "channel": "instagram" }</span><span class="ln"><span class="c2">200 OK</span> <em data-i18n="trepi-code-badge">Opportunity detected</em></span></pre>
-                </div>
-                <h3 class="mt-6 text-center text-xl font-bold text-white t3x-title" data-i18n="trepi-integrations-title">Connects to all your platforms</h3>
-                <div class="t3i" role="img" aria-label="Connects to all your platforms">
-                  <svg viewBox="0 0 480 600" aria-hidden="true"><path class="t3i-cloud" d="M240.0 334.0 A45.2 45.2 0 0 1 312.5 341.1 A41.5 41.5 0 0 1 376.3 361.6 A35.2 35.2 0 0 1 423.6 393.0 A28.5 28.5 0 0 1 448.8 431.5 A25.4 25.4 0 0 1 448.8 472.5 A28.5 28.5 0 0 1 423.6 511.0 A35.2 35.2 0 0 1 376.3 542.4 A41.5 41.5 0 0 1 312.5 562.9 A45.2 45.2 0 0 1 240.0 570.0 A45.2 45.2 0 0 1 167.5 562.9 A41.5 41.5 0 0 1 103.7 542.4 A35.2 35.2 0 0 1 56.4 511.0 A28.5 28.5 0 0 1 31.2 472.5 A25.4 25.4 0 0 1 31.2 431.5 A28.5 28.5 0 0 1 56.4 393.0 A35.2 35.2 0 0 1 103.7 361.6 A41.5 41.5 0 0 1 167.5 341.1 A45.2 45.2 0 0 1 240.0 334.0 Z" /><path class="t3i-line" d="M240 68 L240 184" pathLength="1" /><path class="t3i-line" d="M240 276 L240 326" pathLength="1" /><circle class="t3i-pk" r="4.5" cx="0" cy="0" /><circle class="t3i-pk" r="4.5" cx="0" cy="0" /></svg>
-                  <div class="t3i-agent" style="left:50%;top:6.67%"><i class="fa-solid fa-robot"></i><span data-i18n="trepi-ai-node">Your AI agent</span></div>
-                  <div class="t3i-badge" style="left:50%;top:21.33%">MCP</div>
-                  <div class="t3i-hub">Trepi</div>
-                  <div class="t3i-badge t3i-badge-alt" style="left:50%;top:50.17%">Webhooks</div>
-                  <div class="t3i-cloudlabel" style="left:50%;top:61.33%"><i class="fa-solid fa-cloud"></i><span data-i18n="trepi-cloud">Your independent platforms</span></div>
-                  <div class="t3i-node" style="left:28.12%;top:70.67%"><i class="fa-brands fa-instagram"></i>Instagram</div><div class="t3i-node" style="left:50.00%;top:70.67%"><i class="fa-brands fa-facebook"></i>Facebook</div><div class="t3i-node" style="left:71.88%;top:70.67%"><i class="fa-brands fa-whatsapp"></i>WhatsApp</div><div class="t3i-node" style="left:28.12%;top:77.67%"><i class="fa-brands fa-tiktok"></i>TikTok</div><div class="t3i-node" style="left:50.00%;top:77.67%"><i class="fa-brands fa-google"></i>Google Ads</div><div class="t3i-node" style="left:71.88%;top:77.67%"><i class="fa-brands fa-shopify"></i>Shopify</div><div class="t3i-node" style="left:38.96%;top:84.67%"><i class="fa-brands fa-amazon"></i>Amazon</div><div class="t3i-node" style="left:61.04%;top:84.67%"><i class="fa-solid fa-envelope"></i>Gmail</div>
-                </div>
-              </div></div>
-            </div>
-            <div class="mt-6 trepi-card trepi-reveal">
-              <h3 class="text-2xl font-bold text-white">Trepidantes</h3>
-              <p class="mt-2" data-i18n="trepidantes-desc">A tool for freelancers: **invoice, plan, audit and complete tasks**. Very handy for anyone day to day, because we all need to track income and expenses, keep a to-do list, an agenda, contacts and social media.</p>
-              <div class="trepi-tags">
-                <span class="trepi-tag trepi-tag-accent" data-i18n="trepidantes-invoice">Invoice</span>
-                <span class="trepi-tag trepi-tag-accent" data-i18n="trepidantes-plan">Plan</span>
-                <span class="trepi-tag trepi-tag-accent" data-i18n="trepidantes-audit">Audit</span>
-                <span class="trepi-tag trepi-tag-accent" data-i18n="trepidantes-complete">Complete tasks</span>
-              </div>
-              <div class="trepi-tags">
-                <span class="trepi-tag" data-i18n="trepidantes-money">Income & expenses</span>
-                <span class="trepi-tag" data-i18n="trepidantes-todo">To-do list</span>
-                <span class="trepi-tag" data-i18n="trepidantes-agenda">Agenda</span>
-                <span class="trepi-tag" data-i18n="trepidantes-contacts">Contacts</span>
-                <span class="trepi-tag" data-i18n="trepidantes-social">Social media</span>
-              </div>
-            </div>
-                        </div>
-            </div>
-          </dialog>
         </div>
       </div>
     </section>
@@ -326,10 +230,6 @@
   <script src="./index.js?v=1"></script>
   <script src="../js/i18n.js"></script>
   <script src="../js/github-collapsable.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/MotionPathPlugin.min.js"></script>
-  <script src="../js/trepi-3d.js?v=14"></script>
 </body>
 
 </html>
