@@ -1,0 +1,2202 @@
+[
+ {
+  "id": "camara-ip-imou-ranger-2-ipc-k2en-3h1w-3mp-3-6mm-2k-interior",
+  "categoria": "CCTV",
+  "nombre": "CÁMARA IP IMOU RANGER 2 IPC-K2EN-3H1W - 3MP 3.6MM 2K - INTERIOR",
+  "costo": 110000,
+  "destacado": "camara-ip-ranger"
+ },
+ {
+  "id": "camara-domo-plastica-dahua-dh-hac-t1a21n-0280b-1080p-2mp-2-8mm",
+  "categoria": "CCTV",
+  "nombre": "CÁMARA DOMO PLÁSTICA DAHUA DH-HAC-T1A21N-0280B 1080P 2MP 2.8MM",
+  "costo": 55000
+ },
+ {
+  "id": "camara-tipo-bala-plastica-dahua-dh-hac-b1a21n-0280b-2mp-2-8mm",
+  "categoria": "CCTV",
+  "nombre": "CÁMARA TIPO BALA PLÁSTICA DAHUA DH-HAC-B1A21N-0280B 2MP 2.8MM",
+  "costo": 55000
+ },
+ {
+  "id": "dvr-dh-xvr1b04-i-dahua-4-canales-2mp",
+  "categoria": "CCTV",
+  "nombre": "DVR DH-XVR1B04-I DAHUA 4 CANALES 2MP",
+  "costo": 155000
+ },
+ {
+  "id": "dvr-dh-xvr1b08-i-dahua-8-canales-2mp",
+  "categoria": "CCTV",
+  "nombre": "DVR DH-XVR1B08-I DAHUA 8 CANALES 2MP",
+  "costo": 195000
+ },
+ {
+  "id": "cajas-de-paso-10x10-tornillo-plastico",
+  "categoria": "CCTV",
+  "nombre": "CAJAS DE PASO 10X10 TORNILLO PLÁSTICO",
+  "costo": 5500
+ },
+ {
+  "id": "bornera-presion-hembra",
+  "categoria": "CCTV",
+  "nombre": "BORNERA PRESIÓN HEMBRA",
+  "costo": 1000
+ },
+ {
+  "id": "bornera-presion-macho",
+  "categoria": "CCTV",
+  "nombre": "BORNERA PRESIÓN MACHO",
+  "costo": 1000
+ },
+ {
+  "id": "bornera-hembra",
+  "categoria": "CCTV",
+  "nombre": "BORNERA HEMBRA",
+  "costo": 1000
+ },
+ {
+  "id": "bornera-macho",
+  "categoria": "CCTV",
+  "nombre": "BORNERA MACHO",
+  "costo": 1000
+ },
+ {
+  "id": "video-balun-pasivo-5mp",
+  "categoria": "CCTV",
+  "nombre": "VIDEO BALUN PASIVO 5MP",
+  "costo": 6000
+ },
+ {
+  "id": "fuente-de-poder-12v-1a",
+  "categoria": "CCTV",
+  "nombre": "FUENTE DE PODER 12V 1A",
+  "costo": 6000
+ },
+ {
+  "id": "monitor-samsung-22-s3-essential-ls22f310eanxza-ips-led-fhd-120hz-hdmi-vga",
+  "categoria": "MONITORES / TELEVISORES / PROYECTORES",
+  "nombre": "MONITOR SAMSUNG 22\" S3 ESSENTIAL LS22F310EANXZA IPS LED FHD 120Hz HDMI/VGA",
+  "costo": 260000
+ },
+ {
+  "id": "monitor-samsung-24-s3-essential-ls24f320ganxza-ips-led-fhd-120hz-2-hdmi",
+  "categoria": "MONITORES / TELEVISORES / PROYECTORES",
+  "nombre": "MONITOR SAMSUNG 24\" S3 ESSENTIAL LS24F320GANXZA IPS LED FHD 120Hz 2 HDMI",
+  "costo": 330000,
+  "destacado": "monitor-samsung-24-s3"
+ },
+ {
+  "id": "monitor-lg-23-8-24u411a-b-ips-full-hd-hdmi-120hz",
+  "categoria": "MONITORES / TELEVISORES / PROYECTORES",
+  "nombre": "MONITOR LG 23.8\" 24U411A-B IPS FULL HD HDMI 120Hz",
+  "costo": 350000
+ },
+ {
+  "id": "monitor-lg-27-ips-full-hd-27u411a-b-vga-hdmi-120hz",
+  "categoria": "MONITORES / TELEVISORES / PROYECTORES",
+  "nombre": "MONITOR LG 27\" IPS FULL HD 27U411A-B VGA/HDMI 120Hz",
+  "costo": 510000,
+  "destacado": "monitor-lg-27-ips"
+ },
+ {
+  "id": "monitor-samsung-27-ls27f320ganxza-ips-led-fhd-120hz-hdmi-vga",
+  "categoria": "MONITORES / TELEVISORES / PROYECTORES",
+  "nombre": "MONITOR SAMSUNG 27\" LS27F320GANXZA IPS LED FHD 120Hz HDMI/VGA",
+  "costo": 480000
+ },
+ {
+  "id": "televisor-hisense-55-hi-qled-4k-smart-tv-55qd5sv",
+  "categoria": "MONITORES / TELEVISORES / PROYECTORES",
+  "nombre": "TELEVISOR HISENSE 55\" HI-QLED 4K SMART TV 55QD5SV",
+  "costo": 1720000,
+  "destacado": "tv-hisense-55-qd5"
+ },
+ {
+  "id": "televisor-hisense-65-hi-qled-4k-smart-tv-65qd5sv",
+  "categoria": "MONITORES / TELEVISORES / PROYECTORES",
+  "nombre": "TELEVISOR HISENSE 65\" HI-QLED 4K SMART TV 65QD5SV",
+  "costo": 2150000
+ },
+ {
+  "id": "cajon-monedero-grande-star-pos-410-40cm-5-billetes-8-monedas",
+  "categoria": "PUNTO DE VENTA - POS",
+  "nombre": "CAJÓN MONEDERO GRANDE STAR POS 410 (40CM) 5 BILLETES 8 MONEDAS",
+  "costo": 129000
+ },
+ {
+  "id": "impresora-pos-termica-digital-pos-e200i-usb-lan",
+  "categoria": "PUNTO DE VENTA - POS",
+  "nombre": "IMPRESORA POS TÉRMICA DIGITAL POS E200I USB / LAN",
+  "costo": 215000
+ },
+ {
+  "id": "fuente-de-poder-neotek",
+  "categoria": "FUENTES DE PODER",
+  "nombre": "FUENTE DE PODER NEOTEK",
+  "costo": 48000
+ },
+ {
+  "id": "fuente-de-poder-unitec",
+  "categoria": "FUENTES DE PODER",
+  "nombre": "FUENTE DE PODER UNITEC",
+  "costo": 48000
+ },
+ {
+  "id": "fuente-de-poder-unitec-550w-80-bronze",
+  "categoria": "FUENTES DE PODER",
+  "nombre": "FUENTE DE PODER UNITEC 550W 80+ BRONZE",
+  "costo": 150000
+ },
+ {
+  "id": "memoria-ram-portatil-ddr3-8gb-1600",
+  "categoria": "MEMORIAS RAM PC / PORTÁTIL",
+  "nombre": "MEMORIA RAM PORTÁTIL DDR3 8GB 1600",
+  "costo": null
+ },
+ {
+  "id": "memoria-ram-pc-ddr3-8gb-1600",
+  "categoria": "MEMORIAS RAM PC / PORTÁTIL",
+  "nombre": "MEMORIA RAM PC DDR3 8GB 1600",
+  "costo": 110000
+ },
+ {
+  "id": "memoria-ram-portatil-ddr4-8gb-3200",
+  "categoria": "MEMORIAS RAM PC / PORTÁTIL",
+  "nombre": "MEMORIA RAM PORTÁTIL DDR4 8GB 3200",
+  "costo": 250000
+ },
+ {
+  "id": "memoria-ram-pc-ddr4-8gb-3200",
+  "categoria": "MEMORIAS RAM PC / PORTÁTIL",
+  "nombre": "MEMORIA RAM PC DDR4 8GB 3200",
+  "costo": 220000
+ },
+ {
+  "id": "memoria-ram-pc-ddr4-8gb-3200-rgb",
+  "categoria": "MEMORIAS RAM PC / PORTÁTIL",
+  "nombre": "MEMORIA RAM PC DDR4 8GB 3200 RGB",
+  "costo": 299000
+ },
+ {
+  "id": "memoria-ram-pc-ddr4-16gb-3200",
+  "categoria": "MEMORIAS RAM PC / PORTÁTIL",
+  "nombre": "MEMORIA RAM PC DDR4 16GB 3200",
+  "costo": null
+ },
+ {
+  "id": "memoria-ram-portatil-ddr4-16gb-3200",
+  "categoria": "MEMORIAS RAM PC / PORTÁTIL",
+  "nombre": "MEMORIA RAM PORTÁTIL DDR4 16GB 3200",
+  "costo": null
+ },
+ {
+  "id": "splitter-argb-cooler-master-1-a-5",
+  "categoria": "VARIOS / PERIFÉRICOS GAMER",
+  "nombre": "SPLITTER ARGB COOLER MASTER 1 A 5",
+  "costo": 45000
+ },
+ {
+  "id": "mouse-gamer-omega-6d-negro-rojo",
+  "categoria": "VARIOS / PERIFÉRICOS GAMER",
+  "nombre": "MOUSE GAMER OMEGA 6D NEGRO/ROJO",
+  "costo": 30000
+ },
+ {
+  "id": "mouse-gamer-mechaglaze-mikuso-xm-604-7200-dpi-8-botones",
+  "categoria": "VARIOS / PERIFÉRICOS GAMER",
+  "nombre": "MOUSE GAMER MECHAGLAZE MIKUSO XM-604 7200 DPI 8 BOTONES",
+  "costo": 35000
+ },
+ {
+  "id": "mouse-gamer-mikuso-mos-x56u",
+  "categoria": "VARIOS / PERIFÉRICOS GAMER",
+  "nombre": "MOUSE GAMER MIKUSO MOS-X56U",
+  "costo": 35000
+ },
+ {
+  "id": "mouse-gamer-mikuso-xm-803",
+  "categoria": "VARIOS / PERIFÉRICOS GAMER",
+  "nombre": "MOUSE GAMER MIKUSO XM-803",
+  "costo": 38000
+ },
+ {
+  "id": "mouse-gamer-havit-inalambrico-ms-1038wb",
+  "categoria": "VARIOS / PERIFÉRICOS GAMER",
+  "nombre": "MOUSE GAMER HAVIT INALÁMBRICO MS-1038WB",
+  "costo": 77000
+ },
+ {
+  "id": "mouse-gamer-logitech-g502-negro",
+  "categoria": "VARIOS / PERIFÉRICOS GAMER",
+  "nombre": "MOUSE GAMER LOGITECH G502 NEGRO",
+  "costo": 199000
+ },
+ {
+  "id": "ssd-sata-attech-128gb",
+  "categoria": "SSD / DISCOS DUROS / DISCOS EXTERNOS",
+  "nombre": "SSD SATA ATTECH 128GB",
+  "costo": 120000
+ },
+ {
+  "id": "ssd-sata-attech-240gb",
+  "categoria": "SSD / DISCOS DUROS / DISCOS EXTERNOS",
+  "nombre": "SSD SATA ATTECH 240GB",
+  "costo": 170000
+ },
+ {
+  "id": "ssd-sata-attech-256gb",
+  "categoria": "SSD / DISCOS DUROS / DISCOS EXTERNOS",
+  "nombre": "SSD SATA ATTECH 256GB",
+  "costo": 180000
+ },
+ {
+  "id": "ssd-sata-attech-480gb",
+  "categoria": "SSD / DISCOS DUROS / DISCOS EXTERNOS",
+  "nombre": "SSD SATA ATTECH 480GB",
+  "costo": 260000
+ },
+ {
+  "id": "ssd-sata-attech-512gb",
+  "categoria": "SSD / DISCOS DUROS / DISCOS EXTERNOS",
+  "nombre": "SSD SATA ATTECH 512GB",
+  "costo": 290000
+ },
+ {
+  "id": "ssd-sata-kingston-960gb",
+  "categoria": "SSD / DISCOS DUROS / DISCOS EXTERNOS",
+  "nombre": "SSD SATA KINGSTON 960GB",
+  "costo": null
+ },
+ {
+  "id": "disco-duro-externo-adata-2tb-encauchetado-usado-pocas-horas-oem-3-meses-gtia",
+  "categoria": "SSD / DISCOS DUROS / DISCOS EXTERNOS",
+  "nombre": "DISCO DURO EXTERNO ADATA 2TB ENCAUCHETADO USADO POCAS HORAS OEM 3 MESES GTÍA",
+  "costo": 350000
+ },
+ {
+  "id": "lenovo-tab-one-tb305fu-8-7-hd-helio-g85-128gb-4gb-android-14-luna-grey-folio-cas",
+  "categoria": "TABLETS",
+  "nombre": "LENOVO TAB ONE TB305FU 8.7\" HD HELIO G85 128GB / 4GB ANDROID 14 LUNA GREY (FOLIO CASE)",
+  "costo": 515000
+ },
+ {
+  "id": "samsung-galaxy-tab-a9-sm-x115-8-7-wxga-64gb-4gb-android-13-wifi-4g-lte-graphite",
+  "categoria": "TABLETS",
+  "nombre": "SAMSUNG GALAXY TAB A9 SM-X115 8.7\" WXGA 64GB / 4GB ANDROID 13 WIFI + 4G LTE GRAPHITE",
+  "costo": 523000,
+  "destacado": "tablet-samsung-galaxy-tab-a9"
+ },
+ {
+  "id": "acer-aspire-go-15-ag15-71p-57kn-core-i5-13420h-512gb-ddr5-8gb-15-6-fhd-sin-s-o-m",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "ACER ASPIRE GO 15 AG15-71P-57KN CORE I5 13420H 512GB DDR5 8GB 15.6\" FHD SIN S.O. MIST GREEN",
+  "costo": null
+ },
+ {
+  "id": "lenovo-ideapad-slim-3-15amn8-ryzen-5-7520u-8gb-lpddr5-512gb-15-6-fhd-touch-sin-s",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "LENOVO IDEAPAD SLIM 3 15AMN8 RYZEN 5 7520U 8GB LPDDR5 512GB 15.6\" FHD TOUCH SIN S.O.",
+  "costo": 1849000,
+  "destacado": "portatil-lenovo-ideapad-slim-3"
+ },
+ {
+  "id": "lenovo-ideapad-slim-3-15irh10-core-i5-13420h-512gb-ddr5-8gb-15-3-wuxga-sin-s-o-s",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "LENOVO IDEAPAD SLIM 3 15IRH10 CORE I5 13420H 512GB DDR5 8GB 15.3\" WUXGA SIN S.O. SEAFOAM GREEN",
+  "costo": null
+ },
+ {
+  "id": "lenovo-v15-g4-amn-ryzen-5-7520u-512gb-ddr5-16gb-15-6-fhd-rj-45-freedos-arctic-gr",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "LENOVO V15 G4 AMN RYZEN 5 7520U 512GB DDR5 16GB 15.6\" FHD RJ-45 FREEDOS ARCTIC GREY",
+  "costo": null
+ },
+ {
+  "id": "lenovo-ideapad-slim-3-15irh10-core-i5-13420h-512gb-ddr5-24gb-15-3-wuxga-sin-s-o",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "LENOVO IDEAPAD SLIM 3 15IRH10 CORE I5 13420H 512GB DDR5 24GB 15.3\" WUXGA SIN S.O. SEAFOAM GREEN",
+  "costo": null
+ },
+ {
+  "id": "lenovo-ideapad-slim-3-15arp10-ryzen-7-7735hs-512gb-ddr5-24gb-15-3-wuxga-sin-s-o",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "LENOVO IDEAPAD SLIM 3 15ARP10 RYZEN 7 7735HS 512GB DDR5 24GB 15.3\" WUXGA SIN S.O. COSMIC BLUE",
+  "costo": null
+ },
+ {
+  "id": "lenovo-ideapad-slim-3-15irh10-core-i7-13620h-512gb-ddr5-24gb-15-3-wuxga-freedos",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "LENOVO IDEAPAD SLIM 3 15IRH10 CORE I7 13620H 512GB DDR5 24GB 15.3\" WUXGA FREEDOS LUNA GREY",
+  "costo": null
+ },
+ {
+  "id": "lenovo-thinkbook-14-g8-irl-core-5-210h-512gb-ddr5-16gb-14-wuxga-rj-45-freedos",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "LENOVO THINKBOOK 14 G8 IRL CORE 5 210H 512GB DDR5 16GB 14\" WUXGA RJ-45 FREEDOS",
+  "costo": null
+ },
+ {
+  "id": "lenovo-thinkbook-14-g7-arp-ryzen-7-7735hs-1tb-ddr5-16gb-14-wuxga-rj-45-freedos",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "LENOVO THINKBOOK 14 G7 ARP RYZEN 7 7735HS 1TB DDR5 16GB 14\" WUXGA RJ-45 FREEDOS",
+  "costo": null
+ },
+ {
+  "id": "lenovo-legion-5-15ahp10-ryzen-7-ai-260-1tb-ddr5-16gb-15-wqxga-oled-rtx-5060-8gb",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "LENOVO LEGION 5 15AHP10 RYZEN 7 AI 260 1TB DDR5 16GB 15\" WQXGA OLED RTX 5060 8GB FREEDOS",
+  "costo": null,
+  "destacado": "portatil-lenovo-legion-5"
+ },
+ {
+  "id": "asus-vivobook-15-x1504za-bq1870-core-i3-1215u-512gb-ddr4-8gb-15-6-fhd-sin-s-o",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "ASUS VIVOBOOK 15 X1504ZA-BQ1870 CORE I3 1215U 512GB DDR4 8GB 15.6\" FHD SIN S.O.",
+  "costo": null
+ },
+ {
+  "id": "asus-expertbook-b1403cva-s67892-core-5-210h-512gb-ddr5-16gb-14-fhd-sin-s-o",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "ASUS EXPERTBOOK B1403CVA-S67892 CORE 5 210H 512GB DDR5 16GB 14\" FHD SIN S.O.",
+  "costo": null
+ },
+ {
+  "id": "asus-vivobook-15-x1504va-e84556-core-5-120u-512gb-ddr5-16gb-15-6-fhd-touch-sin-s",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "ASUS VIVOBOOK 15 X1504VA-E84556 CORE 5 120U 512GB DDR5 16GB 15.6\" FHD TOUCH SIN S.O.",
+  "costo": null
+ },
+ {
+  "id": "asus-expertbook-b3405cca-ly2241-core-ultra-5-125h-512gb-ddr5-16gb-14-wuxga-sin-s",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "ASUS EXPERTBOOK B3405CCA-LY2241 CORE ULTRA 5 125H 512GB DDR5 16GB 14\" WUXGA SIN S.O.",
+  "costo": null
+ },
+ {
+  "id": "asus-vivobook-x1502va-nj929-core-i7-13620h-512gb-ddr4-16gb-15-6-fhd-sin-s-o",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "ASUS VIVOBOOK X1502VA-NJ929 CORE I7 13620H 512GB DDR4 16GB 15.6\" FHD SIN S.O.",
+  "costo": null
+ },
+ {
+  "id": "asus-vivobook-s-16-m3607ha-rp111-ryzen-9-270-512gb-ddr5-16gb-16-wuxga-sin-s-o",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "ASUS VIVOBOOK S 16 M3607HA-RP111 RYZEN 9 270 512GB DDR5 16GB 16\" WUXGA SIN S.O.",
+  "costo": null
+ },
+ {
+  "id": "asus-expertbook-b1403cva-s67003-core-7-240h-512gb-ddr5-16gb-14-fhd-sin-s-o",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "ASUS EXPERTBOOK B1403CVA-S67003 CORE 7 240H 512GB DDR5 16GB 14\" FHD SIN S.O.",
+  "costo": null
+ },
+ {
+  "id": "asus-tuf-fa506ncg-hn204-ryzen-7-7445hs-512gb-ddr5-8gb-15-6-fhd-rtx-3050-4gb",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "ASUS TUF FA506NCG-HN204 RYZEN 7 7445HS 512GB DDR5 8GB 15.6\" FHD RTX 3050 4GB",
+  "costo": null
+ },
+ {
+  "id": "asus-tuf-fx607vjb-rl108-core-5-210h-512gb-ddr5-8gb-16-wuxga-rtx-3050-6gb-sin-s-o",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "ASUS TUF FX607VJB-RL108 CORE 5 210H 512GB DDR5 8GB 16\" WUXGA RTX 3050 6GB SIN S.O.",
+  "costo": null
+ },
+ {
+  "id": "asus-vivobook-16-x1605vapbf-mb239-core-9-270h-512gb-ddr5-16gb-16-wuxga-sin-s-o",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "ASUS VIVOBOOK 16 X1605VAPBF-MB239 CORE 9 270H 512GB DDR5 16GB 16\" WUXGA SIN S.O.",
+  "costo": null
+ },
+ {
+  "id": "asus-zenbook-um3406ga-ql12-ryzen-ai-7-445-1tb-lpddr5x-16gb-14-oled-tactil-sin-s",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "ASUS ZENBOOK UM3406GA-QL12 RYZEN AI 7 445 1TB LPDDR5X 16GB 14\" OLED TÁCTIL SIN S.O.",
+  "costo": null
+ },
+ {
+  "id": "asus-zenbook-ux3407qa-qd232w-snapdragon-x-x126100-1tb-16gb-14-wuxga-windows-11-h",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "ASUS ZENBOOK UX3407QA-QD232W SNAPDRAGON X X126100 1TB 16GB 14\" WUXGA WINDOWS 11 HOME",
+  "costo": null
+ },
+ {
+  "id": "asus-zenbook-um5606ka-rj032w-ryzen-ai-7-350-1tb-lpddr5x-24gb-16-oled-tactil-wind",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "ASUS ZENBOOK UM5606KA-RJ032W RYZEN AI 7 350 1TB LPDDR5X 24GB 16\" OLED TÁCTIL WINDOWS 11 HOME",
+  "costo": null
+ },
+ {
+  "id": "hp-255-g10-ryzen-3-7320u-512gb-lpddr5-16gb-15-6-hd-sin-s-o",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "HP 255 G10 RYZEN 3 7320U 512GB LPDDR5 16GB 15.6\" HD SIN S.O.",
+  "costo": null
+ },
+ {
+  "id": "hp-15-fd0242la-core-3-100u-512gb-ddr5-16gb-15-6-ips-fhd-sin-s-o-gold",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "HP 15-FD0242LA CORE 3 100U 512GB DDR5 16GB 15.6\" IPS FHD SIN S.O. GOLD",
+  "costo": null
+ },
+ {
+  "id": "hp-15-fd1252la-core-ultra-5-125h-512gb-ddr5-8gb-15-6-ips-fhd-sin-s-o",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "HP 15-FD1252LA CORE ULTRA 5 125H 512GB DDR5 8GB 15.6\" IPS FHD SIN S.O.",
+  "costo": null
+ },
+ {
+  "id": "hp-15-fd0260la-core-i5-1334u-512gb-ddr4-16gb-15-6-fhd-sin-s-o",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "HP 15-FD0260LA CORE I5 1334U 512GB DDR4 16GB 15.6\" FHD SIN S.O.",
+  "costo": null
+ },
+ {
+  "id": "hp-omnibook-3-14-hu0050la-core-5-120u-512gb-ddr5-8gb-14-ips-2k-windows-11-home",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "HP OMNIBOOK 3 14-HU0050LA CORE 5 120U 512GB DDR5 8GB 14\" IPS 2K WINDOWS 11 HOME",
+  "costo": null
+ },
+ {
+  "id": "hp-15-fc0275la-ryzen-7-7730u-512gb-ddr4-16gb-15-6-fhd-freedos-dorado",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "HP 15-FC0275LA RYZEN 7 7730U 512GB DDR4 16GB 15.6\" FHD FREEDOS DORADO",
+  "costo": null
+ },
+ {
+  "id": "hp-15-fc0287la-ryzen-7-7730u-512gb-ddr4-8gb-15-6-fhd-windows-11-home",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "HP 15-FC0287LA RYZEN 7 7730U 512GB DDR4 8GB 15.6\" FHD WINDOWS 11 HOME",
+  "costo": null
+ },
+ {
+  "id": "hp-15-fd1378la-core-ultra-7-155h-512gb-ddr5-24gb-15-6-fhd-sin-s-o",
+  "categoria": "PORTÁTILES CONSUMO",
+  "nombre": "HP 15-FD1378LA CORE ULTRA 7 155H 512GB DDR5 24GB 15.6\" FHD SIN S.O.",
+  "costo": null
+ },
+ {
+  "id": "acer-aspire-vero-av14-52p-55eb-core-i5-1335u-512gb-16gb-14-fhd-ips-w11-pro",
+  "categoria": "PORTÁTILES CORPORATIVOS (RAM LP NO AMPLIABLE)",
+  "nombre": "ACER ASPIRE VERO AV14-52P-55EB CORE I5 1335U 512GB 16GB 14\" FHD IPS W11 PRO",
+  "costo": 2320000
+ },
+ {
+  "id": "acer-aspire-vero-av14-52p-72b2-core-i7-1355u-512gb-16gb-14-fhd-ips-w11-pro",
+  "categoria": "PORTÁTILES CORPORATIVOS (RAM LP NO AMPLIABLE)",
+  "nombre": "ACER ASPIRE VERO AV14-52P-72B2 CORE I7 1355U 512GB 16GB 14\" FHD IPS W11 PRO",
+  "costo": 2760000
+ },
+ {
+  "id": "asus-expertbook-b1403cva-s67892-core-5-210h-512gb-ddr5-16gb-14-fhd-sin-s-o-2",
+  "categoria": "PORTÁTILES CORPORATIVOS (RAM LP NO AMPLIABLE)",
+  "nombre": "ASUS EXPERTBOOK B1403CVA-S67892 CORE 5 210H 512GB DDR5 16GB 14\" FHD SIN S.O.",
+  "costo": 2230000
+ },
+ {
+  "id": "asus-expertbook-bm1403cda-s61213x-ryzen-5-7535hs-512gb-ddr5-8gb-14-fhd-w11-pro",
+  "categoria": "PORTÁTILES CORPORATIVOS (RAM LP NO AMPLIABLE)",
+  "nombre": "ASUS EXPERTBOOK BM1403CDA-S61213X RYZEN 5 7535HS 512GB DDR5 8GB 14\" FHD W11 PRO",
+  "costo": 2450000
+ },
+ {
+  "id": "asus-expertbook-bm1503cda-s72103xas-ryzen-5-150-1tb-ddr5-16gb-15-6-fhd-w11-pro-e",
+  "categoria": "PORTÁTILES CORPORATIVOS (RAM LP NO AMPLIABLE)",
+  "nombre": "ASUS EXPERTBOOK BM1503CDA-S72103XAS RYZEN 5 150 1TB DDR5 16GB 15.6\" FHD W11 PRO EDU",
+  "costo": 2450000
+ },
+ {
+  "id": "asus-expertbook-bm1403cda-s62234x-ryzen-5-150-1tb-ddr5-16gb-14-fhd-w11-pro",
+  "categoria": "PORTÁTILES CORPORATIVOS (RAM LP NO AMPLIABLE)",
+  "nombre": "ASUS EXPERTBOOK BM1403CDA-S62234X RYZEN 5 150 1TB DDR5 16GB 14\" FHD W11 PRO",
+  "costo": 2560000
+ },
+ {
+  "id": "asus-expertbook-bm3406cga-ly0191-ryzen-ai-7-445-512gb-ddr5-16gb-14-wuxga-sin-s-o",
+  "categoria": "PORTÁTILES CORPORATIVOS (RAM LP NO AMPLIABLE)",
+  "nombre": "ASUS EXPERTBOOK BM3406CGA-LY0191 RYZEN AI 7 445 512GB DDR5 16GB 14\" WUXGA SIN S.O.",
+  "costo": 2830000
+ },
+ {
+  "id": "asus-expertbook-bm3406cga-ly0011x-ryzen-ai-5-430-512gb-ddr5-16gb-14-wuxga-w11-pr",
+  "categoria": "PORTÁTILES CORPORATIVOS (RAM LP NO AMPLIABLE)",
+  "nombre": "ASUS EXPERTBOOK BM3406CGA-LY0011X RYZEN AI 5 430 512GB DDR5 16GB 14\" WUXGA W11 PRO + KASPERSKY",
+  "costo": 2995000
+ },
+ {
+  "id": "asus-expertbook-b3405cca-ly2461x-core-ultra-5-225h-512gb-ddr5-16gb-14-wuxga-w11",
+  "categoria": "PORTÁTILES CORPORATIVOS (RAM LP NO AMPLIABLE)",
+  "nombre": "ASUS EXPERTBOOK B3405CCA-LY2461X CORE ULTRA 5 225H 512GB DDR5 16GB 14\" WUXGA W11 PRO + KASPERSKY",
+  "costo": 3290000
+ },
+ {
+  "id": "hp-zbook-firefly-14-g8-core-i5-1145g7-256gb-ddr4-16gb-14-fhd-w11-pro-refurbished",
+  "categoria": "PORTÁTILES CORPORATIVOS (RAM LP NO AMPLIABLE)",
+  "nombre": "HP ZBOOK FIREFLY 14 G8 CORE I5 1145G7 256GB DDR4 16GB 14\" FHD W11 PRO REFURBISHED",
+  "costo": 1500000
+ },
+ {
+  "id": "hp-200-g2a-16-ryzen-5-220-512gb-ddr5-16gb-16-wuxga-ips-freedos",
+  "categoria": "PORTÁTILES CORPORATIVOS (RAM LP NO AMPLIABLE)",
+  "nombre": "HP 200 G2A 16 RYZEN 5 220 512GB DDR5 16GB 16\" WUXGA IPS FREEDOS",
+  "costo": 2015000
+ },
+ {
+  "id": "hp-240-g10-core-i5-1334u-512gb-ddr4-8gb-14-fhd-ips-w11-pro",
+  "categoria": "PORTÁTILES CORPORATIVOS (RAM LP NO AMPLIABLE)",
+  "nombre": "HP 240 G10 CORE I5 1334U 512GB DDR4 8GB 14\" FHD IPS W11 PRO",
+  "costo": 2230000
+ },
+ {
+  "id": "hp-dragonfly-g4-core-i5-1345u-vpro-512gb-lpddr5-32gb-13-5-wuxga-w11-pro",
+  "categoria": "PORTÁTILES CORPORATIVOS (RAM LP NO AMPLIABLE)",
+  "nombre": "HP DRAGONFLY G4 CORE I5 1345U VPRO 512GB LPDDR5 32GB 13.5\" WUXGA W11 PRO",
+  "costo": 4249000
+ },
+ {
+  "id": "hp-probook-4-g1i-14-core-ultra-7-255u-512gb-ddr5-16gb-14-wuxga-w11-pro",
+  "categoria": "PORTÁTILES CORPORATIVOS (RAM LP NO AMPLIABLE)",
+  "nombre": "HP PROBOOK 4 G1I 14 CORE ULTRA 7 255U 512GB DDR5 16GB 14\" WUXGA W11 PRO",
+  "costo": 5285000
+ },
+ {
+  "id": "hp-probook-4-g2i-14-core-ultra-7-355u-512gb-ddr5-16gb-14-wuxga-w11-pro",
+  "categoria": "PORTÁTILES CORPORATIVOS (RAM LP NO AMPLIABLE)",
+  "nombre": "HP PROBOOK 4 G2I 14 CORE ULTRA 7 355U 512GB DDR5 16GB 14\" WUXGA W11 PRO",
+  "costo": null
+ },
+ {
+  "id": "lenovo-v14-g5-irl-core-i5-13420h-512gb-ddr5-8gb-14-fhd-rj-45-sin-s-o",
+  "categoria": "PORTÁTILES CORPORATIVOS (RAM LP NO AMPLIABLE)",
+  "nombre": "LENOVO V14 G5 IRL CORE I5 13420H 512GB DDR5 8GB 14\" FHD RJ-45 SIN S.O.",
+  "costo": 1740000
+ },
+ {
+  "id": "lenovo-v14-g4-amn-ryzen-5-7520u-512gb-ddr5-16gb-14-fhd-rj-45-freedos",
+  "categoria": "PORTÁTILES CORPORATIVOS (RAM LP NO AMPLIABLE)",
+  "nombre": "LENOVO V14 G4 AMN RYZEN 5 7520U 512GB DDR5 16GB 14\" FHD RJ-45 FREEDOS",
+  "costo": 1999000
+ },
+ {
+  "id": "lenovo-v15-g4-amn-ryzen-5-7520u-512gb-ddr5-16gb-15-6-fhd-rj-45-freedos",
+  "categoria": "PORTÁTILES CORPORATIVOS (RAM LP NO AMPLIABLE)",
+  "nombre": "LENOVO V15 G4 AMN RYZEN 5 7520U 512GB DDR5 16GB 15.6\" FHD RJ-45 FREEDOS",
+  "costo": 2010000
+ },
+ {
+  "id": "lenovo-v14-g5-irl-core-7-240h-512gb-ddr5-8gb-14-fhd-rj-45-freedos",
+  "categoria": "PORTÁTILES CORPORATIVOS (RAM LP NO AMPLIABLE)",
+  "nombre": "LENOVO V14 G5 IRL CORE 7 240H 512GB DDR5 8GB 14\" FHD RJ-45 FREEDOS",
+  "costo": 2230000
+ },
+ {
+  "id": "lenovo-v14-g5-irl-core-7-240h-512gb-ddr5-8gb-14-fhd-rj-45-w11-pro",
+  "categoria": "PORTÁTILES CORPORATIVOS (RAM LP NO AMPLIABLE)",
+  "nombre": "LENOVO V14 G5 IRL CORE 7 240H 512GB DDR5 8GB 14\" FHD RJ-45 W11 PRO",
+  "costo": 2560000
+ },
+ {
+  "id": "lenovo-thinkbook-14-g9-ahp-ryzen-7-250-1tb-ddr5-16gb-14-wuxga-w11-home-kaspersky",
+  "categoria": "PORTÁTILES CORPORATIVOS (RAM LP NO AMPLIABLE)",
+  "nombre": "LENOVO THINKBOOK 14 G9 AHP RYZEN 7 250 1TB DDR5 16GB 14\" WUXGA W11 HOME + KASPERSKY",
+  "costo": 3270000
+ },
+ {
+  "id": "lenovo-thinkpad-e14-gen-7-core-ultra-5-225u-512gb-ddr5-16gb-14-wuxga-w11-pro",
+  "categoria": "PORTÁTILES CORPORATIVOS (RAM LP NO AMPLIABLE)",
+  "nombre": "LENOVO THINKPAD E14 GEN 7 CORE ULTRA 5 225U 512GB DDR5 16GB 14\" WUXGA W11 PRO",
+  "costo": 5329000
+ },
+ {
+  "id": "lenovo-thinkpad-e14-gen-7-core-ultra-7-255h-512gb-ddr5-16gb-14-wuxga-w11-pro",
+  "categoria": "PORTÁTILES CORPORATIVOS (RAM LP NO AMPLIABLE)",
+  "nombre": "LENOVO THINKPAD E14 GEN 7 CORE ULTRA 7 255H 512GB DDR5 16GB 14\" WUXGA W11 PRO",
+  "costo": 6200000
+ },
+ {
+  "id": "hp-22-dg0011la-celeron-n100-256gb-ddr5-8gb-21-45-fhd-freedos",
+  "categoria": "TODO EN UNO CONSUMO",
+  "nombre": "HP 22-DG0011LA CELERON N100 256GB DDR5 8GB 21.45\" FHD FREEDOS",
+  "costo": null
+ },
+ {
+  "id": "lenovo-3-27iap7-core-i5-12450h-512gb-ddr4-16gb-27-fhd-ips-w11-home-kaspersky",
+  "categoria": "TODO EN UNO CONSUMO",
+  "nombre": "LENOVO 3 27IAP7 CORE I5 12450H 512GB DDR4 16GB 27\" FHD IPS W11 HOME + KASPERSKY",
+  "costo": null
+ },
+ {
+  "id": "acer-aspire-c24-1100-ryzen-5-5500u-512gb-ddr4-8gb-23-8-fhd-freedos",
+  "categoria": "TODO EN UNO CONSUMO",
+  "nombre": "ACER ASPIRE C24-1100 RYZEN 5 5500U 512GB DDR4 8GB 23.8\" FHD FREEDOS",
+  "costo": null
+ },
+ {
+  "id": "dell-optiplex-7420-core-i5-14500t-512gb-ddr5-8gb-23-8-fhd-w11-pro",
+  "categoria": "TODO EN UNO CORPORATIVOS",
+  "nombre": "DELL OPTIPLEX 7420 CORE I5 14500T 512GB DDR5 8GB 23.8\" FHD W11 PRO",
+  "costo": null
+ },
+ {
+  "id": "dell-optiplex-7420-core-i7-14700-vpro-512gb-ddr5-16gb-23-8-fhd-w11-pro",
+  "categoria": "TODO EN UNO CORPORATIVOS",
+  "nombre": "DELL OPTIPLEX 7420 CORE I7 14700 VPRO 512GB DDR5 16GB 23.8\" FHD W11 PRO",
+  "costo": null
+ },
+ {
+  "id": "hp-proone-245-g10-ryzen-5-7520u-512gb-ddr5-16gb-23-8-fhd-ips-freedos",
+  "categoria": "TODO EN UNO CORPORATIVOS",
+  "nombre": "HP PROONE 245 G10 RYZEN 5 7520U 512GB DDR5 16GB 23.8\" FHD IPS FREEDOS",
+  "costo": null
+ },
+ {
+  "id": "hp-proone-440-g9-core-i5-14500-512gb-ddr5-16gb-23-8-fhd-ips-w11-pro",
+  "categoria": "TODO EN UNO CORPORATIVOS",
+  "nombre": "HP PROONE 440 G9 CORE I5 14500 512GB DDR5 16GB 23.8\" FHD IPS W11 PRO",
+  "costo": null
+ },
+ {
+  "id": "hp-proone-440-g9-core-i7-13700-512gb-ddr4-16gb-23-8-fhd-ips-w11-pro",
+  "categoria": "TODO EN UNO CORPORATIVOS",
+  "nombre": "HP PROONE 440 G9 CORE I7 13700 512GB DDR4 16GB 23.8\" FHD IPS W11 PRO",
+  "costo": null
+ },
+ {
+  "id": "lenovo-thinkcentre-neo-50a-24-gen-5-core-i5-13420h-256gb-ddr5-8gb-23-8-linux",
+  "categoria": "TODO EN UNO CORPORATIVOS",
+  "nombre": "LENOVO THINKCENTRE NEO 50A 24 GEN 5 CORE I5 13420H 256GB DDR5 8GB 23.8\" LINUX",
+  "costo": null
+ },
+ {
+  "id": "lenovo-thinkcentre-neo-50a-24-gen-5-core-i7-13620h-512gb-ddr5-8gb-23-8-linux-kas",
+  "categoria": "TODO EN UNO CORPORATIVOS",
+  "nombre": "LENOVO THINKCENTRE NEO 50A 24 GEN 5 CORE I7 13620H 512GB DDR5 8GB 23.8\" LINUX + KASPERSKY",
+  "costo": null
+ },
+ {
+  "id": "janus-core-i5-10400t-h470m-ssd-240gb-ddr4-8gb-monitor-janus-21-45-fhd-100hz",
+  "categoria": "EQUIPOS DE ESCRITORIO (BAJO PEDIDO)",
+  "nombre": "JANUS CORE I5 10400T H470M SSD 240GB DDR4 8GB + MONITOR JANUS 21.45\" FHD 100Hz",
+  "costo": null
+ },
+ {
+  "id": "janus-core-i5-10400t-h470m-ssd-512gb-ddr4-8gb-monitor-janus-21-45-fhd-100hz",
+  "categoria": "EQUIPOS DE ESCRITORIO (BAJO PEDIDO)",
+  "nombre": "JANUS CORE I5 10400T H470M SSD 512GB DDR4 8GB + MONITOR JANUS 21.45\" FHD 100Hz",
+  "costo": null
+ },
+ {
+  "id": "janus-core-i5-12400-h610m-ssd-512gb-ddr4-8gb-monitor-janus-21-45-fhd-100hz",
+  "categoria": "EQUIPOS DE ESCRITORIO (BAJO PEDIDO)",
+  "nombre": "JANUS CORE I5 12400 H610M SSD 512GB DDR4 8GB + MONITOR JANUS 21.45\" FHD 100Hz",
+  "costo": null
+ },
+ {
+  "id": "janus-core-i5-14400-msi-h610m-ssd-m-2-512gb-ddr4-16gb-monitor-janus-21-45-fhd-10",
+  "categoria": "EQUIPOS DE ESCRITORIO (BAJO PEDIDO)",
+  "nombre": "JANUS CORE I5 14400 MSI H610M SSD M.2 512GB DDR4 16GB + MONITOR JANUS 21.45\" FHD 100Hz",
+  "costo": null
+ },
+ {
+  "id": "janus-core-i5-14400-h610m-ssd-m-2-512gb-ddr4-16gb-chasis-v900-argb-650w-monitor",
+  "categoria": "EQUIPOS DE ESCRITORIO (BAJO PEDIDO)",
+  "nombre": "JANUS CORE I5 14400 H610M SSD M.2 512GB DDR4 16GB CHASIS V900 ARGB 650W + MONITOR JANUS IPS 23.8\" 144Hz",
+  "costo": null
+ },
+ {
+  "id": "janus-ryzen-5-5600gt-a520m-ssd-m-2-512gb-ddr4-16gb-rgb-chasis-v900-650w-monitor",
+  "categoria": "EQUIPOS DE ESCRITORIO (BAJO PEDIDO)",
+  "nombre": "JANUS RYZEN 5 5600GT A520M SSD M.2 512GB DDR4 16GB RGB CHASIS V900 650W + MONITOR 22\"",
+  "costo": null
+ },
+ {
+  "id": "dell-optiplex-7020-mff-micro-core-i5-14500t-512gb-ddr5-8gb-monitor-21-5-e2225hs",
+  "categoria": "PCS CORPORATIVOS",
+  "nombre": "DELL OPTIPLEX 7020 MFF MICRO CORE I5 14500T 512GB DDR5 8GB + MONITOR 21.5\" E2225HS W11 PRO",
+  "costo": null
+ },
+ {
+  "id": "hp-pro-mini-260-g9-core-i5-1335u-512gb-ddr4-8gb-monitor-21-5-hp-s3-322pe-freedos",
+  "categoria": "PCS CORPORATIVOS",
+  "nombre": "HP PRO MINI 260 G9 CORE I5 1335U 512GB DDR4 8GB + MONITOR 21.5\" HP S3 322PE FREEDOS",
+  "costo": null
+ },
+ {
+  "id": "hp-elite-mini-805-g8-ryzen-5-5600ge-512gb-ddr4-8gb-monitor-21-5-p22v-g5-w11-pro",
+  "categoria": "PCS CORPORATIVOS",
+  "nombre": "HP ELITE MINI 805 G8 RYZEN 5 5600GE 512GB DDR4 8GB + MONITOR 21.5\" P22V G5 W11 PRO",
+  "costo": null
+ },
+ {
+  "id": "lenovo-thinkcentre-tiny-neo-50q-gen-4-core-i5-13420h-256gb-ddr4-8gb-monitor-23-8",
+  "categoria": "PCS CORPORATIVOS",
+  "nombre": "LENOVO THINKCENTRE TINY NEO 50Q GEN 4 CORE I5 13420H 256GB DDR4 8GB + MONITOR 23.8\" C24-40",
+  "costo": null
+ },
+ {
+  "id": "dell-poweredge-t160-xeon-e-2414-ddr5-16gb-2tb-sata",
+  "categoria": "SERVIDORES",
+  "nombre": "DELL POWEREDGE T160 XEON E-2414 DDR5 16GB 2TB SATA",
+  "costo": null
+ },
+ {
+  "id": "dell-poweredge-t160-xeon-e-2436g-ddr5-16gb-4tb-sata-perc-h355",
+  "categoria": "SERVIDORES",
+  "nombre": "DELL POWEREDGE T160 XEON E-2436G DDR5 16GB 4TB SATA PERC H355",
+  "costo": null
+ },
+ {
+  "id": "hp-proliant-ml30-gen11-xeon-e-2414-ddr5-16gb-1tb-sata",
+  "categoria": "SERVIDORES",
+  "nombre": "HP PROLIANT ML30 GEN11 XEON E-2414 DDR5 16GB 1TB SATA",
+  "costo": null
+ },
+ {
+  "id": "hp-proliant-ml110-g11-xeon-b-3408u-ddr5-16gb-4tb-sata",
+  "categoria": "SERVIDORES",
+  "nombre": "HP PROLIANT ML110 G11 XEON-B 3408U DDR5 16GB 4TB SATA",
+  "costo": null
+ },
+ {
+  "id": "lenovo-thinksystem-st50-v3-xeon-e-2414-ddr5-16gb-2tb-sata",
+  "categoria": "SERVIDORES",
+  "nombre": "LENOVO THINKSYSTEM ST50 V3 XEON E-2414 DDR5 16GB 2TB SATA",
+  "costo": null
+ },
+ {
+  "id": "epson-l3310-multifuncional-ecotank",
+  "categoria": "IMPRESORAS TINTA CONTINUA",
+  "nombre": "EPSON L3310 MULTIFUNCIONAL ECOTANK",
+  "costo": 710000
+ },
+ {
+  "id": "epson-l3251-multifuncional-ecotank-wifi",
+  "categoria": "IMPRESORAS TINTA CONTINUA",
+  "nombre": "EPSON L3251 MULTIFUNCIONAL ECOTANK WIFI",
+  "costo": 860000,
+  "destacado": "impresora-epson-l3251"
+ },
+ {
+  "id": "epson-l4360-multifuncional-ecotank-wifi-duplex",
+  "categoria": "IMPRESORAS TINTA CONTINUA",
+  "nombre": "EPSON L4360 MULTIFUNCIONAL ECOTANK WIFI DÚPLEX",
+  "costo": 1110000
+ },
+ {
+  "id": "epson-l5590-multifuncional-ecotank-adf-fax-wifi-ethernet",
+  "categoria": "IMPRESORAS TINTA CONTINUA",
+  "nombre": "EPSON L5590 MULTIFUNCIONAL ECOTANK ADF FAX WIFI ETHERNET",
+  "costo": 1285000
+ },
+ {
+  "id": "epson-m2170-multifuncional-monocromatica-ecotank-fax-wifi-ethernet",
+  "categoria": "IMPRESORAS TINTA CONTINUA",
+  "nombre": "EPSON M2170 MULTIFUNCIONAL MONOCROMÁTICA ECOTANK FAX WIFI ETHERNET",
+  "costo": 1819000
+ },
+ {
+  "id": "epson-l6490-multifuncional-ecotank-adf-duplex-fax-wifi-red",
+  "categoria": "IMPRESORAS TINTA CONTINUA",
+  "nombre": "EPSON L6490 MULTIFUNCIONAL ECOTANK ADF DÚPLEX FAX WIFI RED",
+  "costo": 2020000
+ },
+ {
+  "id": "epson-l8050-impresora-ecotank-fotografica-wifi-imprime-cd-y-carne",
+  "categoria": "IMPRESORAS TINTA CONTINUA",
+  "nombre": "EPSON L8050 IMPRESORA ECOTANK FOTOGRÁFICA WIFI IMPRIME CD Y CARNÉ",
+  "costo": 2399000
+ },
+ {
+  "id": "epson-workforce-pro-wf-c5891-multifuncional-color-wifi-red-duplex",
+  "categoria": "IMPRESORAS TINTA CONTINUA",
+  "nombre": "EPSON WORKFORCE PRO WF-C5891 MULTIFUNCIONAL COLOR WIFI RED DÚPLEX",
+  "costo": 3050000
+ },
+ {
+  "id": "brother-dcp-t230w-multifuncional-carga-continua-rotuladora-pt-n10-gtia-24-meses",
+  "categoria": "IMPRESORAS TINTA CONTINUA",
+  "nombre": "BROTHER DCP-T230W MULTIFUNCIONAL CARGA CONTINUA + ROTULADORA PT-N10 (GTÍA 24 MESES)",
+  "costo": 609000
+ },
+ {
+  "id": "brother-dcp-t430w-multifuncional-carga-continua-wifi-gtia-24-meses",
+  "categoria": "IMPRESORAS TINTA CONTINUA",
+  "nombre": "BROTHER DCP-T430W MULTIFUNCIONAL CARGA CONTINUA WIFI (GTÍA 24 MESES)",
+  "costo": 710000
+ },
+ {
+  "id": "brother-dcp-t730dw-multifuncional-carga-continua-duplex-wifi-gtia-24-meses",
+  "categoria": "IMPRESORAS TINTA CONTINUA",
+  "nombre": "BROTHER DCP-T730DW MULTIFUNCIONAL CARGA CONTINUA DÚPLEX WIFI (GTÍA 24 MESES)",
+  "costo": 840000
+ },
+ {
+  "id": "brother-dcp-t830dw-multifuncional-adf-carga-continua-duplex-wifi-red-rotuladora",
+  "categoria": "IMPRESORAS TINTA CONTINUA",
+  "nombre": "BROTHER DCP-T830DW MULTIFUNCIONAL ADF CARGA CONTINUA DÚPLEX WIFI/RED + ROTULADORA (GTÍA 24 MESES)",
+  "costo": 1140000
+ },
+ {
+  "id": "ricoh-m-320f-multifuncional-laser-duplex-red-adf-toner-adicional",
+  "categoria": "IMPRESORAS LÁSER",
+  "nombre": "RICOH M 320F MULTIFUNCIONAL LÁSER DÚPLEX RED ADF + TÓNER ADICIONAL",
+  "costo": 2170000
+ },
+ {
+  "id": "ricoh-im-430f-multifuncional-laser-duplex-red-adf",
+  "categoria": "IMPRESORAS LÁSER",
+  "nombre": "RICOH IM 430F MULTIFUNCIONAL LÁSER DÚPLEX RED ADF",
+  "costo": 4340000
+ },
+ {
+  "id": "hp-laserjet-mfp-m141w-multifuncional-wifi",
+  "categoria": "IMPRESORAS LÁSER",
+  "nombre": "HP LASERJET MFP M141W MULTIFUNCIONAL WIFI",
+  "costo": 830000
+ },
+ {
+  "id": "hp-laserjet-408dn-monocromatica-duplex-ethernet",
+  "categoria": "IMPRESORAS LÁSER",
+  "nombre": "HP LASERJET 408DN MONOCROMÁTICA DÚPLEX ETHERNET",
+  "costo": 1230000
+ },
+ {
+  "id": "hp-laserjet-137fnw-multifuncional-wifi-fax-adf-red",
+  "categoria": "IMPRESORAS LÁSER",
+  "nombre": "HP LASERJET 137FNW MULTIFUNCIONAL WIFI FAX ADF RED",
+  "costo": 1780000
+ },
+ {
+  "id": "hp-laserjet-pro-mfp-4103fdw-multifuncional-wifi-duplex-fax-adf",
+  "categoria": "IMPRESORAS LÁSER",
+  "nombre": "HP LASERJET PRO MFP 4103FDW MULTIFUNCIONAL WIFI DÚPLEX FAX ADF",
+  "costo": 2080000
+ },
+ {
+  "id": "pantum-bp2300w-laser-monocromatica-usb-wifi-bt-22ppm",
+  "categoria": "IMPRESORAS LÁSER",
+  "nombre": "PANTUM BP2300W LÁSER MONOCROMÁTICA USB/WIFI/BT 22PPM",
+  "costo": 620000
+ },
+ {
+  "id": "pantum-bm2300nw-multifuncional-laser-monocromatica-usb-wifi-ethernet-bt",
+  "categoria": "IMPRESORAS LÁSER",
+  "nombre": "PANTUM BM2300NW MULTIFUNCIONAL LÁSER MONOCROMÁTICA USB/WIFI/ETHERNET/BT",
+  "costo": 850000
+ },
+ {
+  "id": "pantum-bm2300aw-multifuncional-laser-monocromatica-adf-usb-wifi-bt",
+  "categoria": "IMPRESORAS LÁSER",
+  "nombre": "PANTUM BM2300AW MULTIFUNCIONAL LÁSER MONOCROMÁTICA ADF USB/WIFI/BT",
+  "costo": 980000
+ },
+ {
+  "id": "tinta-epson-refill-ink-664",
+  "categoria": "TINTAS / TÓNER",
+  "nombre": "TINTA EPSON REFILL INK 664",
+  "costo": 8000
+ },
+ {
+  "id": "tinta-epson-refill-ink-504-544",
+  "categoria": "TINTAS / TÓNER",
+  "nombre": "TINTA EPSON REFILL INK 504/544",
+  "costo": 8000
+ },
+ {
+  "id": "toner-asta-ce285a",
+  "categoria": "TINTAS / TÓNER",
+  "nombre": "TÓNER ASTA CE285A",
+  "costo": 30000
+ },
+ {
+  "id": "toner-asta-cf226a",
+  "categoria": "TINTAS / TÓNER",
+  "nombre": "TÓNER ASTA CF226A",
+  "costo": 55000
+ },
+ {
+  "id": "toner-generico-cf279a",
+  "categoria": "TINTAS / TÓNER",
+  "nombre": "TÓNER GENÉRICO CF279A",
+  "costo": 30000
+ },
+ {
+  "id": "toner-generico-cf283a",
+  "categoria": "TINTAS / TÓNER",
+  "nombre": "TÓNER GENÉRICO CF283A",
+  "costo": 30000
+ },
+ {
+  "id": "toner-generico-q2612a",
+  "categoria": "TINTAS / TÓNER",
+  "nombre": "TÓNER GENÉRICO Q2612A",
+  "costo": 29000
+ },
+ {
+  "id": "windows-11-profesional-64-bit-espanol-latam",
+  "categoria": "LICENCIAS",
+  "nombre": "WINDOWS 11 PROFESIONAL 64 BIT ESPAÑOL LATAM",
+  "costo": 680000
+ },
+ {
+  "id": "office-home-and-business-2024-esd",
+  "categoria": "LICENCIAS",
+  "nombre": "OFFICE HOME AND BUSINESS 2024 ESD",
+  "costo": 978000
+ },
+ {
+  "id": "eset-internet-security-essential-1-usuario-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "ESET INTERNET SECURITY (ESSENTIAL) 1 USUARIO 1 AÑO",
+  "costo": 94000
+ },
+ {
+  "id": "eset-internet-security-essential-3-usuarios-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "ESET INTERNET SECURITY (ESSENTIAL) 3 USUARIOS 1 AÑO",
+  "costo": 144000
+ },
+ {
+  "id": "eset-internet-security-essential-5-usuarios-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "ESET INTERNET SECURITY (ESSENTIAL) 5 USUARIOS 1 AÑO",
+  "costo": 221000
+ },
+ {
+  "id": "eset-internet-security-essential-8-usuarios-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "ESET INTERNET SECURITY (ESSENTIAL) 8 USUARIOS 1 AÑO",
+  "costo": 294000
+ },
+ {
+  "id": "eset-internet-security-essential-10-usuarios-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "ESET INTERNET SECURITY (ESSENTIAL) 10 USUARIOS 1 AÑO",
+  "costo": 347000
+ },
+ {
+  "id": "eset-smart-security-premium-1-usuario-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "ESET SMART SECURITY PREMIUM 1 USUARIO 1 AÑO",
+  "costo": 152000
+ },
+ {
+  "id": "eset-smart-security-premium-3-usuarios-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "ESET SMART SECURITY PREMIUM 3 USUARIOS 1 AÑO",
+  "costo": 189000
+ },
+ {
+  "id": "eset-smart-security-premium-5-usuarios-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "ESET SMART SECURITY PREMIUM 5 USUARIOS 1 AÑO",
+  "costo": 242000
+ },
+ {
+  "id": "eset-smart-security-premium-8-usuarios-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "ESET SMART SECURITY PREMIUM 8 USUARIOS 1 AÑO",
+  "costo": 333000
+ },
+ {
+  "id": "eset-smart-security-premium-10-usuarios-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "ESET SMART SECURITY PREMIUM 10 USUARIOS 1 AÑO",
+  "costo": 364000
+ },
+ {
+  "id": "eset-small-business-security-pack-5-dispositivos-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "ESET SMALL BUSINESS SECURITY PACK 5 DISPOSITIVOS 1 AÑO",
+  "costo": 495000
+ },
+ {
+  "id": "eset-small-business-security-pack-10-dispositivos-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "ESET SMALL BUSINESS SECURITY PACK 10 DISPOSITIVOS 1 AÑO",
+  "costo": 809000
+ },
+ {
+  "id": "eset-small-business-security-pack-15-dispositivos-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "ESET SMALL BUSINESS SECURITY PACK 15 DISPOSITIVOS 1 AÑO",
+  "costo": 1042000
+ },
+ {
+  "id": "eset-small-business-security-pack-20-dispositivos-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "ESET SMALL BUSINESS SECURITY PACK 20 DISPOSITIVOS 1 AÑO",
+  "costo": 1320000
+ },
+ {
+  "id": "eset-small-business-security-pack-25-dispositivos-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "ESET SMALL BUSINESS SECURITY PACK 25 DISPOSITIVOS 1 AÑO",
+  "costo": 1550000
+ },
+ {
+  "id": "kaspersky-standard-mobile-android-ios-1-dispositivo-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "KASPERSKY STANDARD MOBILE (ANDROID/IOS) 1 DISPOSITIVO 1 AÑO",
+  "costo": 37000
+ },
+ {
+  "id": "kaspersky-standard-mobile-android-ios-3-dispositivos-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "KASPERSKY STANDARD MOBILE (ANDROID/IOS) 3 DISPOSITIVOS 1 AÑO",
+  "costo": 55000
+ },
+ {
+  "id": "kaspersky-standard-1-dispositivo-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "KASPERSKY STANDARD 1 DISPOSITIVO 1 AÑO",
+  "costo": 105000
+ },
+ {
+  "id": "kaspersky-standard-3-dispositivos-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "KASPERSKY STANDARD 3 DISPOSITIVOS 1 AÑO",
+  "costo": 146000
+ },
+ {
+  "id": "kaspersky-standard-5-dispositivos-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "KASPERSKY STANDARD 5 DISPOSITIVOS 1 AÑO",
+  "costo": 188000
+ },
+ {
+  "id": "kaspersky-standard-10-dispositivos-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "KASPERSKY STANDARD 10 DISPOSITIVOS 1 AÑO",
+  "costo": 265000
+ },
+ {
+  "id": "kaspersky-plus-1-dispositivo-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "KASPERSKY PLUS 1 DISPOSITIVO 1 AÑO",
+  "costo": 156000
+ },
+ {
+  "id": "kaspersky-plus-3-dispositivos-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "KASPERSKY PLUS 3 DISPOSITIVOS 1 AÑO",
+  "costo": 188000
+ },
+ {
+  "id": "kaspersky-plus-5-dispositivos-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "KASPERSKY PLUS 5 DISPOSITIVOS 1 AÑO",
+  "costo": 289000
+ },
+ {
+  "id": "kaspersky-plus-10-dispositivos-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "KASPERSKY PLUS 10 DISPOSITIVOS 1 AÑO",
+  "costo": 598000
+ },
+ {
+  "id": "kaspersky-premium-1-dispositivo-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "KASPERSKY PREMIUM 1 DISPOSITIVO 1 AÑO",
+  "costo": 167000
+ },
+ {
+  "id": "kaspersky-premium-3-dispositivos-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "KASPERSKY PREMIUM 3 DISPOSITIVOS 1 AÑO",
+  "costo": 209000
+ },
+ {
+  "id": "kaspersky-premium-5-dispositivos-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "KASPERSKY PREMIUM 5 DISPOSITIVOS 1 AÑO",
+  "costo": 250000
+ },
+ {
+  "id": "kaspersky-premium-10-dispositivos-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "KASPERSKY PREMIUM 10 DISPOSITIVOS 1 AÑO",
+  "costo": 320000
+ },
+ {
+  "id": "kaspersky-premium-20-dispositivos-1-ano",
+  "categoria": "LICENCIAS",
+  "nombre": "KASPERSKY PREMIUM 20 DISPOSITIVOS 1 AÑO",
+  "costo": 487000
+ },
+ {
+  "id": "kaspersky-small-office-security-8-5-disp-5-moviles-1-server",
+  "categoria": "LICENCIAS",
+  "nombre": "KASPERSKY SMALL OFFICE SECURITY 8 — 5 DISP / 5 MÓVILES / 1 SERVER",
+  "costo": 349000
+ },
+ {
+  "id": "kaspersky-small-office-security-8-10-disp-10-moviles-1-server",
+  "categoria": "LICENCIAS",
+  "nombre": "KASPERSKY SMALL OFFICE SECURITY 8 — 10 DISP / 10 MÓVILES / 1 SERVER",
+  "costo": 646000
+ },
+ {
+  "id": "kaspersky-small-office-security-8-15-disp-15-moviles-2-server",
+  "categoria": "LICENCIAS",
+  "nombre": "KASPERSKY SMALL OFFICE SECURITY 8 — 15 DISP / 15 MÓVILES / 2 SERVER",
+  "costo": 945000
+ },
+ {
+  "id": "kaspersky-small-office-security-8-20-disp-20-moviles-2-server",
+  "categoria": "LICENCIAS",
+  "nombre": "KASPERSKY SMALL OFFICE SECURITY 8 — 20 DISP / 20 MÓVILES / 2 SERVER",
+  "costo": 1166000
+ },
+ {
+  "id": "kaspersky-small-office-security-8-25-disp-25-moviles-3-server",
+  "categoria": "LICENCIAS",
+  "nombre": "KASPERSKY SMALL OFFICE SECURITY 8 — 25 DISP / 25 MÓVILES / 3 SERVER",
+  "costo": 1369000
+ },
+ {
+  "id": "kaspersky-small-office-security-8-50-disp-50-moviles-5-server",
+  "categoria": "LICENCIAS",
+  "nombre": "KASPERSKY SMALL OFFICE SECURITY 8 — 50 DISP / 50 MÓVILES / 5 SERVER",
+  "costo": 2599000
+ },
+ {
+  "id": "bateria-ups-12v-7a",
+  "categoria": "UPS",
+  "nombre": "BATERÍA UPS 12V 7A",
+  "costo": 68000
+ },
+ {
+  "id": "ups-interactiva-starpos-750va-360w",
+  "categoria": "UPS",
+  "nombre": "UPS INTERACTIVA STARPOS 750VA 360W",
+  "costo": 119000
+ },
+ {
+  "id": "ups-1250va-interactiva-regulada-micronet-powest",
+  "categoria": "UPS",
+  "nombre": "UPS 1250VA INTERACTIVA REGULADA MICRONET POWEST",
+  "costo": null
+ },
+ {
+  "id": "regulador-de-voltaje-8-tomas-powest",
+  "categoria": "REGULADORES / MULTITOMAS",
+  "nombre": "REGULADOR DE VOLTAJE 8 TOMAS POWEST",
+  "costo": 60000
+ },
+ {
+  "id": "regulador-de-voltaje-8-tomas-unitec",
+  "categoria": "REGULADORES / MULTITOMAS",
+  "nombre": "REGULADOR DE VOLTAJE 8 TOMAS UNITEC",
+  "costo": 60000
+ },
+ {
+  "id": "memoria-micro-sd-64gb-dahua-clase-10",
+  "categoria": "MEMORIAS USB / MICRO SD",
+  "nombre": "MEMORIA MICRO SD 64GB DAHUA CLASE 10",
+  "costo": null
+ },
+ {
+  "id": "memoria-usb-64gb-kingston",
+  "categoria": "MEMORIAS USB / MICRO SD",
+  "nombre": "MEMORIA USB 64GB KINGSTON",
+  "costo": null
+ },
+ {
+  "id": "memoria-usb-128gb-kingston",
+  "categoria": "MEMORIAS USB / MICRO SD",
+  "nombre": "MEMORIA USB 128GB KINGSTON",
+  "costo": null
+ },
+ {
+  "id": "memoria-usb-256gb-kingston",
+  "categoria": "MEMORIAS USB / MICRO SD",
+  "nombre": "MEMORIA USB 256GB KINGSTON",
+  "costo": 115000
+ },
+ {
+  "id": "cable-lightning-a-3-5mm",
+  "categoria": "ADAPTADORES",
+  "nombre": "CABLE LIGHTNING A 3.5MM",
+  "costo": 25000
+ },
+ {
+  "id": "cable-tipo-c-a-3-5mm",
+  "categoria": "ADAPTADORES",
+  "nombre": "CABLE TIPO C A 3.5MM",
+  "costo": 25000
+ },
+ {
+  "id": "convertidor-tipo-c-a-jack-3-5mm-b506",
+  "categoria": "ADAPTADORES",
+  "nombre": "CONVERTIDOR TIPO C A JACK 3.5MM B506",
+  "costo": 13000
+ },
+ {
+  "id": "adaptador-bluetooth-usb-5-0",
+  "categoria": "ADAPTADORES",
+  "nombre": "ADAPTADOR BLUETOOTH USB 5.0",
+  "costo": 15000
+ },
+ {
+  "id": "convertidor-usb-3-0-a-hdmi",
+  "categoria": "ADAPTADORES",
+  "nombre": "CONVERTIDOR USB 3.0 A HDMI",
+  "costo": 65000
+ },
+ {
+  "id": "convertidor-usb-a-tipo-c-b516c",
+  "categoria": "ADAPTADORES",
+  "nombre": "CONVERTIDOR USB A TIPO C B516C",
+  "costo": 6500
+ },
+ {
+  "id": "convertidor-tipo-c-a-hdmi",
+  "categoria": "ADAPTADORES",
+  "nombre": "CONVERTIDOR TIPO C A HDMI",
+  "costo": 35000
+ },
+ {
+  "id": "convertidor-tipo-c-a-hdmi-vga",
+  "categoria": "ADAPTADORES",
+  "nombre": "CONVERTIDOR TIPO C A HDMI + VGA",
+  "costo": 40000
+ },
+ {
+  "id": "convertidor-tipo-c-a-usb-b579",
+  "categoria": "ADAPTADORES",
+  "nombre": "CONVERTIDOR TIPO C A USB B579",
+  "costo": 5900
+ },
+ {
+  "id": "convertidor-hdmi-a-vga-audio",
+  "categoria": "ADAPTADORES",
+  "nombre": "CONVERTIDOR HDMI A VGA + AUDIO",
+  "costo": 11000
+ },
+ {
+  "id": "convertidor-vga-a-hdmi-audio",
+  "categoria": "ADAPTADORES",
+  "nombre": "CONVERTIDOR VGA A HDMI + AUDIO",
+  "costo": 17500
+ },
+ {
+  "id": "convertidor-displayport-a-hdmi",
+  "categoria": "ADAPTADORES",
+  "nombre": "CONVERTIDOR DISPLAYPORT A HDMI",
+  "costo": 9000
+ },
+ {
+  "id": "convertidor-displayport-a-vga",
+  "categoria": "ADAPTADORES",
+  "nombre": "CONVERTIDOR DISPLAYPORT A VGA",
+  "costo": 12000
+ },
+ {
+  "id": "convertidor-3-5mm-a-mic-y-audio",
+  "categoria": "ADAPTADORES",
+  "nombre": "CONVERTIDOR 3.5MM A MIC Y AUDIO",
+  "costo": 2900
+ },
+ {
+  "id": "convertidor-mic-y-audio-a-3-5mm",
+  "categoria": "ADAPTADORES",
+  "nombre": "CONVERTIDOR MIC Y AUDIO A 3.5MM",
+  "costo": 2900
+ },
+ {
+  "id": "convertidor-lightning-a-3-5mm",
+  "categoria": "ADAPTADORES",
+  "nombre": "CONVERTIDOR LIGHTNING A 3.5MM",
+  "costo": 9900
+ },
+ {
+  "id": "caddy-disco-secundario-9-5mm",
+  "categoria": "ADAPTADORES",
+  "nombre": "CADDY DISCO SECUNDARIO 9.5MM",
+  "costo": 10000
+ },
+ {
+  "id": "caddy-disco-secundario-12-7mm",
+  "categoria": "ADAPTADORES",
+  "nombre": "CADDY DISCO SECUNDARIO 12.7MM",
+  "costo": 12000
+ },
+ {
+  "id": "splitter-hdmi-x-2",
+  "categoria": "ADAPTADORES",
+  "nombre": "SPLITTER HDMI X 2",
+  "costo": null
+ },
+ {
+  "id": "teclado-portatil-acer-toshiba-hp-lenovo-asus",
+  "categoria": "TECLADOS PARA PORTÁTIL (BAJO PEDIDO)",
+  "nombre": "TECLADO PORTÁTIL ACER / TOSHIBA / HP / LENOVO / ASUS",
+  "costo": null
+ },
+ {
+  "id": "mouse-genius-dx-101-usb-negro",
+  "categoria": "MOUSE Y TECLADOS",
+  "nombre": "MOUSE GENIUS DX-101 USB NEGRO",
+  "costo": 14900
+ },
+ {
+  "id": "mouse-genius-nx-7000-negro",
+  "categoria": "MOUSE Y TECLADOS",
+  "nombre": "MOUSE GENIUS NX-7000 NEGRO",
+  "costo": 30000
+ },
+ {
+  "id": "mouse-inalambrico-mikuso-w121",
+  "categoria": "MOUSE Y TECLADOS",
+  "nombre": "MOUSE INALÁMBRICO MIKUSO W121",
+  "costo": 15000
+ },
+ {
+  "id": "mouse-vertical-inalambrico-recargable",
+  "categoria": "MOUSE Y TECLADOS",
+  "nombre": "MOUSE VERTICAL INALÁMBRICO RECARGABLE",
+  "costo": 35000
+ },
+ {
+  "id": "mouse-usb-mikuso",
+  "categoria": "MOUSE Y TECLADOS",
+  "nombre": "MOUSE USB MIKUSO",
+  "costo": 10000
+ },
+ {
+  "id": "teclado-flexible-etr-1450g-1",
+  "categoria": "MOUSE Y TECLADOS",
+  "nombre": "TECLADO FLEXIBLE ETR-1450G-1",
+  "costo": 45000
+ },
+ {
+  "id": "teclado-numerico-kb-047u",
+  "categoria": "MOUSE Y TECLADOS",
+  "nombre": "TECLADO NUMÉRICO KB-047U",
+  "costo": 14000
+ },
+ {
+  "id": "teclado-numerico-havit-kb223",
+  "categoria": "MOUSE Y TECLADOS",
+  "nombre": "TECLADO NUMÉRICO HAVIT KB223",
+  "costo": 25000
+ },
+ {
+  "id": "teclado-usb-jedel",
+  "categoria": "MOUSE Y TECLADOS",
+  "nombre": "TECLADO USB JEDEL",
+  "costo": 23000
+ },
+ {
+  "id": "teclado-usb-kb502-generico",
+  "categoria": "MOUSE Y TECLADOS",
+  "nombre": "TECLADO USB KB502 GENÉRICO",
+  "costo": 22000
+ },
+ {
+  "id": "teclado-usb-genius-kb-100",
+  "categoria": "MOUSE Y TECLADOS",
+  "nombre": "TECLADO USB GENIUS KB-100",
+  "costo": 30000
+ },
+ {
+  "id": "teclado-inalambrico-iconnex-kbw053",
+  "categoria": "MOUSE Y TECLADOS",
+  "nombre": "TECLADO INALÁMBRICO ICONNEX KBW053",
+  "costo": 45000
+ },
+ {
+  "id": "teclado-genius-scorpion-m8250-membrana",
+  "categoria": "MOUSE Y TECLADOS",
+  "nombre": "TECLADO GENIUS SCORPION M8250 MEMBRANA",
+  "costo": 75000
+ },
+ {
+  "id": "teclado-mecanico-gamer-mikuso-xk-61-negro-beige",
+  "categoria": "MOUSE Y TECLADOS",
+  "nombre": "TECLADO MECÁNICO GAMER MIKUSO XK 61 NEGRO/BEIGE",
+  "costo": 100000
+ },
+ {
+  "id": "combo-teclado-y-mouse-gamer-membrana-power-group",
+  "categoria": "MOUSE Y TECLADOS",
+  "nombre": "COMBO TECLADO Y MOUSE GAMER MEMBRANA POWER GROUP",
+  "costo": 70000
+ },
+ {
+  "id": "combo-teclado-mouse-genius-hs-8206s-inalambrico",
+  "categoria": "MOUSE Y TECLADOS",
+  "nombre": "COMBO TECLADO + MOUSE GENIUS HS-8206S INALÁMBRICO",
+  "costo": 69000
+ },
+ {
+  "id": "combo-teclado-mouse-logitech-mk270-inalambrico",
+  "categoria": "MOUSE Y TECLADOS",
+  "nombre": "COMBO TECLADO + MOUSE LOGITECH MK270 INALÁMBRICO",
+  "costo": 115000,
+  "destacado": "combo-logitech-mk270"
+ },
+ {
+  "id": "parlante-usb-genius-q160-gris",
+  "categoria": "PARLANTES",
+  "nombre": "PARLANTE USB GENIUS Q160 GRIS",
+  "costo": 31000
+ },
+ {
+  "id": "parlantes-usb-havit-sk767",
+  "categoria": "PARLANTES",
+  "nombre": "PARLANTES USB HAVIT SK767",
+  "costo": 45000
+ },
+ {
+  "id": "audifonos-genius-bluetooth-hs-m905bt-negro",
+  "categoria": "AUDÍFONOS / DIADEMAS / CÁMARAS WEB",
+  "nombre": "AUDÍFONOS GENIUS BLUETOOTH HS-M905BT NEGRO",
+  "costo": 49000
+ },
+ {
+  "id": "audifonos-de-cuello-s6",
+  "categoria": "AUDÍFONOS / DIADEMAS / CÁMARAS WEB",
+  "nombre": "AUDÍFONOS DE CUELLO S6",
+  "costo": 20000
+ },
+ {
+  "id": "diadema-gamer-mikuso-hp-118-jack-3-5mm",
+  "categoria": "AUDÍFONOS / DIADEMAS / CÁMARAS WEB",
+  "nombre": "DIADEMA GAMER MIKUSO HP-118 JACK 3.5MM",
+  "costo": 35000
+ },
+ {
+  "id": "diadema-gamer-havit-h2230d-negra-jack-3-5mm",
+  "categoria": "AUDÍFONOS / DIADEMAS / CÁMARAS WEB",
+  "nombre": "DIADEMA GAMER HAVIT H2230D NEGRA JACK 3.5MM",
+  "costo": 85000
+ },
+ {
+  "id": "diadema-gamer-mikuso-xp-628-usb-7-1-rgb",
+  "categoria": "AUDÍFONOS / DIADEMAS / CÁMARAS WEB",
+  "nombre": "DIADEMA GAMER MIKUSO XP-628 USB 7.1 RGB",
+  "costo": 60000
+ },
+ {
+  "id": "diadema-onikuma-k20",
+  "categoria": "AUDÍFONOS / DIADEMAS / CÁMARAS WEB",
+  "nombre": "DIADEMA ONIKUMA K20",
+  "costo": 95000
+ },
+ {
+  "id": "diadema-onikuma-x31",
+  "categoria": "AUDÍFONOS / DIADEMAS / CÁMARAS WEB",
+  "nombre": "DIADEMA ONIKUMA X31",
+  "costo": 80000
+ },
+ {
+  "id": "camara-web-genius-facecam-1000x",
+  "categoria": "AUDÍFONOS / DIADEMAS / CÁMARAS WEB",
+  "nombre": "CÁMARA WEB GENIUS FACECAM 1000X",
+  "costo": 79900
+ },
+ {
+  "id": "control-doble-para-pc-usb-mikuso-gp-usb008",
+  "categoria": "ACCESORIOS VARIOS / HERRAMIENTAS",
+  "nombre": "CONTROL DOBLE PARA PC USB MIKUSO GP-USB008",
+  "costo": 40000
+ },
+ {
+  "id": "base-de-carga-para-control-ps5-doble",
+  "categoria": "ACCESORIOS VARIOS / HERRAMIENTAS",
+  "nombre": "BASE DE CARGA PARA CONTROL PS5 DOBLE",
+  "costo": 55000
+ },
+ {
+  "id": "camara-web-genius-facecam-1000x-hd",
+  "categoria": "ACCESORIOS VARIOS / HERRAMIENTAS",
+  "nombre": "CÁMARA WEB GENIUS FACECAM 1000X HD",
+  "costo": 69000
+ },
+ {
+  "id": "punta-repuesto-cargador-lenovo-20v-2-25a",
+  "categoria": "ACCESORIOS VARIOS / HERRAMIENTAS",
+  "nombre": "PUNTA REPUESTO CARGADOR LENOVO 20V 2.25A",
+  "costo": 9000
+ },
+ {
+  "id": "punta-repuesto-cargador-lenovo-20v-3-25a",
+  "categoria": "ACCESORIOS VARIOS / HERRAMIENTAS",
+  "nombre": "PUNTA REPUESTO CARGADOR LENOVO 20V 3.25A",
+  "costo": 9000
+ },
+ {
+  "id": "hub-4-puertos-usb-3-0",
+  "categoria": "ACCESORIOS VARIOS / HERRAMIENTAS",
+  "nombre": "HUB 4 PUERTOS USB 3.0",
+  "costo": 19000
+ },
+ {
+  "id": "hub-tipo-c-8-en-1-hdmi-usb-3-0-x2-micro-sd-sd-lan",
+  "categoria": "ACCESORIOS VARIOS / HERRAMIENTAS",
+  "nombre": "HUB TIPO C 8 EN 1 (HDMI / USB 3.0 X2 / MICRO SD / SD / LAN)",
+  "costo": 45000
+ },
+ {
+  "id": "amarra-plastica-20cm-x-2-5mm-x-100-und",
+  "categoria": "ACCESORIOS VARIOS / HERRAMIENTAS",
+  "nombre": "AMARRA PLÁSTICA 20CM X 2.5MM X 100 UND",
+  "costo": 4500
+ },
+ {
+  "id": "protector-de-teclado-silicona-14",
+  "categoria": "ACCESORIOS VARIOS / HERRAMIENTAS",
+  "nombre": "PROTECTOR DE TECLADO SILICONA 14\"",
+  "costo": 2500
+ },
+ {
+  "id": "protector-de-teclado-silicona-15-6",
+  "categoria": "ACCESORIOS VARIOS / HERRAMIENTAS",
+  "nombre": "PROTECTOR DE TECLADO SILICONA 15.6\"",
+  "costo": 2500
+ },
+ {
+  "id": "pad-mouse-gel",
+  "categoria": "ACCESORIOS VARIOS / HERRAMIENTAS",
+  "nombre": "PAD MOUSE GEL",
+  "costo": 12000
+ },
+ {
+  "id": "pad-mouse-sencillo",
+  "categoria": "ACCESORIOS VARIOS / HERRAMIENTAS",
+  "nombre": "PAD MOUSE SENCILLO",
+  "costo": 6000
+ },
+ {
+  "id": "pad-mouse-gamer-mikuso-xmp-105-pequeno",
+  "categoria": "ACCESORIOS VARIOS / HERRAMIENTAS",
+  "nombre": "PAD MOUSE GAMER MIKUSO XMP-105 PEQUEÑO",
+  "costo": 7000
+ },
+ {
+  "id": "pad-mouse-gamer-havit-mp860-negro",
+  "categoria": "ACCESORIOS VARIOS / HERRAMIENTAS",
+  "nombre": "PAD MOUSE GAMER HAVIT MP860 NEGRO",
+  "costo": 27000
+ },
+ {
+  "id": "pad-mouse-gamer-havit-mp861-negro",
+  "categoria": "ACCESORIOS VARIOS / HERRAMIENTAS",
+  "nombre": "PAD MOUSE GAMER HAVIT MP861 NEGRO",
+  "costo": 25000
+ },
+ {
+  "id": "pad-mouse-gamer-havit-mp847",
+  "categoria": "ACCESORIOS VARIOS / HERRAMIENTAS",
+  "nombre": "PAD MOUSE GAMER HAVIT MP847",
+  "costo": 32000
+ },
+ {
+  "id": "funda-portatil-neopreno-14",
+  "categoria": "ACCESORIOS VARIOS / HERRAMIENTAS",
+  "nombre": "FUNDA PORTÁTIL NEOPRENO 14\"",
+  "costo": 15000
+ },
+ {
+  "id": "funda-portatil-neopreno-15",
+  "categoria": "ACCESORIOS VARIOS / HERRAMIENTAS",
+  "nombre": "FUNDA PORTÁTIL NEOPRENO 15\"",
+  "costo": null
+ },
+ {
+  "id": "funda-protectora-nintendo-switch-cristal-6-en-1",
+  "categoria": "ACCESORIOS VARIOS / HERRAMIENTAS",
+  "nombre": "FUNDA PROTECTORA NINTENDO SWITCH + CRISTAL 6 EN 1",
+  "costo": 31000
+ },
+ {
+  "id": "linterna-kakusiga-1499",
+  "categoria": "ACCESORIOS VARIOS / HERRAMIENTAS",
+  "nombre": "LINTERNA KAKUSIGA 1499",
+  "costo": 49000
+ },
+ {
+  "id": "kit-de-limpieza",
+  "categoria": "ACCESORIOS VARIOS / HERRAMIENTAS",
+  "nombre": "KIT DE LIMPIEZA",
+  "costo": 5000
+ },
+ {
+  "id": "limpiador-electronico",
+  "categoria": "ACCESORIOS VARIOS / HERRAMIENTAS",
+  "nombre": "LIMPIADOR ELECTRÓNICO",
+  "costo": 23000
+ },
+ {
+  "id": "limpiador-espumoso",
+  "categoria": "ACCESORIOS VARIOS / HERRAMIENTAS",
+  "nombre": "LIMPIADOR ESPUMOSO",
+  "costo": 20000
+ },
+ {
+  "id": "pasta-termica-arctic-mx-4-4gr",
+  "categoria": "ACCESORIOS VARIOS / HERRAMIENTAS",
+  "nombre": "PASTA TÉRMICA ARCTIC MX-4 4GR",
+  "costo": 30000
+ },
+ {
+  "id": "tarjeta-de-sonido-usb-audio-7-1",
+  "categoria": "TARJETAS DE SONIDO",
+  "nombre": "TARJETA DE SONIDO USB AUDIO 7.1",
+  "costo": 10000
+ },
+ {
+  "id": "ventilador-12cm-para-torre-rgb-havit-f2095",
+  "categoria": "BASES REFRIGERANTES / SOPORTES",
+  "nombre": "VENTILADOR 12CM PARA TORRE RGB HAVIT F2095",
+  "costo": 25000
+ },
+ {
+  "id": "soporte-plegable-para-decodificadores-de-tv",
+  "categoria": "BASES REFRIGERANTES / SOPORTES",
+  "nombre": "SOPORTE PLEGABLE PARA DECODIFICADORES DE TV",
+  "costo": 15000
+ },
+ {
+  "id": "base-metalica-para-portatil",
+  "categoria": "BASES REFRIGERANTES / SOPORTES",
+  "nombre": "BASE METÁLICA PARA PORTÁTIL",
+  "costo": 35000
+ },
+ {
+  "id": "base-refrigerante-reclinable-2-ventiladores",
+  "categoria": "BASES REFRIGERANTES / SOPORTES",
+  "nombre": "BASE REFRIGERANTE RECLINABLE 2 VENTILADORES",
+  "costo": 40000
+ },
+ {
+  "id": "caja-externa-disco-2-5-usb-3-0",
+  "categoria": "CAJAS EXTERNAS",
+  "nombre": "CAJA EXTERNA DISCO 2.5\" USB 3.0",
+  "costo": 18000
+ },
+ {
+  "id": "caja-externa-m-2-nvme",
+  "categoria": "CAJAS EXTERNAS",
+  "nombre": "CAJA EXTERNA M.2 NVME",
+  "costo": 65000
+ },
+ {
+  "id": "baterias-para-portatil-bajo-pedido",
+  "categoria": "PILAS / BATERÍAS",
+  "nombre": "BATERÍAS PARA PORTÁTIL (BAJO PEDIDO)",
+  "costo": null
+ },
+ {
+  "id": "pila-para-bios-cr2032",
+  "categoria": "PILAS / BATERÍAS",
+  "nombre": "PILA PARA BIOS CR2032",
+  "costo": 3000
+ },
+ {
+  "id": "cargador-celular-havit-20w-usb-tipo-c",
+  "categoria": "CARGADORES",
+  "nombre": "CARGADOR CELULAR HAVIT 20W USB / TIPO C",
+  "costo": 27000
+ },
+ {
+  "id": "cargador-celular-tehra-619-3p-usb",
+  "categoria": "CARGADORES",
+  "nombre": "CARGADOR CELULAR TEHRA 619 3P USB",
+  "costo": 16000
+ },
+ {
+  "id": "cargador-portatil-tipo-c-45w-unitec",
+  "categoria": "CARGADORES",
+  "nombre": "CARGADOR PORTÁTIL TIPO C 45W UNITEC",
+  "costo": 75000
+ },
+ {
+  "id": "cargador-portatil-asus-19v-2-37a-punta-delgada-4-0-x-1-35",
+  "categoria": "CARGADORES",
+  "nombre": "CARGADOR PORTÁTIL ASUS 19V 2.37A PUNTA DELGADA 4.0 X 1.35",
+  "costo": 50000
+ },
+ {
+  "id": "cargador-portatil-acer-19v-3-42a-punta-amarilla",
+  "categoria": "CARGADORES",
+  "nombre": "CARGADOR PORTÁTIL ACER 19V 3.42A PUNTA AMARILLA",
+  "costo": 50000
+ },
+ {
+  "id": "cargador-portatil-dell-19v-3-34a-punta-aguja",
+  "categoria": "CARGADORES",
+  "nombre": "CARGADOR PORTÁTIL DELL 19V 3.34A PUNTA AGUJA",
+  "costo": 55000
+ },
+ {
+  "id": "cargador-portatil-dell-19v-3-34a-punta-delgada",
+  "categoria": "CARGADORES",
+  "nombre": "CARGADOR PORTÁTIL DELL 19V 3.34A PUNTA DELGADA",
+  "costo": 50000
+ },
+ {
+  "id": "cargador-portatil-toshiba-19v-3-42a-punta-negra",
+  "categoria": "CARGADORES",
+  "nombre": "CARGADOR PORTÁTIL TOSHIBA 19V 3.42A PUNTA NEGRA",
+  "costo": 40900
+ },
+ {
+  "id": "cargador-portatil-lenovo-20v-2-25a-punta-redonda",
+  "categoria": "CARGADORES",
+  "nombre": "CARGADOR PORTÁTIL LENOVO 20V 2.25A PUNTA REDONDA",
+  "costo": 50000
+ },
+ {
+  "id": "cargador-portatil-lenovo-20v-2-25a-punta-cuadrada",
+  "categoria": "CARGADORES",
+  "nombre": "CARGADOR PORTÁTIL LENOVO 20V 2.25A PUNTA CUADRADA",
+  "costo": 50000
+ },
+ {
+  "id": "cargador-portatil-lenovo-20v-3-25a-punta-redonda",
+  "categoria": "CARGADORES",
+  "nombre": "CARGADOR PORTÁTIL LENOVO 20V 3.25A PUNTA REDONDA",
+  "costo": 50000
+ },
+ {
+  "id": "cargador-portatil-lenovo-20v-3-25a-punta-cuadrada",
+  "categoria": "CARGADORES",
+  "nombre": "CARGADOR PORTÁTIL LENOVO 20V 3.25A PUNTA CUADRADA",
+  "costo": 50000
+ },
+ {
+  "id": "cargador-portatil-hp-18-5v-3-5a-punta-aguja",
+  "categoria": "CARGADORES",
+  "nombre": "CARGADOR PORTÁTIL HP 18.5V 3.5A PUNTA AGUJA",
+  "costo": 50000
+ },
+ {
+  "id": "cargador-portatil-hp-18-5v-3-5a-punta-amarilla",
+  "categoria": "CARGADORES",
+  "nombre": "CARGADOR PORTÁTIL HP 18.5V 3.5A PUNTA AMARILLA",
+  "costo": 50000
+ },
+ {
+  "id": "cargador-portatil-hp-19v-3-33a-punta-negra",
+  "categoria": "CARGADORES",
+  "nombre": "CARGADOR PORTÁTIL HP 19V 3.33A PUNTA NEGRA",
+  "costo": 50000
+ },
+ {
+  "id": "cargador-portatil-hp-19-5v-2-31a-punta-azul-unitec",
+  "categoria": "CARGADORES",
+  "nombre": "CARGADOR PORTÁTIL HP 19.5V 2.31A PUNTA AZUL UNITEC",
+  "costo": 55000
+ },
+ {
+  "id": "cargador-portatil-hp-19-5v-3-33a-punta-azul-unitec",
+  "categoria": "CARGADORES",
+  "nombre": "CARGADOR PORTÁTIL HP 19.5V 3.33A PUNTA AZUL UNITEC",
+  "costo": 55000
+ },
+ {
+  "id": "cable-utp-cat5-interior-100-mts",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "CABLE UTP CAT5 INTERIOR 100 MTS",
+  "costo": 38000
+ },
+ {
+  "id": "cable-utp-cat5e-interior-305-mts",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "CABLE UTP CAT5E INTERIOR 305 MTS",
+  "costo": 98900
+ },
+ {
+  "id": "cable-utp-cat5-exterior-305-mts-lps",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "CABLE UTP CAT5 EXTERIOR 305 MTS LPS",
+  "costo": 145000
+ },
+ {
+  "id": "cable-utp-cat5-exterior-100-mts",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "CABLE UTP CAT5 EXTERIOR 100 MTS",
+  "costo": 45000
+ },
+ {
+  "id": "cable-utp-cat5e-exterior-305-mts-100-cobre",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "CABLE UTP CAT5E EXTERIOR 305 MTS 100% COBRE",
+  "costo": 454000
+ },
+ {
+  "id": "cable-utp-cat5-interior-100-mts-100-cobre",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "CABLE UTP CAT5 INTERIOR 100 MTS 100% COBRE",
+  "costo": 149000
+ },
+ {
+  "id": "cable-utp-cat5-interior-305-mts-100-cobre",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "CABLE UTP CAT5 INTERIOR 305 MTS 100% COBRE",
+  "costo": 406000
+ },
+ {
+  "id": "cable-utp-cat5-exterior-100-mts-100-cobre",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "CABLE UTP CAT5 EXTERIOR 100 MTS 100% COBRE",
+  "costo": 162000
+ },
+ {
+  "id": "cable-utp-cat6-interior-100-mts",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "CABLE UTP CAT6 INTERIOR 100 MTS",
+  "costo": 55000
+ },
+ {
+  "id": "cable-utp-cat6-interior-305-mts",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "CABLE UTP CAT6 INTERIOR 305 MTS",
+  "costo": 170000
+ },
+ {
+  "id": "cable-utp-cat6-exterior-305-mts",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "CABLE UTP CAT6 EXTERIOR 305 MTS",
+  "costo": 169000
+ },
+ {
+  "id": "cable-utp-cat6-interior-100-mts-100-cobre",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "CABLE UTP CAT6 INTERIOR 100 MTS 100% COBRE",
+  "costo": 178000
+ },
+ {
+  "id": "cable-utp-cat6-exterior-305-mts-100-cobre",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "CABLE UTP CAT6 EXTERIOR 305 MTS 100% COBRE",
+  "costo": 553000
+ },
+ {
+  "id": "cable-utp-cat6-exterior-100-mts",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "CABLE UTP CAT6 EXTERIOR 100 MTS",
+  "costo": 55000
+ },
+ {
+  "id": "cable-utp-cat6-interior-305-mts-100-cobre",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "CABLE UTP CAT6 INTERIOR 305 MTS 100% COBRE",
+  "costo": 534000
+ },
+ {
+  "id": "rack-pequeno-30-x-30",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "RACK PEQUEÑO 30 X 30",
+  "costo": 45000
+ },
+ {
+  "id": "rack-generico-40-x-40",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "RACK GENÉRICO 40 X 40",
+  "costo": 60000
+ },
+ {
+  "id": "rack-5-x-30",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "RACK 5 X 30",
+  "costo": 128000
+ },
+ {
+  "id": "rack-5-x-50",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "RACK 5 X 50",
+  "costo": 160000
+ },
+ {
+  "id": "conector-rj45-cat5e-x-100-unidades",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "CONECTOR RJ45 CAT5E X 100 UNIDADES",
+  "costo": 14000
+ },
+ {
+  "id": "conector-rj45-cat6-x-100-unidades",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "CONECTOR RJ45 CAT6 X 100 UNIDADES",
+  "costo": 22000
+ },
+ {
+  "id": "guardapolvo-rj45-x-100-unidades",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "GUARDAPOLVO RJ45 X 100 UNIDADES",
+  "costo": 10000
+ },
+ {
+  "id": "ponchadora-501012",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "PONCHADORA 501012",
+  "costo": 17000
+ },
+ {
+  "id": "adaptador-wifi-mini-usb-150mbps",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "ADAPTADOR WIFI MINI USB 150MBPS",
+  "costo": 15000
+ },
+ {
+  "id": "adaptador-wifi-usb-alta-ganancia-ax300-tenda-u2",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "ADAPTADOR WIFI USB ALTA GANANCIA AX300 TENDA U2",
+  "costo": 35000
+ },
+ {
+  "id": "router-tp-link-tl-wr850n-n300-2-antenas",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "ROUTER TP-LINK TL-WR850N N300 2 ANTENAS",
+  "costo": 67000
+ },
+ {
+  "id": "router-tenda-n301-2-antenas",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "ROUTER TENDA N301 2 ANTENAS",
+  "costo": 49900
+ },
+ {
+  "id": "router-tp-link-archer-c80-ac1900-dual-band-gigabit-4-antenas",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "ROUTER TP-LINK ARCHER C80 AC1900 DUAL BAND GIGABIT 4 ANTENAS",
+  "costo": 195000,
+  "destacado": "router-tp-link-archer-c80"
+ },
+ {
+  "id": "router-tenda-tx2l-pro-ax1500-wifi-6-dual-band-5-antenas",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "ROUTER TENDA TX2L PRO AX1500 WIFI 6 DUAL BAND 5 ANTENAS",
+  "costo": null
+ },
+ {
+  "id": "switch-netis-5-puertos-gigabit",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "SWITCH NETIS 5 PUERTOS GIGABIT",
+  "costo": 40000
+ },
+ {
+  "id": "switch-tenda-sg108m-8-puertos-gigabit",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "SWITCH TENDA SG108M 8 PUERTOS GIGABIT",
+  "costo": 65000
+ },
+ {
+  "id": "convertidor-usb-a-lan-gigabit",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "CONVERTIDOR USB A LAN GIGABIT",
+  "costo": 35000
+ },
+ {
+  "id": "convertidor-usb-tipo-c-a-lan-gigabit",
+  "categoria": "REDES: CABLE UTP / RACKS / ACCESORIOS",
+  "nombre": "CONVERTIDOR USB TIPO C A LAN GIGABIT",
+  "costo": 35000
+ },
+ {
+  "id": "adaptador-lightning-a-jack-3-5mm-ksc-428",
+  "categoria": "CABLES",
+  "nombre": "ADAPTADOR LIGHTNING A JACK 3.5MM KSC-428",
+  "costo": 17000
+ },
+ {
+  "id": "cable-usb-a-usb-2-0-1-5-mts",
+  "categoria": "CABLES",
+  "nombre": "CABLE USB A USB 2.0 1.5 MTS",
+  "costo": 4500
+ },
+ {
+  "id": "cable-hdmi-1-5-mts-4k",
+  "categoria": "CABLES",
+  "nombre": "CABLE HDMI 1.5 MTS 4K",
+  "costo": 7000
+ },
+ {
+  "id": "cable-hdmi-3-mts-4k",
+  "categoria": "CABLES",
+  "nombre": "CABLE HDMI 3 MTS 4K",
+  "costo": 9000
+ },
+ {
+  "id": "cable-hdmi-5-mts-4k",
+  "categoria": "CABLES",
+  "nombre": "CABLE HDMI 5 MTS 4K",
+  "costo": 17000
+ },
+ {
+  "id": "cable-hdmi-10-mts-4k",
+  "categoria": "CABLES",
+  "nombre": "CABLE HDMI 10 MTS 4K",
+  "costo": 30000
+ },
+ {
+  "id": "cable-hdmi-15-mts-2-0-4k",
+  "categoria": "CABLES",
+  "nombre": "CABLE HDMI 15 MTS 2.0 4K",
+  "costo": 39000
+ },
+ {
+  "id": "cable-hdmi-20-mts-4k",
+  "categoria": "CABLES",
+  "nombre": "CABLE HDMI 20 MTS 4K",
+  "costo": 50000
+ },
+ {
+  "id": "cable-hdmi-25-mts-2-0-4k",
+  "categoria": "CABLES",
+  "nombre": "CABLE HDMI 25 MTS 2.0 4K",
+  "costo": 49900
+ },
+ {
+  "id": "cable-hdmi-10-mts",
+  "categoria": "CABLES",
+  "nombre": "CABLE HDMI 10 MTS",
+  "costo": 20000
+ },
+ {
+  "id": "cable-hdmi-15-mts",
+  "categoria": "CABLES",
+  "nombre": "CABLE HDMI 15 MTS",
+  "costo": 24000
+ },
+ {
+  "id": "cable-de-red-cat6-1-5-mts",
+  "categoria": "CABLES",
+  "nombre": "CABLE DE RED CAT6 1.5 MTS",
+  "costo": 4000
+ },
+ {
+  "id": "cable-de-red-cat6-3-mts",
+  "categoria": "CABLES",
+  "nombre": "CABLE DE RED CAT6 3 MTS",
+  "costo": 5000
+ },
+ {
+  "id": "cable-de-red-cat6-5-mts",
+  "categoria": "CABLES",
+  "nombre": "CABLE DE RED CAT6 5 MTS",
+  "costo": 7000
+ },
+ {
+  "id": "cable-de-red-cat6-10-mts",
+  "categoria": "CABLES",
+  "nombre": "CABLE DE RED CAT6 10 MTS",
+  "costo": 11000
+ },
+ {
+  "id": "cable-de-red-cat6-15-mts",
+  "categoria": "CABLES",
+  "nombre": "CABLE DE RED CAT6 15 MTS",
+  "costo": 15000
+ },
+ {
+  "id": "cable-de-red-cat6-20-mts",
+  "categoria": "CABLES",
+  "nombre": "CABLE DE RED CAT6 20 MTS",
+  "costo": 20000
+ },
+ {
+  "id": "cable-utp-cat6e-aleacion-cobre-x-metro",
+  "categoria": "CABLES",
+  "nombre": "CABLE UTP CAT6E ALEACIÓN COBRE X METRO",
+  "costo": 900
+ },
+ {
+  "id": "cable-utp-cat6e-aleacion-cobre-x-100m",
+  "categoria": "CABLES",
+  "nombre": "CABLE UTP CAT6E ALEACIÓN COBRE X 100M",
+  "costo": 49000
+ },
+ {
+  "id": "cable-de-poder-trebol-1-8-mts",
+  "categoria": "CABLES",
+  "nombre": "CABLE DE PODER TRÉBOL 1.8 MTS",
+  "costo": 6000
+ },
+ {
+  "id": "cable-de-poder-grabadora-monitor",
+  "categoria": "CABLES",
+  "nombre": "CABLE DE PODER GRABADORA-MONITOR",
+  "costo": 3000
+ },
+ {
+  "id": "cable-de-poder-torre",
+  "categoria": "CABLES",
+  "nombre": "CABLE DE PODER TORRE",
+  "costo": 8000
+ },
+ {
+  "id": "cable-de-datos-sata",
+  "categoria": "CABLES",
+  "nombre": "CABLE DE DATOS SATA",
+  "costo": 2500
+ },
+ {
+  "id": "cable-usb-impresora-1-5-mts-usb-3-0",
+  "categoria": "CABLES",
+  "nombre": "CABLE USB IMPRESORA 1.5 MTS USB 3.0",
+  "costo": 6900
+ },
+ {
+  "id": "cable-usb-impresora-1-5-mts",
+  "categoria": "CABLES",
+  "nombre": "CABLE USB IMPRESORA 1.5 MTS",
+  "costo": 4500
+ },
+ {
+  "id": "cable-usb-impresora-3-mts",
+  "categoria": "CABLES",
+  "nombre": "CABLE USB IMPRESORA 3 MTS",
+  "costo": 6500
+ },
+ {
+  "id": "cable-usb-impresora-5-mts",
+  "categoria": "CABLES",
+  "nombre": "CABLE USB IMPRESORA 5 MTS",
+  "costo": 12000
+ },
+ {
+  "id": "cable-usb-3-0-a-sata",
+  "categoria": "CABLES",
+  "nombre": "CABLE USB 3.0 A SATA",
+  "costo": 29900
+ },
+ {
+  "id": "extension-usb-1-5-mts",
+  "categoria": "CABLES",
+  "nombre": "EXTENSIÓN USB 1.5 MTS",
+  "costo": 6000
+ },
+ {
+  "id": "extension-usb-3-mts",
+  "categoria": "CABLES",
+  "nombre": "EXTENSIÓN USB 3 MTS",
+  "costo": 7900
+ },
+ {
+  "id": "extension-usb-5-mts",
+  "categoria": "CABLES",
+  "nombre": "EXTENSIÓN USB 5 MTS",
+  "costo": null
+ },
+ {
+  "id": "cable-vga-macho-macho-1-8-mts",
+  "categoria": "CABLES",
+  "nombre": "CABLE VGA MACHO-MACHO 1.8 MTS",
+  "costo": 8000
+ },
+ {
+  "id": "cable-vga-macho-macho-3-mts",
+  "categoria": "CABLES",
+  "nombre": "CABLE VGA MACHO-MACHO 3 MTS",
+  "costo": 9900
+ },
+ {
+  "id": "cable-disco-duro-externo-usb-3-0",
+  "categoria": "CABLES",
+  "nombre": "CABLE DISCO DURO EXTERNO USB 3.0",
+  "costo": 9000
+ }
+]
