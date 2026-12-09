@@ -1,0 +1,41 @@
+{
+  "_info": "Ajustes del feature /features/shop. Edita este archivo y haz push: todos los precios se recalculan solos.",
+
+  "whatsapp": "573234889823",
+  "moneda": "COP",
+  "redondeo": 1000,
+
+  "ganancia": {
+    "_info": "Porcentaje de ganancia sobre el costo del proveedor según el rango de costo. 'hasta' es el costo máximo del tramo (null = sin tope).",
+    "tramos": [
+      { "hasta": 100000,  "porcentaje": 30 },
+      { "hasta": 500000,  "porcentaje": 20 },
+      { "hasta": 1500000, "porcentaje": 15 },
+      { "hasta": null,    "porcentaje": 10 }
+    ],
+    "minimoPorUnidad": 15000,
+    "pisoTrasRebaja": 8000,
+    "_pisoTrasRebaja": "Aunque apliques rebaja en un pedido, cada unidad nunca deja menos de esto. Así el precio siempre queda por encima del listado."
+  },
+
+  "envio": {
+    "gratisEn": ["Santa Rosa de Cabal", "Dosquebradas", "Pereira"],
+    "otrasCiudades": "Envío a otras ciudades: se cotiza aparte."
+  },
+
+  "publico": {
+    "mostrarDesglose": false,
+    "_mostrarDesglose": "true = en la página del producto el cliente ve 'precio del producto' + 'servicio de envío gratis'. false = solo ve el precio final.",
+    "etiquetaCosto": "Precio del producto",
+    "etiquetaGanancia": "Servicio de entrega gratis y gestión",
+    "garantia": "Garantía directa de importador/marca. Producto nuevo y facturado."
+  },
+
+  "mensajes": {
+    "_info": "Variables: {producto} {cantidad} {precio} {total} {items} {ciudad} {link}",
+    "pedirProducto": "¡Hola Juan! 👋 Quiero pedir:\n• {cantidad} x {producto} — {precio}\n\nEntrega en: {ciudad}\nLink: {link}",
+    "cotizarProducto": "¡Hola Juan! 👋 Me interesa cotizar:\n• {producto}\n\n¿Qué precio y disponibilidad tiene? Entrega en: {ciudad}\nLink: {link}",
+    "pedidoVarios": "¡Hola Juan! 👋 Quiero hacer este pedido:\n{items}\n\nTotal: {total}\nEntrega en: {ciudad}",
+    "cotizacionDueno": "¡Hola! 👋 Te comparto la cotización:\n{items}\n\nTotal: {total}\n🚚 Entrega gratis en Santa Rosa, Dosquebradas y Pereira.\nPara confirmar, respóndeme por aquí 🙌"
+  }
+}

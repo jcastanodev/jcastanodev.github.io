@@ -1,0 +1,630 @@
+# Feature: Shop (`/features/shop`)
+
+Catálogo de reventa de tecnología a partir del listado mayorista de **Punto Tecnológico** (Pereira). Tiene dos caras:
+
+| Ruta | Para quién | Qué hace |
+|---|---|---|
+| `/features/shop/` | Solo Juan (`noindex`) | Buscador de todo el listado, costo + ganancia + precio de venta, armar pedidos de varios productos, rebaja porcentual sobre la ganancia, cotización por WhatsApp. |
+| `/features/shop/<slug>/` | Clientes | Página de un producto destacado (foto, características, precio, pedir/cotizar por WhatsApp, pedido de varios productos). Tiene Open Graph para que el link se vea bonito en WhatsApp. Ej: `/features/shop/camara-ip-ranger/` |
+| `/features/shop/item/?id=<id>` | Clientes | Igual que la anterior pero para **cualquier** ítem del listado que aún no es destacado (sin foto ni vista previa). El botón “🔗 Link” del panel la copia. |
+
+WhatsApp de pedidos: **323 488 9823** (`settings.json → whatsapp`).
+
+## Cómo se calcula el precio
+
+```
+ganancia = max(costo × % del tramo, minimoPorUnidad)
+venta    = redondear_arriba(costo + ganancia, redondeo)
+```
+
+- Los tramos están en `settings.json → ganancia.tramos` (por defecto 30 % hasta $100.000, 20 % hasta $500.000, 15 % hasta $1.500.000, 10 % de ahí para arriba).
+- `minimoPorUnidad` ($15.000) asegura que el envío gratis siempre esté cubierto en productos baratos.
+- **Rebaja en un pedido** (panel): el deslizador quita un % de *tu ganancia*, no del precio. 50 % de rebaja = ganas la mitad. Nunca baja de `pisoTrasRebaja` ($8.000) por unidad, así el precio siempre queda por encima del listado.
+- Para forzar un margen a un producto destacado, agrega `"margen": 25` en su entrada de `data/products.json`.
+- Sin precio en el listado → la página muestra **“Precio a cotizar”** y el botón abre WhatsApp con el mensaje `cotizarProducto`.
+
+## Transparencia con el cliente
+
+Por defecto la página del producto muestra solo el precio final (`settings.json → publico.mostrarDesglose: false`). Ponlo en `true` para mostrar además:
+
+- **Precio del producto** (lo que te cuesta)
+- **Servicio de entrega gratis y gestión** (tu ganancia)
+
+> ⚠️ Este repo es público: `data/catalog.json` y `data/listado-raw.txt` exponen los costos mayoristas aunque el panel tenga `noindex`. El listado del proveedor dice “solo para distribuidores mayoristas”; si eso te preocupa, saca los costos del repo y deja solo precios de venta.
+
+## Modo cliente (panel)
+
+Para mostrarle el panel a un cliente sin que vea costos ni ganancia:
+
+- **Celular:** toca 5 veces seguidas el título “Shop”.
+- **Computador:** `Ctrl + Alt + C`.
+
+En modo cliente solo se ven precios de venta y el total del pedido (se ocultan costo, ganancia, rebaja y la configuración; si aplicaste rebaja, el precio mostrado ya la incluye). El mismo gesto lo desactiva. Se guarda en `sessionStorage`: sobrevive a recargas y se apaga al cerrar la pestaña. No es seguridad: los costos siguen en `data/catalog.json`.
+
+## Mensajes de WhatsApp
+
+Editables en `settings.json → mensajes`. Variables: `{producto} {cantidad} {precio} {total} {items} {ciudad} {link}`.
+
+| Mensaje | Dónde se usa |
+|---|---|
+| `pedirProducto` | Botón “Pedir por WhatsApp” en un producto con precio |
+| `cotizarProducto` | Botón “Cotizar por WhatsApp” en un producto sin precio |
+| `pedidoVarios` | Barra inferior cuando el cliente arma un pedido de varios productos |
+| `cotizacionDueno` | Panel: “Enviar cotización por WhatsApp” (abre WhatsApp para elegir el contacto) y botón WA de cada fila |
+
+## Agregar o actualizar productos
+
+1. **Precios nuevos del proveedor:** actualiza `data/listado-raw.txt` (formato `NOMBRE | PRECIO`, vacío = cotizar).
+2. **Nuevo destacado:** agrega una entrada a `data/products.json` con `slug`, `fuente` (nombre **exacto** como está en el listado), `titulo`, `marca`, `modelo`, `resumen`, `specs`, `imagen`, `mercado`, `tags`.
+3. Corre `node features/shop/scripts/build.mjs`. Regenera `data/catalog.json`, las carpetas `/<slug>/` y el mapa de abajo.
+4. Commit + push.
+
+Las imágenes de los destacados apuntan a fotos públicas de Mercado Libre (`http2.mlstatic.com`). Funcionan, pero conviene reemplazarlas por fotos propias (en `features/shop/assets/`) cuando tengas el producto en mano.
+
+## Selección inicial de destacados
+
+Criterio: productos con demanda alta en Pereira/Dosquebradas, de marca reconocida, y donde el precio con margen + envío gratis **sigue siendo competitivo** frente a Mercado Libre Colombia (revisado el 9 dic 2026).
+
+| Producto | Costo | Venta (por defecto) | Mercado Libre CO | Nota |
+|---|--:|--:|--:|---|
+| [Cámara IP Imou Ranger 2 3MP](./camara-ip-ranger/) | $110.000 | $132.000 | $110.000 – $131.700 | ⚠️ Queda en el techo del mercado; el gancho es entrega gratis + instalación/configuración. Considera `"margen": 15`. |
+| [Monitor Samsung 24" S3 120 Hz](./monitor-samsung-24-s3/) | $330.000 | $396.000 | $379.900 – $529.990 | ✅ Muy vendible. |
+| [Monitor LG 27" IPS 120 Hz](./monitor-lg-27-ips/) | $510.000 | $587.000 | $430.000 – $699.999 | ✅ |
+| [TV Hisense 55" Hi-QLED 4K](./tv-hisense-55-qd5/) | $1.720.000 | $1.892.000 | desde $3.099.900 | ✅ Mucho espacio para subir margen. |
+| [Epson EcoTank L3251](./impresora-epson-l3251/) | $860.000 | $989.000 | $945.000 – $1.139.999 | ✅ Producto estrella para colegios y papelerías. |
+| [Combo Logitech MK270](./combo-logitech-mk270/) | $115.000 | $138.000 | $132.900 – $199.998 | ✅ |
+| [Router TP-Link Archer C80](./router-tp-link-archer-c80/) | $195.000 | $234.000 | $274.142 – $399.000 | ✅ Espacio para subir margen. |
+| [Galaxy Tab A9 4G LTE](./tablet-samsung-galaxy-tab-a9/) | $523.000 | $602.000 | $835.177 – $1.249.000 | ✅ Espacio para subir margen. |
+| [Lenovo IdeaPad Slim 3 Ryzen 5](./portatil-lenovo-ideapad-slim-3/) | $1.849.000 | $2.034.000 | $2.199.950 – $2.366.000 | ✅ |
+| [Lenovo Legion 5 RTX 5060](./portatil-lenovo-legion-5/) | — | Cotizar | $7.699.000 – $8.229.900 | Sin precio en el listado → “Cotizar por WhatsApp”. |
+
+**Descartado por ahora:** Mouse Logitech G502 — cuesta $199.000 en el listado y en Mercado Libre se consigue desde ~$142.000.
+
+Notas del listado: `$2.320.00` del Acer Aspire Vero se interpretó como $2.320.000; los ítems sin precio (portátiles de consumo, todo en uno, servidores, etc.) quedan para cotizar.
+
+## Mapa completo del listado
+
+<!-- MAPA:INICIO -->
+_Generado por `scripts/build.mjs` · 365 ítems · 295 con precio · ★ = destacado con página propia._
+
+### CCTV
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| ★ [CÁMARA IP IMOU RANGER 2 IPC-K2EN-3H1W - 3MP 3.6MM 2K - INTERIOR](./camara-ip-ranger/) | $110.000 | $132.000 | $22.000 |
+| CÁMARA DOMO PLÁSTICA DAHUA DH-HAC-T1A21N-0280B 1080P 2MP 2.8MM | $55.000 | $72.000 | $17.000 |
+| CÁMARA TIPO BALA PLÁSTICA DAHUA DH-HAC-B1A21N-0280B 2MP 2.8MM | $55.000 | $72.000 | $17.000 |
+| DVR DH-XVR1B04-I DAHUA 4 CANALES 2MP | $155.000 | $186.000 | $31.000 |
+| DVR DH-XVR1B08-I DAHUA 8 CANALES 2MP | $195.000 | $234.000 | $39.000 |
+| CAJAS DE PASO 10X10 TORNILLO PLÁSTICO | $5.500 | $21.000 | $15.500 |
+| BORNERA PRESIÓN HEMBRA | $1.000 | $16.000 | $15.000 |
+| BORNERA PRESIÓN MACHO | $1.000 | $16.000 | $15.000 |
+| BORNERA HEMBRA | $1.000 | $16.000 | $15.000 |
+| BORNERA MACHO | $1.000 | $16.000 | $15.000 |
+| VIDEO BALUN PASIVO 5MP | $6.000 | $21.000 | $15.000 |
+| FUENTE DE PODER 12V 1A | $6.000 | $21.000 | $15.000 |
+
+### MONITORES / TELEVISORES / PROYECTORES
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| MONITOR SAMSUNG 22" S3 ESSENTIAL LS22F310EANXZA IPS LED FHD 120Hz HDMI/VGA | $260.000 | $312.000 | $52.000 |
+| ★ [MONITOR SAMSUNG 24" S3 ESSENTIAL LS24F320GANXZA IPS LED FHD 120Hz 2 HDMI](./monitor-samsung-24-s3/) | $330.000 | $396.000 | $66.000 |
+| MONITOR LG 23.8" 24U411A-B IPS FULL HD HDMI 120Hz | $350.000 | $420.000 | $70.000 |
+| ★ [MONITOR LG 27" IPS FULL HD 27U411A-B VGA/HDMI 120Hz](./monitor-lg-27-ips/) | $510.000 | $587.000 | $77.000 |
+| MONITOR SAMSUNG 27" LS27F320GANXZA IPS LED FHD 120Hz HDMI/VGA | $480.000 | $576.000 | $96.000 |
+| ★ [TELEVISOR HISENSE 55" HI-QLED 4K SMART TV 55QD5SV](./tv-hisense-55-qd5/) | $1.720.000 | $1.892.000 | $172.000 |
+| TELEVISOR HISENSE 65" HI-QLED 4K SMART TV 65QD5SV | $2.150.000 | $2.365.000 | $215.000 |
+
+### PUNTO DE VENTA - POS
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| CAJÓN MONEDERO GRANDE STAR POS 410 (40CM) 5 BILLETES 8 MONEDAS | $129.000 | $155.000 | $26.000 |
+| IMPRESORA POS TÉRMICA DIGITAL POS E200I USB / LAN | $215.000 | $258.000 | $43.000 |
+
+### FUENTES DE PODER
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| FUENTE DE PODER NEOTEK | $48.000 | $63.000 | $15.000 |
+| FUENTE DE PODER UNITEC | $48.000 | $63.000 | $15.000 |
+| FUENTE DE PODER UNITEC 550W 80+ BRONZE | $150.000 | $180.000 | $30.000 |
+
+### MEMORIAS RAM PC / PORTÁTIL
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| MEMORIA RAM PORTÁTIL DDR3 8GB 1600 | — | Cotizar | — |
+| MEMORIA RAM PC DDR3 8GB 1600 | $110.000 | $132.000 | $22.000 |
+| MEMORIA RAM PORTÁTIL DDR4 8GB 3200 | $250.000 | $300.000 | $50.000 |
+| MEMORIA RAM PC DDR4 8GB 3200 | $220.000 | $264.000 | $44.000 |
+| MEMORIA RAM PC DDR4 8GB 3200 RGB | $299.000 | $359.000 | $60.000 |
+| MEMORIA RAM PC DDR4 16GB 3200 | — | Cotizar | — |
+| MEMORIA RAM PORTÁTIL DDR4 16GB 3200 | — | Cotizar | — |
+
+### VARIOS / PERIFÉRICOS GAMER
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| SPLITTER ARGB COOLER MASTER 1 A 5 | $45.000 | $60.000 | $15.000 |
+| MOUSE GAMER OMEGA 6D NEGRO/ROJO | $30.000 | $45.000 | $15.000 |
+| MOUSE GAMER MECHAGLAZE MIKUSO XM-604 7200 DPI 8 BOTONES | $35.000 | $50.000 | $15.000 |
+| MOUSE GAMER MIKUSO MOS-X56U | $35.000 | $50.000 | $15.000 |
+| MOUSE GAMER MIKUSO XM-803 | $38.000 | $53.000 | $15.000 |
+| MOUSE GAMER HAVIT INALÁMBRICO MS-1038WB | $77.000 | $101.000 | $24.000 |
+| MOUSE GAMER LOGITECH G502 NEGRO | $199.000 | $239.000 | $40.000 |
+
+### SSD / DISCOS DUROS / DISCOS EXTERNOS
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| SSD SATA ATTECH 128GB | $120.000 | $144.000 | $24.000 |
+| SSD SATA ATTECH 240GB | $170.000 | $204.000 | $34.000 |
+| SSD SATA ATTECH 256GB | $180.000 | $216.000 | $36.000 |
+| SSD SATA ATTECH 480GB | $260.000 | $312.000 | $52.000 |
+| SSD SATA ATTECH 512GB | $290.000 | $348.000 | $58.000 |
+| SSD SATA KINGSTON 960GB | — | Cotizar | — |
+| DISCO DURO EXTERNO ADATA 2TB ENCAUCHETADO USADO POCAS HORAS OEM 3 MESES GTÍA | $350.000 | $420.000 | $70.000 |
+
+### TABLETS
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| LENOVO TAB ONE TB305FU 8.7" HD HELIO G85 128GB / 4GB ANDROID 14 LUNA GREY (FOLIO CASE) | $515.000 | $593.000 | $78.000 |
+| ★ [SAMSUNG GALAXY TAB A9 SM-X115 8.7" WXGA 64GB / 4GB ANDROID 13 WIFI + 4G LTE GRAPHITE](./tablet-samsung-galaxy-tab-a9/) | $523.000 | $602.000 | $79.000 |
+
+### PORTÁTILES CONSUMO
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| ACER ASPIRE GO 15 AG15-71P-57KN CORE I5 13420H 512GB DDR5 8GB 15.6" FHD SIN S.O. MIST GREEN | — | Cotizar | — |
+| ★ [LENOVO IDEAPAD SLIM 3 15AMN8 RYZEN 5 7520U 8GB LPDDR5 512GB 15.6" FHD TOUCH SIN S.O.](./portatil-lenovo-ideapad-slim-3/) | $1.849.000 | $2.034.000 | $185.000 |
+| LENOVO IDEAPAD SLIM 3 15IRH10 CORE I5 13420H 512GB DDR5 8GB 15.3" WUXGA SIN S.O. SEAFOAM GREEN | — | Cotizar | — |
+| LENOVO V15 G4 AMN RYZEN 5 7520U 512GB DDR5 16GB 15.6" FHD RJ-45 FREEDOS ARCTIC GREY | — | Cotizar | — |
+| LENOVO IDEAPAD SLIM 3 15IRH10 CORE I5 13420H 512GB DDR5 24GB 15.3" WUXGA SIN S.O. SEAFOAM GREEN | — | Cotizar | — |
+| LENOVO IDEAPAD SLIM 3 15ARP10 RYZEN 7 7735HS 512GB DDR5 24GB 15.3" WUXGA SIN S.O. COSMIC BLUE | — | Cotizar | — |
+| LENOVO IDEAPAD SLIM 3 15IRH10 CORE I7 13620H 512GB DDR5 24GB 15.3" WUXGA FREEDOS LUNA GREY | — | Cotizar | — |
+| LENOVO THINKBOOK 14 G8 IRL CORE 5 210H 512GB DDR5 16GB 14" WUXGA RJ-45 FREEDOS | — | Cotizar | — |
+| LENOVO THINKBOOK 14 G7 ARP RYZEN 7 7735HS 1TB DDR5 16GB 14" WUXGA RJ-45 FREEDOS | — | Cotizar | — |
+| ★ [LENOVO LEGION 5 15AHP10 RYZEN 7 AI 260 1TB DDR5 16GB 15" WQXGA OLED RTX 5060 8GB FREEDOS](./portatil-lenovo-legion-5/) | — | Cotizar | — |
+| ASUS VIVOBOOK 15 X1504ZA-BQ1870 CORE I3 1215U 512GB DDR4 8GB 15.6" FHD SIN S.O. | — | Cotizar | — |
+| ASUS EXPERTBOOK B1403CVA-S67892 CORE 5 210H 512GB DDR5 16GB 14" FHD SIN S.O. | — | Cotizar | — |
+| ASUS VIVOBOOK 15 X1504VA-E84556 CORE 5 120U 512GB DDR5 16GB 15.6" FHD TOUCH SIN S.O. | — | Cotizar | — |
+| ASUS EXPERTBOOK B3405CCA-LY2241 CORE ULTRA 5 125H 512GB DDR5 16GB 14" WUXGA SIN S.O. | — | Cotizar | — |
+| ASUS VIVOBOOK X1502VA-NJ929 CORE I7 13620H 512GB DDR4 16GB 15.6" FHD SIN S.O. | — | Cotizar | — |
+| ASUS VIVOBOOK S 16 M3607HA-RP111 RYZEN 9 270 512GB DDR5 16GB 16" WUXGA SIN S.O. | — | Cotizar | — |
+| ASUS EXPERTBOOK B1403CVA-S67003 CORE 7 240H 512GB DDR5 16GB 14" FHD SIN S.O. | — | Cotizar | — |
+| ASUS TUF FA506NCG-HN204 RYZEN 7 7445HS 512GB DDR5 8GB 15.6" FHD RTX 3050 4GB | — | Cotizar | — |
+| ASUS TUF FX607VJB-RL108 CORE 5 210H 512GB DDR5 8GB 16" WUXGA RTX 3050 6GB SIN S.O. | — | Cotizar | — |
+| ASUS VIVOBOOK 16 X1605VAPBF-MB239 CORE 9 270H 512GB DDR5 16GB 16" WUXGA SIN S.O. | — | Cotizar | — |
+| ASUS ZENBOOK UM3406GA-QL12 RYZEN AI 7 445 1TB LPDDR5X 16GB 14" OLED TÁCTIL SIN S.O. | — | Cotizar | — |
+| ASUS ZENBOOK UX3407QA-QD232W SNAPDRAGON X X126100 1TB 16GB 14" WUXGA WINDOWS 11 HOME | — | Cotizar | — |
+| ASUS ZENBOOK UM5606KA-RJ032W RYZEN AI 7 350 1TB LPDDR5X 24GB 16" OLED TÁCTIL WINDOWS 11 HOME | — | Cotizar | — |
+| HP 255 G10 RYZEN 3 7320U 512GB LPDDR5 16GB 15.6" HD SIN S.O. | — | Cotizar | — |
+| HP 15-FD0242LA CORE 3 100U 512GB DDR5 16GB 15.6" IPS FHD SIN S.O. GOLD | — | Cotizar | — |
+| HP 15-FD1252LA CORE ULTRA 5 125H 512GB DDR5 8GB 15.6" IPS FHD SIN S.O. | — | Cotizar | — |
+| HP 15-FD0260LA CORE I5 1334U 512GB DDR4 16GB 15.6" FHD SIN S.O. | — | Cotizar | — |
+| HP OMNIBOOK 3 14-HU0050LA CORE 5 120U 512GB DDR5 8GB 14" IPS 2K WINDOWS 11 HOME | — | Cotizar | — |
+| HP 15-FC0275LA RYZEN 7 7730U 512GB DDR4 16GB 15.6" FHD FREEDOS DORADO | — | Cotizar | — |
+| HP 15-FC0287LA RYZEN 7 7730U 512GB DDR4 8GB 15.6" FHD WINDOWS 11 HOME | — | Cotizar | — |
+| HP 15-FD1378LA CORE ULTRA 7 155H 512GB DDR5 24GB 15.6" FHD SIN S.O. | — | Cotizar | — |
+
+### PORTÁTILES CORPORATIVOS (RAM LP NO AMPLIABLE)
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| ACER ASPIRE VERO AV14-52P-55EB CORE I5 1335U 512GB 16GB 14" FHD IPS W11 PRO | $2.320.000 | $2.552.000 | $232.000 |
+| ACER ASPIRE VERO AV14-52P-72B2 CORE I7 1355U 512GB 16GB 14" FHD IPS W11 PRO | $2.760.000 | $3.036.000 | $276.000 |
+| ASUS EXPERTBOOK B1403CVA-S67892 CORE 5 210H 512GB DDR5 16GB 14" FHD SIN S.O. | $2.230.000 | $2.453.000 | $223.000 |
+| ASUS EXPERTBOOK BM1403CDA-S61213X RYZEN 5 7535HS 512GB DDR5 8GB 14" FHD W11 PRO | $2.450.000 | $2.695.000 | $245.000 |
+| ASUS EXPERTBOOK BM1503CDA-S72103XAS RYZEN 5 150 1TB DDR5 16GB 15.6" FHD W11 PRO EDU | $2.450.000 | $2.695.000 | $245.000 |
+| ASUS EXPERTBOOK BM1403CDA-S62234X RYZEN 5 150 1TB DDR5 16GB 14" FHD W11 PRO | $2.560.000 | $2.816.000 | $256.000 |
+| ASUS EXPERTBOOK BM3406CGA-LY0191 RYZEN AI 7 445 512GB DDR5 16GB 14" WUXGA SIN S.O. | $2.830.000 | $3.113.000 | $283.000 |
+| ASUS EXPERTBOOK BM3406CGA-LY0011X RYZEN AI 5 430 512GB DDR5 16GB 14" WUXGA W11 PRO + KASPERSKY | $2.995.000 | $3.295.000 | $300.000 |
+| ASUS EXPERTBOOK B3405CCA-LY2461X CORE ULTRA 5 225H 512GB DDR5 16GB 14" WUXGA W11 PRO + KASPERSKY | $3.290.000 | $3.619.000 | $329.000 |
+| HP ZBOOK FIREFLY 14 G8 CORE I5 1145G7 256GB DDR4 16GB 14" FHD W11 PRO REFURBISHED | $1.500.000 | $1.725.000 | $225.000 |
+| HP 200 G2A 16 RYZEN 5 220 512GB DDR5 16GB 16" WUXGA IPS FREEDOS | $2.015.000 | $2.217.000 | $202.000 |
+| HP 240 G10 CORE I5 1334U 512GB DDR4 8GB 14" FHD IPS W11 PRO | $2.230.000 | $2.453.000 | $223.000 |
+| HP DRAGONFLY G4 CORE I5 1345U VPRO 512GB LPDDR5 32GB 13.5" WUXGA W11 PRO | $4.249.000 | $4.674.000 | $425.000 |
+| HP PROBOOK 4 G1I 14 CORE ULTRA 7 255U 512GB DDR5 16GB 14" WUXGA W11 PRO | $5.285.000 | $5.814.000 | $529.000 |
+| HP PROBOOK 4 G2I 14 CORE ULTRA 7 355U 512GB DDR5 16GB 14" WUXGA W11 PRO | — | Cotizar | — |
+| LENOVO V14 G5 IRL CORE I5 13420H 512GB DDR5 8GB 14" FHD RJ-45 SIN S.O. | $1.740.000 | $1.914.000 | $174.000 |
+| LENOVO V14 G4 AMN RYZEN 5 7520U 512GB DDR5 16GB 14" FHD RJ-45 FREEDOS | $1.999.000 | $2.199.000 | $200.000 |
+| LENOVO V15 G4 AMN RYZEN 5 7520U 512GB DDR5 16GB 15.6" FHD RJ-45 FREEDOS | $2.010.000 | $2.211.000 | $201.000 |
+| LENOVO V14 G5 IRL CORE 7 240H 512GB DDR5 8GB 14" FHD RJ-45 FREEDOS | $2.230.000 | $2.453.000 | $223.000 |
+| LENOVO V14 G5 IRL CORE 7 240H 512GB DDR5 8GB 14" FHD RJ-45 W11 PRO | $2.560.000 | $2.816.000 | $256.000 |
+| LENOVO THINKBOOK 14 G9 AHP RYZEN 7 250 1TB DDR5 16GB 14" WUXGA W11 HOME + KASPERSKY | $3.270.000 | $3.597.000 | $327.000 |
+| LENOVO THINKPAD E14 GEN 7 CORE ULTRA 5 225U 512GB DDR5 16GB 14" WUXGA W11 PRO | $5.329.000 | $5.862.000 | $533.000 |
+| LENOVO THINKPAD E14 GEN 7 CORE ULTRA 7 255H 512GB DDR5 16GB 14" WUXGA W11 PRO | $6.200.000 | $6.820.000 | $620.000 |
+
+### TODO EN UNO CONSUMO
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| HP 22-DG0011LA CELERON N100 256GB DDR5 8GB 21.45" FHD FREEDOS | — | Cotizar | — |
+| LENOVO 3 27IAP7 CORE I5 12450H 512GB DDR4 16GB 27" FHD IPS W11 HOME + KASPERSKY | — | Cotizar | — |
+| ACER ASPIRE C24-1100 RYZEN 5 5500U 512GB DDR4 8GB 23.8" FHD FREEDOS | — | Cotizar | — |
+
+### TODO EN UNO CORPORATIVOS
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| DELL OPTIPLEX 7420 CORE I5 14500T 512GB DDR5 8GB 23.8" FHD W11 PRO | — | Cotizar | — |
+| DELL OPTIPLEX 7420 CORE I7 14700 VPRO 512GB DDR5 16GB 23.8" FHD W11 PRO | — | Cotizar | — |
+| HP PROONE 245 G10 RYZEN 5 7520U 512GB DDR5 16GB 23.8" FHD IPS FREEDOS | — | Cotizar | — |
+| HP PROONE 440 G9 CORE I5 14500 512GB DDR5 16GB 23.8" FHD IPS W11 PRO | — | Cotizar | — |
+| HP PROONE 440 G9 CORE I7 13700 512GB DDR4 16GB 23.8" FHD IPS W11 PRO | — | Cotizar | — |
+| LENOVO THINKCENTRE NEO 50A 24 GEN 5 CORE I5 13420H 256GB DDR5 8GB 23.8" LINUX | — | Cotizar | — |
+| LENOVO THINKCENTRE NEO 50A 24 GEN 5 CORE I7 13620H 512GB DDR5 8GB 23.8" LINUX + KASPERSKY | — | Cotizar | — |
+
+### EQUIPOS DE ESCRITORIO (BAJO PEDIDO)
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| JANUS CORE I5 10400T H470M SSD 240GB DDR4 8GB + MONITOR JANUS 21.45" FHD 100Hz | — | Cotizar | — |
+| JANUS CORE I5 10400T H470M SSD 512GB DDR4 8GB + MONITOR JANUS 21.45" FHD 100Hz | — | Cotizar | — |
+| JANUS CORE I5 12400 H610M SSD 512GB DDR4 8GB + MONITOR JANUS 21.45" FHD 100Hz | — | Cotizar | — |
+| JANUS CORE I5 14400 MSI H610M SSD M.2 512GB DDR4 16GB + MONITOR JANUS 21.45" FHD 100Hz | — | Cotizar | — |
+| JANUS CORE I5 14400 H610M SSD M.2 512GB DDR4 16GB CHASIS V900 ARGB 650W + MONITOR JANUS IPS 23.8" 144Hz | — | Cotizar | — |
+| JANUS RYZEN 5 5600GT A520M SSD M.2 512GB DDR4 16GB RGB CHASIS V900 650W + MONITOR 22" | — | Cotizar | — |
+
+### PCS CORPORATIVOS
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| DELL OPTIPLEX 7020 MFF MICRO CORE I5 14500T 512GB DDR5 8GB + MONITOR 21.5" E2225HS W11 PRO | — | Cotizar | — |
+| HP PRO MINI 260 G9 CORE I5 1335U 512GB DDR4 8GB + MONITOR 21.5" HP S3 322PE FREEDOS | — | Cotizar | — |
+| HP ELITE MINI 805 G8 RYZEN 5 5600GE 512GB DDR4 8GB + MONITOR 21.5" P22V G5 W11 PRO | — | Cotizar | — |
+| LENOVO THINKCENTRE TINY NEO 50Q GEN 4 CORE I5 13420H 256GB DDR4 8GB + MONITOR 23.8" C24-40 | — | Cotizar | — |
+
+### SERVIDORES
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| DELL POWEREDGE T160 XEON E-2414 DDR5 16GB 2TB SATA | — | Cotizar | — |
+| DELL POWEREDGE T160 XEON E-2436G DDR5 16GB 4TB SATA PERC H355 | — | Cotizar | — |
+| HP PROLIANT ML30 GEN11 XEON E-2414 DDR5 16GB 1TB SATA | — | Cotizar | — |
+| HP PROLIANT ML110 G11 XEON-B 3408U DDR5 16GB 4TB SATA | — | Cotizar | — |
+| LENOVO THINKSYSTEM ST50 V3 XEON E-2414 DDR5 16GB 2TB SATA | — | Cotizar | — |
+
+### IMPRESORAS TINTA CONTINUA
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| EPSON L3310 MULTIFUNCIONAL ECOTANK | $710.000 | $817.000 | $107.000 |
+| ★ [EPSON L3251 MULTIFUNCIONAL ECOTANK WIFI](./impresora-epson-l3251/) | $860.000 | $989.000 | $129.000 |
+| EPSON L4360 MULTIFUNCIONAL ECOTANK WIFI DÚPLEX | $1.110.000 | $1.277.000 | $167.000 |
+| EPSON L5590 MULTIFUNCIONAL ECOTANK ADF FAX WIFI ETHERNET | $1.285.000 | $1.478.000 | $193.000 |
+| EPSON M2170 MULTIFUNCIONAL MONOCROMÁTICA ECOTANK FAX WIFI ETHERNET | $1.819.000 | $2.001.000 | $182.000 |
+| EPSON L6490 MULTIFUNCIONAL ECOTANK ADF DÚPLEX FAX WIFI RED | $2.020.000 | $2.222.000 | $202.000 |
+| EPSON L8050 IMPRESORA ECOTANK FOTOGRÁFICA WIFI IMPRIME CD Y CARNÉ | $2.399.000 | $2.639.000 | $240.000 |
+| EPSON WORKFORCE PRO WF-C5891 MULTIFUNCIONAL COLOR WIFI RED DÚPLEX | $3.050.000 | $3.355.000 | $305.000 |
+| BROTHER DCP-T230W MULTIFUNCIONAL CARGA CONTINUA + ROTULADORA PT-N10 (GTÍA 24 MESES) | $609.000 | $701.000 | $92.000 |
+| BROTHER DCP-T430W MULTIFUNCIONAL CARGA CONTINUA WIFI (GTÍA 24 MESES) | $710.000 | $817.000 | $107.000 |
+| BROTHER DCP-T730DW MULTIFUNCIONAL CARGA CONTINUA DÚPLEX WIFI (GTÍA 24 MESES) | $840.000 | $966.000 | $126.000 |
+| BROTHER DCP-T830DW MULTIFUNCIONAL ADF CARGA CONTINUA DÚPLEX WIFI/RED + ROTULADORA (GTÍA 24 MESES) | $1.140.000 | $1.311.000 | $171.000 |
+
+### IMPRESORAS LÁSER
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| RICOH M 320F MULTIFUNCIONAL LÁSER DÚPLEX RED ADF + TÓNER ADICIONAL | $2.170.000 | $2.387.000 | $217.000 |
+| RICOH IM 430F MULTIFUNCIONAL LÁSER DÚPLEX RED ADF | $4.340.000 | $4.774.000 | $434.000 |
+| HP LASERJET MFP M141W MULTIFUNCIONAL WIFI | $830.000 | $955.000 | $125.000 |
+| HP LASERJET 408DN MONOCROMÁTICA DÚPLEX ETHERNET | $1.230.000 | $1.415.000 | $185.000 |
+| HP LASERJET 137FNW MULTIFUNCIONAL WIFI FAX ADF RED | $1.780.000 | $1.958.000 | $178.000 |
+| HP LASERJET PRO MFP 4103FDW MULTIFUNCIONAL WIFI DÚPLEX FAX ADF | $2.080.000 | $2.288.000 | $208.000 |
+| PANTUM BP2300W LÁSER MONOCROMÁTICA USB/WIFI/BT 22PPM | $620.000 | $713.000 | $93.000 |
+| PANTUM BM2300NW MULTIFUNCIONAL LÁSER MONOCROMÁTICA USB/WIFI/ETHERNET/BT | $850.000 | $978.000 | $128.000 |
+| PANTUM BM2300AW MULTIFUNCIONAL LÁSER MONOCROMÁTICA ADF USB/WIFI/BT | $980.000 | $1.127.000 | $147.000 |
+
+### TINTAS / TÓNER
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| TINTA EPSON REFILL INK 664 | $8.000 | $23.000 | $15.000 |
+| TINTA EPSON REFILL INK 504/544 | $8.000 | $23.000 | $15.000 |
+| TÓNER ASTA CE285A | $30.000 | $45.000 | $15.000 |
+| TÓNER ASTA CF226A | $55.000 | $72.000 | $17.000 |
+| TÓNER GENÉRICO CF279A | $30.000 | $45.000 | $15.000 |
+| TÓNER GENÉRICO CF283A | $30.000 | $45.000 | $15.000 |
+| TÓNER GENÉRICO Q2612A | $29.000 | $44.000 | $15.000 |
+
+### LICENCIAS
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| WINDOWS 11 PROFESIONAL 64 BIT ESPAÑOL LATAM | $680.000 | $782.000 | $102.000 |
+| OFFICE HOME AND BUSINESS 2024 ESD | $978.000 | $1.125.000 | $147.000 |
+| ESET INTERNET SECURITY (ESSENTIAL) 1 USUARIO 1 AÑO | $94.000 | $123.000 | $29.000 |
+| ESET INTERNET SECURITY (ESSENTIAL) 3 USUARIOS 1 AÑO | $144.000 | $173.000 | $29.000 |
+| ESET INTERNET SECURITY (ESSENTIAL) 5 USUARIOS 1 AÑO | $221.000 | $266.000 | $45.000 |
+| ESET INTERNET SECURITY (ESSENTIAL) 8 USUARIOS 1 AÑO | $294.000 | $353.000 | $59.000 |
+| ESET INTERNET SECURITY (ESSENTIAL) 10 USUARIOS 1 AÑO | $347.000 | $417.000 | $70.000 |
+| ESET SMART SECURITY PREMIUM 1 USUARIO 1 AÑO | $152.000 | $183.000 | $31.000 |
+| ESET SMART SECURITY PREMIUM 3 USUARIOS 1 AÑO | $189.000 | $227.000 | $38.000 |
+| ESET SMART SECURITY PREMIUM 5 USUARIOS 1 AÑO | $242.000 | $291.000 | $49.000 |
+| ESET SMART SECURITY PREMIUM 8 USUARIOS 1 AÑO | $333.000 | $400.000 | $67.000 |
+| ESET SMART SECURITY PREMIUM 10 USUARIOS 1 AÑO | $364.000 | $437.000 | $73.000 |
+| ESET SMALL BUSINESS SECURITY PACK 5 DISPOSITIVOS 1 AÑO | $495.000 | $594.000 | $99.000 |
+| ESET SMALL BUSINESS SECURITY PACK 10 DISPOSITIVOS 1 AÑO | $809.000 | $931.000 | $122.000 |
+| ESET SMALL BUSINESS SECURITY PACK 15 DISPOSITIVOS 1 AÑO | $1.042.000 | $1.199.000 | $157.000 |
+| ESET SMALL BUSINESS SECURITY PACK 20 DISPOSITIVOS 1 AÑO | $1.320.000 | $1.518.000 | $198.000 |
+| ESET SMALL BUSINESS SECURITY PACK 25 DISPOSITIVOS 1 AÑO | $1.550.000 | $1.705.000 | $155.000 |
+| KASPERSKY STANDARD MOBILE (ANDROID/IOS) 1 DISPOSITIVO 1 AÑO | $37.000 | $52.000 | $15.000 |
+| KASPERSKY STANDARD MOBILE (ANDROID/IOS) 3 DISPOSITIVOS 1 AÑO | $55.000 | $72.000 | $17.000 |
+| KASPERSKY STANDARD 1 DISPOSITIVO 1 AÑO | $105.000 | $126.000 | $21.000 |
+| KASPERSKY STANDARD 3 DISPOSITIVOS 1 AÑO | $146.000 | $176.000 | $30.000 |
+| KASPERSKY STANDARD 5 DISPOSITIVOS 1 AÑO | $188.000 | $226.000 | $38.000 |
+| KASPERSKY STANDARD 10 DISPOSITIVOS 1 AÑO | $265.000 | $318.000 | $53.000 |
+| KASPERSKY PLUS 1 DISPOSITIVO 1 AÑO | $156.000 | $188.000 | $32.000 |
+| KASPERSKY PLUS 3 DISPOSITIVOS 1 AÑO | $188.000 | $226.000 | $38.000 |
+| KASPERSKY PLUS 5 DISPOSITIVOS 1 AÑO | $289.000 | $347.000 | $58.000 |
+| KASPERSKY PLUS 10 DISPOSITIVOS 1 AÑO | $598.000 | $688.000 | $90.000 |
+| KASPERSKY PREMIUM 1 DISPOSITIVO 1 AÑO | $167.000 | $201.000 | $34.000 |
+| KASPERSKY PREMIUM 3 DISPOSITIVOS 1 AÑO | $209.000 | $251.000 | $42.000 |
+| KASPERSKY PREMIUM 5 DISPOSITIVOS 1 AÑO | $250.000 | $300.000 | $50.000 |
+| KASPERSKY PREMIUM 10 DISPOSITIVOS 1 AÑO | $320.000 | $384.000 | $64.000 |
+| KASPERSKY PREMIUM 20 DISPOSITIVOS 1 AÑO | $487.000 | $585.000 | $98.000 |
+| KASPERSKY SMALL OFFICE SECURITY 8 — 5 DISP / 5 MÓVILES / 1 SERVER | $349.000 | $419.000 | $70.000 |
+| KASPERSKY SMALL OFFICE SECURITY 8 — 10 DISP / 10 MÓVILES / 1 SERVER | $646.000 | $743.000 | $97.000 |
+| KASPERSKY SMALL OFFICE SECURITY 8 — 15 DISP / 15 MÓVILES / 2 SERVER | $945.000 | $1.087.000 | $142.000 |
+| KASPERSKY SMALL OFFICE SECURITY 8 — 20 DISP / 20 MÓVILES / 2 SERVER | $1.166.000 | $1.341.000 | $175.000 |
+| KASPERSKY SMALL OFFICE SECURITY 8 — 25 DISP / 25 MÓVILES / 3 SERVER | $1.369.000 | $1.575.000 | $206.000 |
+| KASPERSKY SMALL OFFICE SECURITY 8 — 50 DISP / 50 MÓVILES / 5 SERVER | $2.599.000 | $2.859.000 | $260.000 |
+
+### UPS
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| BATERÍA UPS 12V 7A | $68.000 | $89.000 | $21.000 |
+| UPS INTERACTIVA STARPOS 750VA 360W | $119.000 | $143.000 | $24.000 |
+| UPS 1250VA INTERACTIVA REGULADA MICRONET POWEST | — | Cotizar | — |
+
+### REGULADORES / MULTITOMAS
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| REGULADOR DE VOLTAJE 8 TOMAS POWEST | $60.000 | $78.000 | $18.000 |
+| REGULADOR DE VOLTAJE 8 TOMAS UNITEC | $60.000 | $78.000 | $18.000 |
+
+### MEMORIAS USB / MICRO SD
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| MEMORIA MICRO SD 64GB DAHUA CLASE 10 | — | Cotizar | — |
+| MEMORIA USB 64GB KINGSTON | — | Cotizar | — |
+| MEMORIA USB 128GB KINGSTON | — | Cotizar | — |
+| MEMORIA USB 256GB KINGSTON | $115.000 | $138.000 | $23.000 |
+
+### ADAPTADORES
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| CABLE LIGHTNING A 3.5MM | $25.000 | $40.000 | $15.000 |
+| CABLE TIPO C A 3.5MM | $25.000 | $40.000 | $15.000 |
+| CONVERTIDOR TIPO C A JACK 3.5MM B506 | $13.000 | $28.000 | $15.000 |
+| ADAPTADOR BLUETOOTH USB 5.0 | $15.000 | $30.000 | $15.000 |
+| CONVERTIDOR USB 3.0 A HDMI | $65.000 | $85.000 | $20.000 |
+| CONVERTIDOR USB A TIPO C B516C | $6.500 | $22.000 | $15.500 |
+| CONVERTIDOR TIPO C A HDMI | $35.000 | $50.000 | $15.000 |
+| CONVERTIDOR TIPO C A HDMI + VGA | $40.000 | $55.000 | $15.000 |
+| CONVERTIDOR TIPO C A USB B579 | $5.900 | $21.000 | $15.100 |
+| CONVERTIDOR HDMI A VGA + AUDIO | $11.000 | $26.000 | $15.000 |
+| CONVERTIDOR VGA A HDMI + AUDIO | $17.500 | $33.000 | $15.500 |
+| CONVERTIDOR DISPLAYPORT A HDMI | $9.000 | $24.000 | $15.000 |
+| CONVERTIDOR DISPLAYPORT A VGA | $12.000 | $27.000 | $15.000 |
+| CONVERTIDOR 3.5MM A MIC Y AUDIO | $2.900 | $18.000 | $15.100 |
+| CONVERTIDOR MIC Y AUDIO A 3.5MM | $2.900 | $18.000 | $15.100 |
+| CONVERTIDOR LIGHTNING A 3.5MM | $9.900 | $25.000 | $15.100 |
+| CADDY DISCO SECUNDARIO 9.5MM | $10.000 | $25.000 | $15.000 |
+| CADDY DISCO SECUNDARIO 12.7MM | $12.000 | $27.000 | $15.000 |
+| SPLITTER HDMI X 2 | — | Cotizar | — |
+
+### TECLADOS PARA PORTÁTIL (BAJO PEDIDO)
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| TECLADO PORTÁTIL ACER / TOSHIBA / HP / LENOVO / ASUS | — | Cotizar | — |
+
+### MOUSE Y TECLADOS
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| MOUSE GENIUS DX-101 USB NEGRO | $14.900 | $30.000 | $15.100 |
+| MOUSE GENIUS NX-7000 NEGRO | $30.000 | $45.000 | $15.000 |
+| MOUSE INALÁMBRICO MIKUSO W121 | $15.000 | $30.000 | $15.000 |
+| MOUSE VERTICAL INALÁMBRICO RECARGABLE | $35.000 | $50.000 | $15.000 |
+| MOUSE USB MIKUSO | $10.000 | $25.000 | $15.000 |
+| TECLADO FLEXIBLE ETR-1450G-1 | $45.000 | $60.000 | $15.000 |
+| TECLADO NUMÉRICO KB-047U | $14.000 | $29.000 | $15.000 |
+| TECLADO NUMÉRICO HAVIT KB223 | $25.000 | $40.000 | $15.000 |
+| TECLADO USB JEDEL | $23.000 | $38.000 | $15.000 |
+| TECLADO USB KB502 GENÉRICO | $22.000 | $37.000 | $15.000 |
+| TECLADO USB GENIUS KB-100 | $30.000 | $45.000 | $15.000 |
+| TECLADO INALÁMBRICO ICONNEX KBW053 | $45.000 | $60.000 | $15.000 |
+| TECLADO GENIUS SCORPION M8250 MEMBRANA | $75.000 | $98.000 | $23.000 |
+| TECLADO MECÁNICO GAMER MIKUSO XK 61 NEGRO/BEIGE | $100.000 | $130.000 | $30.000 |
+| COMBO TECLADO Y MOUSE GAMER MEMBRANA POWER GROUP | $70.000 | $91.000 | $21.000 |
+| COMBO TECLADO + MOUSE GENIUS HS-8206S INALÁMBRICO | $69.000 | $90.000 | $21.000 |
+| ★ [COMBO TECLADO + MOUSE LOGITECH MK270 INALÁMBRICO](./combo-logitech-mk270/) | $115.000 | $138.000 | $23.000 |
+
+### PARLANTES
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| PARLANTE USB GENIUS Q160 GRIS | $31.000 | $46.000 | $15.000 |
+| PARLANTES USB HAVIT SK767 | $45.000 | $60.000 | $15.000 |
+
+### AUDÍFONOS / DIADEMAS / CÁMARAS WEB
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| AUDÍFONOS GENIUS BLUETOOTH HS-M905BT NEGRO | $49.000 | $64.000 | $15.000 |
+| AUDÍFONOS DE CUELLO S6 | $20.000 | $35.000 | $15.000 |
+| DIADEMA GAMER MIKUSO HP-118 JACK 3.5MM | $35.000 | $50.000 | $15.000 |
+| DIADEMA GAMER HAVIT H2230D NEGRA JACK 3.5MM | $85.000 | $111.000 | $26.000 |
+| DIADEMA GAMER MIKUSO XP-628 USB 7.1 RGB | $60.000 | $78.000 | $18.000 |
+| DIADEMA ONIKUMA K20 | $95.000 | $124.000 | $29.000 |
+| DIADEMA ONIKUMA X31 | $80.000 | $104.000 | $24.000 |
+| CÁMARA WEB GENIUS FACECAM 1000X | $79.900 | $104.000 | $24.100 |
+
+### ACCESORIOS VARIOS / HERRAMIENTAS
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| CONTROL DOBLE PARA PC USB MIKUSO GP-USB008 | $40.000 | $55.000 | $15.000 |
+| BASE DE CARGA PARA CONTROL PS5 DOBLE | $55.000 | $72.000 | $17.000 |
+| CÁMARA WEB GENIUS FACECAM 1000X HD | $69.000 | $90.000 | $21.000 |
+| PUNTA REPUESTO CARGADOR LENOVO 20V 2.25A | $9.000 | $24.000 | $15.000 |
+| PUNTA REPUESTO CARGADOR LENOVO 20V 3.25A | $9.000 | $24.000 | $15.000 |
+| HUB 4 PUERTOS USB 3.0 | $19.000 | $34.000 | $15.000 |
+| HUB TIPO C 8 EN 1 (HDMI / USB 3.0 X2 / MICRO SD / SD / LAN) | $45.000 | $60.000 | $15.000 |
+| AMARRA PLÁSTICA 20CM X 2.5MM X 100 UND | $4.500 | $20.000 | $15.500 |
+| PROTECTOR DE TECLADO SILICONA 14" | $2.500 | $18.000 | $15.500 |
+| PROTECTOR DE TECLADO SILICONA 15.6" | $2.500 | $18.000 | $15.500 |
+| PAD MOUSE GEL | $12.000 | $27.000 | $15.000 |
+| PAD MOUSE SENCILLO | $6.000 | $21.000 | $15.000 |
+| PAD MOUSE GAMER MIKUSO XMP-105 PEQUEÑO | $7.000 | $22.000 | $15.000 |
+| PAD MOUSE GAMER HAVIT MP860 NEGRO | $27.000 | $42.000 | $15.000 |
+| PAD MOUSE GAMER HAVIT MP861 NEGRO | $25.000 | $40.000 | $15.000 |
+| PAD MOUSE GAMER HAVIT MP847 | $32.000 | $47.000 | $15.000 |
+| FUNDA PORTÁTIL NEOPRENO 14" | $15.000 | $30.000 | $15.000 |
+| FUNDA PORTÁTIL NEOPRENO 15" | — | Cotizar | — |
+| FUNDA PROTECTORA NINTENDO SWITCH + CRISTAL 6 EN 1 | $31.000 | $46.000 | $15.000 |
+| LINTERNA KAKUSIGA 1499 | $49.000 | $64.000 | $15.000 |
+| KIT DE LIMPIEZA | $5.000 | $20.000 | $15.000 |
+| LIMPIADOR ELECTRÓNICO | $23.000 | $38.000 | $15.000 |
+| LIMPIADOR ESPUMOSO | $20.000 | $35.000 | $15.000 |
+| PASTA TÉRMICA ARCTIC MX-4 4GR | $30.000 | $45.000 | $15.000 |
+
+### TARJETAS DE SONIDO
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| TARJETA DE SONIDO USB AUDIO 7.1 | $10.000 | $25.000 | $15.000 |
+
+### BASES REFRIGERANTES / SOPORTES
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| VENTILADOR 12CM PARA TORRE RGB HAVIT F2095 | $25.000 | $40.000 | $15.000 |
+| SOPORTE PLEGABLE PARA DECODIFICADORES DE TV | $15.000 | $30.000 | $15.000 |
+| BASE METÁLICA PARA PORTÁTIL | $35.000 | $50.000 | $15.000 |
+| BASE REFRIGERANTE RECLINABLE 2 VENTILADORES | $40.000 | $55.000 | $15.000 |
+
+### CAJAS EXTERNAS
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| CAJA EXTERNA DISCO 2.5" USB 3.0 | $18.000 | $33.000 | $15.000 |
+| CAJA EXTERNA M.2 NVME | $65.000 | $85.000 | $20.000 |
+
+### PILAS / BATERÍAS
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| BATERÍAS PARA PORTÁTIL (BAJO PEDIDO) | — | Cotizar | — |
+| PILA PARA BIOS CR2032 | $3.000 | $18.000 | $15.000 |
+
+### CARGADORES
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| CARGADOR CELULAR HAVIT 20W USB / TIPO C | $27.000 | $42.000 | $15.000 |
+| CARGADOR CELULAR TEHRA 619 3P USB | $16.000 | $31.000 | $15.000 |
+| CARGADOR PORTÁTIL TIPO C 45W UNITEC | $75.000 | $98.000 | $23.000 |
+| CARGADOR PORTÁTIL ASUS 19V 2.37A PUNTA DELGADA 4.0 X 1.35 | $50.000 | $65.000 | $15.000 |
+| CARGADOR PORTÁTIL ACER 19V 3.42A PUNTA AMARILLA | $50.000 | $65.000 | $15.000 |
+| CARGADOR PORTÁTIL DELL 19V 3.34A PUNTA AGUJA | $55.000 | $72.000 | $17.000 |
+| CARGADOR PORTÁTIL DELL 19V 3.34A PUNTA DELGADA | $50.000 | $65.000 | $15.000 |
+| CARGADOR PORTÁTIL TOSHIBA 19V 3.42A PUNTA NEGRA | $40.900 | $56.000 | $15.100 |
+| CARGADOR PORTÁTIL LENOVO 20V 2.25A PUNTA REDONDA | $50.000 | $65.000 | $15.000 |
+| CARGADOR PORTÁTIL LENOVO 20V 2.25A PUNTA CUADRADA | $50.000 | $65.000 | $15.000 |
+| CARGADOR PORTÁTIL LENOVO 20V 3.25A PUNTA REDONDA | $50.000 | $65.000 | $15.000 |
+| CARGADOR PORTÁTIL LENOVO 20V 3.25A PUNTA CUADRADA | $50.000 | $65.000 | $15.000 |
+| CARGADOR PORTÁTIL HP 18.5V 3.5A PUNTA AGUJA | $50.000 | $65.000 | $15.000 |
+| CARGADOR PORTÁTIL HP 18.5V 3.5A PUNTA AMARILLA | $50.000 | $65.000 | $15.000 |
+| CARGADOR PORTÁTIL HP 19V 3.33A PUNTA NEGRA | $50.000 | $65.000 | $15.000 |
+| CARGADOR PORTÁTIL HP 19.5V 2.31A PUNTA AZUL UNITEC | $55.000 | $72.000 | $17.000 |
+| CARGADOR PORTÁTIL HP 19.5V 3.33A PUNTA AZUL UNITEC | $55.000 | $72.000 | $17.000 |
+
+### REDES: CABLE UTP / RACKS / ACCESORIOS
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| CABLE UTP CAT5 INTERIOR 100 MTS | $38.000 | $53.000 | $15.000 |
+| CABLE UTP CAT5E INTERIOR 305 MTS | $98.900 | $129.000 | $30.100 |
+| CABLE UTP CAT5 EXTERIOR 305 MTS LPS | $145.000 | $174.000 | $29.000 |
+| CABLE UTP CAT5 EXTERIOR 100 MTS | $45.000 | $60.000 | $15.000 |
+| CABLE UTP CAT5E EXTERIOR 305 MTS 100% COBRE | $454.000 | $545.000 | $91.000 |
+| CABLE UTP CAT5 INTERIOR 100 MTS 100% COBRE | $149.000 | $179.000 | $30.000 |
+| CABLE UTP CAT5 INTERIOR 305 MTS 100% COBRE | $406.000 | $488.000 | $82.000 |
+| CABLE UTP CAT5 EXTERIOR 100 MTS 100% COBRE | $162.000 | $195.000 | $33.000 |
+| CABLE UTP CAT6 INTERIOR 100 MTS | $55.000 | $72.000 | $17.000 |
+| CABLE UTP CAT6 INTERIOR 305 MTS | $170.000 | $204.000 | $34.000 |
+| CABLE UTP CAT6 EXTERIOR 305 MTS | $169.000 | $203.000 | $34.000 |
+| CABLE UTP CAT6 INTERIOR 100 MTS 100% COBRE | $178.000 | $214.000 | $36.000 |
+| CABLE UTP CAT6 EXTERIOR 305 MTS 100% COBRE | $553.000 | $636.000 | $83.000 |
+| CABLE UTP CAT6 EXTERIOR 100 MTS | $55.000 | $72.000 | $17.000 |
+| CABLE UTP CAT6 INTERIOR 305 MTS 100% COBRE | $534.000 | $615.000 | $81.000 |
+| RACK PEQUEÑO 30 X 30 | $45.000 | $60.000 | $15.000 |
+| RACK GENÉRICO 40 X 40 | $60.000 | $78.000 | $18.000 |
+| RACK 5 X 30 | $128.000 | $154.000 | $26.000 |
+| RACK 5 X 50 | $160.000 | $192.000 | $32.000 |
+| CONECTOR RJ45 CAT5E X 100 UNIDADES | $14.000 | $29.000 | $15.000 |
+| CONECTOR RJ45 CAT6 X 100 UNIDADES | $22.000 | $37.000 | $15.000 |
+| GUARDAPOLVO RJ45 X 100 UNIDADES | $10.000 | $25.000 | $15.000 |
+| PONCHADORA 501012 | $17.000 | $32.000 | $15.000 |
+| ADAPTADOR WIFI MINI USB 150MBPS | $15.000 | $30.000 | $15.000 |
+| ADAPTADOR WIFI USB ALTA GANANCIA AX300 TENDA U2 | $35.000 | $50.000 | $15.000 |
+| ROUTER TP-LINK TL-WR850N N300 2 ANTENAS | $67.000 | $88.000 | $21.000 |
+| ROUTER TENDA N301 2 ANTENAS | $49.900 | $65.000 | $15.100 |
+| ★ [ROUTER TP-LINK ARCHER C80 AC1900 DUAL BAND GIGABIT 4 ANTENAS](./router-tp-link-archer-c80/) | $195.000 | $234.000 | $39.000 |
+| ROUTER TENDA TX2L PRO AX1500 WIFI 6 DUAL BAND 5 ANTENAS | — | Cotizar | — |
+| SWITCH NETIS 5 PUERTOS GIGABIT | $40.000 | $55.000 | $15.000 |
+| SWITCH TENDA SG108M 8 PUERTOS GIGABIT | $65.000 | $85.000 | $20.000 |
+| CONVERTIDOR USB A LAN GIGABIT | $35.000 | $50.000 | $15.000 |
+| CONVERTIDOR USB TIPO C A LAN GIGABIT | $35.000 | $50.000 | $15.000 |
+
+### CABLES
+
+| Producto | Costo | Venta | Ganancia |
+|---|--:|--:|--:|
+| ADAPTADOR LIGHTNING A JACK 3.5MM KSC-428 | $17.000 | $32.000 | $15.000 |
+| CABLE USB A USB 2.0 1.5 MTS | $4.500 | $20.000 | $15.500 |
+| CABLE HDMI 1.5 MTS 4K | $7.000 | $22.000 | $15.000 |
+| CABLE HDMI 3 MTS 4K | $9.000 | $24.000 | $15.000 |
+| CABLE HDMI 5 MTS 4K | $17.000 | $32.000 | $15.000 |
+| CABLE HDMI 10 MTS 4K | $30.000 | $45.000 | $15.000 |
+| CABLE HDMI 15 MTS 2.0 4K | $39.000 | $54.000 | $15.000 |
+| CABLE HDMI 20 MTS 4K | $50.000 | $65.000 | $15.000 |
+| CABLE HDMI 25 MTS 2.0 4K | $49.900 | $65.000 | $15.100 |
+| CABLE HDMI 10 MTS | $20.000 | $35.000 | $15.000 |
+| CABLE HDMI 15 MTS | $24.000 | $39.000 | $15.000 |
+| CABLE DE RED CAT6 1.5 MTS | $4.000 | $19.000 | $15.000 |
+| CABLE DE RED CAT6 3 MTS | $5.000 | $20.000 | $15.000 |
+| CABLE DE RED CAT6 5 MTS | $7.000 | $22.000 | $15.000 |
+| CABLE DE RED CAT6 10 MTS | $11.000 | $26.000 | $15.000 |
+| CABLE DE RED CAT6 15 MTS | $15.000 | $30.000 | $15.000 |
+| CABLE DE RED CAT6 20 MTS | $20.000 | $35.000 | $15.000 |
+| CABLE UTP CAT6E ALEACIÓN COBRE X METRO | $900 | $16.000 | $15.100 |
+| CABLE UTP CAT6E ALEACIÓN COBRE X 100M | $49.000 | $64.000 | $15.000 |
+| CABLE DE PODER TRÉBOL 1.8 MTS | $6.000 | $21.000 | $15.000 |
+| CABLE DE PODER GRABADORA-MONITOR | $3.000 | $18.000 | $15.000 |
+| CABLE DE PODER TORRE | $8.000 | $23.000 | $15.000 |
+| CABLE DE DATOS SATA | $2.500 | $18.000 | $15.500 |
+| CABLE USB IMPRESORA 1.5 MTS USB 3.0 | $6.900 | $22.000 | $15.100 |
+| CABLE USB IMPRESORA 1.5 MTS | $4.500 | $20.000 | $15.500 |
+| CABLE USB IMPRESORA 3 MTS | $6.500 | $22.000 | $15.500 |
+| CABLE USB IMPRESORA 5 MTS | $12.000 | $27.000 | $15.000 |
+| CABLE USB 3.0 A SATA | $29.900 | $45.000 | $15.100 |
+| EXTENSIÓN USB 1.5 MTS | $6.000 | $21.000 | $15.000 |
+| EXTENSIÓN USB 3 MTS | $7.900 | $23.000 | $15.100 |
+| EXTENSIÓN USB 5 MTS | — | Cotizar | — |
+| CABLE VGA MACHO-MACHO 1.8 MTS | $8.000 | $23.000 | $15.000 |
+| CABLE VGA MACHO-MACHO 3 MTS | $9.900 | $25.000 | $15.100 |
+| CABLE DISCO DURO EXTERNO USB 3.0 | $9.000 | $24.000 | $15.000 |
+
+<!-- MAPA:FIN -->
