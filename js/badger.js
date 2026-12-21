@@ -84,7 +84,14 @@
   const names = (svg.dataset.cards || 'Diseño|Código|IA|3D').split('|');
   const CARDS = [[names[0], '✎', '#ff5fa2'], [names[1], '</>', '#3b82f6'], [names[2], '✦', '#8b5cf6'], [names[3], '◆', '#10b981']];
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2);
-  let act = null; let lastCard = -1;
+  let act = null; let lastCard = -1; let pendingCard = null;
+  // A new card's face is swapped only while the card is hidden.
+  const showCard = () => {
+    if (!pendingCard || S.cv > 0.03) return;
+    const c = pendingCard; pendingCard = null;
+    $('cardText').textContent = c[0]; $('cardIcon').textContent = c[1];
+    $('cardBand').setAttribute('fill', c[2]); $('cardIcon').setAttribute('font-size', c[1].length > 1 ? 18 : 24);
+  };
 
   const rep = (n, f) => {
     const k = [];
@@ -97,8 +104,7 @@
       k: () => {
         let i; do { i = Math.floor(Math.random() * 4); } while (i === lastCard);
         lastCard = i; const c = CARDS[i];
-        $('cardText').textContent = c[0]; $('cardIcon').textContent = c[1];
-        $('cardBand').setAttribute('fill', c[2]); $('cardIcon').setAttribute('font-size', c[1].length > 1 ? 18 : 24);
+        pendingCard = c;
         return [[350, { sy: -0.09, lean: 10, hr: 16, hy: 6, track: 0.2 }], [650, { lid: 1, glow: 1, aR: -72, cv: 0, cx: 318, cy: 395 }], [750, { cv: 1 }], [1150, { cy: 322, cs: 0.9, aR: -62 }], [1550, { sy: 0.03, lean: -1, hr: -5, hy: 0, aR: -150, cx: 240, cy: 248, cs: 1.15, crot: -8, happy: 1, m: 0.5, cheek: 1, track: 0.7, spark: 1 }], [1680, { cs: 1.28 }], [1820, { cs: 1.15 }], [2900, { spark: 1, crot: -4 }], [3200, { spark: 0 }], [3500, { sy: -0.09, lean: 10, hr: 16, hy: 6, aR: -70, cx: 318, cy: 322, cs: 0.9, crot: 0, happy: 0, m: 0, track: 0.2 }], [3900, { cy: 396, cs: 0.8 }], [4000, { cv: 0 }], [4350, { lid: 0, glow: 0 }]];
       },
       end: 4700,
@@ -113,20 +119,31 @@
   const POOL = ['tarjeta', 'tarjeta', 'tarjeta', 'saludar', 'saltar', 'bailar', 'olfatear', 'sorpresa', 'carino', 'dormir'];
   let nextRandom = performance.now() + 2500;
   const buttons = {};
-  const mark = (name) => {
+  // Medium tint when the badger picks an action itself, strong when pressed.
+  const mark = (name, byUser) => {
     for (const k in buttons) {
-      buttons[k].classList.toggle('on', k === name);
-      buttons[k].setAttribute('aria-pressed', String(k === name));
+      const on = k === name;
+      buttons[k].classList.toggle('auto', on && !byUser);
+      buttons[k].classList.toggle('user', on && byUser);
+      buttons[k].setAttribute('aria-pressed', String(on && byUser));
     }
   };
 
-  const play = (name) => {
-    const a = A[name]; const kfs = a.k(); const T = {};
+  // Every action starts from the pose it is in right now. When it cuts
+  // into another one, it gets a short lead-in, and whatever the new action
+  // doesn't use eases back to rest, so nothing jumps.
+  const BLEND = 220; const SETTLE = 700;
+  const play = (name, byUser) => {
+    const a = A[name]; const lead = act ? BLEND : 0; const kfs = a.k(); const T = {};
+    const end = a.end + lead;
     for (const p in D) T[p] = [[0, S[p]]];
-    for (const [t, o] of kfs) for (const p in o) T[p].push([t, o[p]]);
-    for (const p in D) T[p].push([a.end, D[p]]);
-    act = { T, start: performance.now(), end: a.end };
-    mark(name);
+    for (const [t, o] of kfs) for (const p in o) T[p].push([t + lead, o[p]]);
+    for (const p in D) {
+      if (T[p].length === 1) T[p].push([Math.min(SETTLE + lead, end), D[p]]);
+      T[p].push([end, D[p]]);
+    }
+    act = { T, start: performance.now(), end };
+    mark(name, byUser);
     nextRandom = performance.now() + a.end + 2500 + Math.random() * 3500;
   };
   const sample = (tr, t) => {
@@ -150,6 +167,7 @@
   const point = (x, y) => { const p = toSvg(x, y); P.x = p.x; P.y = p.y; P.t = performance.now(); };
 
   let blinkAt = performance.now() + 2000; let blink = 0;
+  let tailPhase = 0; let lastFrame = performance.now();
   const E = {};
   ['badger', 'lean', 'head', 'armL', 'armR', 'lid', 'card', 'tail', 'earL', 'earR', 'nose', 'mouth', 'shadow', 'eyes', 'happyEyes', 'sleepEyes', 'glow', 'spark', 'zz', 'notes', 'hearts', 'ex', 'chL', 'chR'].forEach((n) => { E[n] = $(n); });
   const lids = [...svg.querySelectorAll('.bd-lid')]; const pups = [...svg.querySelectorAll('.bd-pup')];
@@ -161,8 +179,9 @@
       for (const p in act.T) S[p] = sample(act.T[p], Math.min(t, act.end));
       if (t >= act.end) { act = null; mark(null); }
     }
+    showCard();
     // Act on its own only once the surprise page is showing.
-    if (!act && !reduce && now > nextRandom && !root.classList.contains('in-intro')) play(POOL[Math.floor(Math.random() * POOL.length)]);
+    if (!act && !reduce && now > nextRandom && !root.classList.contains('in-intro')) play(POOL[Math.floor(Math.random() * POOL.length)], false);
   };
 
   // Where it looks: the pointer, or a slow wander when nobody moves.
@@ -194,8 +213,10 @@
     E.head.setAttribute('transform', `translate(${hx} ${-130 + hy}) rotate(${hr} 0 -10)`);
     E.armL.setAttribute('transform', `translate(-48 -112) rotate(${S.aL + Math.sin(now / 700) * 2 * idle})`);
     E.armR.setAttribute('transform', `translate(48 -112) rotate(${S.aR - Math.sin(now / 700) * 2 * idle})`);
-    const wag = S.happy > 0.5 ? [120, 16] : [420, 8];
-    E.tail.setAttribute('transform', `translate(50 -46) rotate(${Math.sin(now / wag[0]) * wag[1] * idle})`);
+    const h = cl(S.happy, 0, 1);
+    tailPhase += Math.min(50, now - lastFrame) * (1 / 420 + h * (1 / 120 - 1 / 420));
+    lastFrame = now;
+    E.tail.setAttribute('transform', `translate(50 -46) rotate(${Math.sin(tailPhase) * (8 + 8 * h) * idle})`);
     const tw = (now % 4200 < 220 ? Math.sin((now % 4200) / 220 * Math.PI) * 10 : 0) * idle;
     E.earL.setAttribute('transform', `translate(-70 -112) rotate(${-tw - S.ear * 10}) scale(${1 + S.ear * 0.12})`);
     E.earR.setAttribute('transform', `translate(70 -112) rotate(${S.ear * 10}) scale(${1 + S.ear * 0.12})`);
@@ -206,9 +227,12 @@
     for (const l of lids) l.setAttribute('transform', `scale(${S.es} ${S.es * Math.max(0.06, open)})`);
     const px = cl(dx / 14, -5, 5); const py = cl(dy / 16, -5, 5);
     for (const p of pups) p.setAttribute('transform', `translate(${px} ${py})`);
-    E.eyes.setAttribute('opacity', open > 0.05 ? 1 : 0);
-    E.happyEyes.setAttribute('opacity', S.happy > 0.5 && S.sleep < 0.5 ? 1 : 0);
-    E.sleepEyes.setAttribute('opacity', S.sleep > 0.5 ? 1 : 0);
+    // Cross-fade between open, happy and sleepy eyes.
+    const sl = cl((S.sleep - 0.2) / 0.6, 0, 1);
+    const hp = cl((S.happy - 0.2) / 0.6, 0, 1) * (1 - sl);
+    E.eyes.setAttribute('opacity', cl(open * 6, 0, 1) * (1 - Math.max(hp, sl)));
+    E.happyEyes.setAttribute('opacity', hp);
+    E.sleepEyes.setAttribute('opacity', sl);
     E.nose.setAttribute('transform', `translate(0 -26) scale(${1 + S.nose + Math.sin(now / 90) * S.nose * 0.3} ${1 - S.nose * 0.3})`);
     E.mouth.setAttribute('ry', S.m * 9); E.mouth.setAttribute('rx', 6 + S.m * 3);
     const ch = 1 + S.cheek * 0.4;
@@ -254,7 +278,7 @@
       b.style.setProperty('--c', TINTS[i]);
       b.setAttribute('aria-pressed', 'false');
       buttons[k] = b;
-      b.addEventListener('click', () => play(k));
+      b.addEventListener('click', () => play(k, true));
       box.appendChild(b);
     });
     slot.appendChild(box);
@@ -263,7 +287,7 @@
   addEventListener('pointermove', (e) => point(e.clientX, e.clientY), { passive: true });
   addEventListener('pointerdown', (e) => point(e.clientX, e.clientY), { passive: true });
   addEventListener('touchmove', (e) => { const t = e.touches[0]; if (t) point(t.clientX, t.clientY); }, { passive: true });
-  E.badger.addEventListener('click', () => play(Math.random() < 0.7 ? 'carino' : 'sorpresa'));
+  E.badger.addEventListener('click', () => play(Math.random() < 0.7 ? 'carino' : 'sorpresa', true));
 
   // Run only while the drawing is on screen and the tab is visible.
   let raf = 0; let seen = true;
