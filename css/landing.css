@@ -1306,7 +1306,7 @@ section {
   outline-offset: 3px;
 }
 
-/* Detail view: image in the middle, controls and caption under it */
+/* Detail view: controls on top, image in the middle, caption under it */
 .lb {
   position: fixed;
   inset: 0;

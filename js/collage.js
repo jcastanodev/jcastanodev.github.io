@@ -42,7 +42,7 @@
   stage.appendChild(img);
   tools.append(out, level, inn);
   info.append(tag, title, note, credit, links);
-  dlg.append(close, stage, tools, info);
+  dlg.append(close, tools, stage, info);
   dlg.setAttribute('aria-labelledby', title.id);
   document.body.appendChild(dlg);
 
