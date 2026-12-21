@@ -484,8 +484,10 @@ section {
 }
 
 /* Brand mascot beside the headline */
+/* Sits right under the photo stamp; the 30px tuck into the drawing's headroom */
 .mascot-slot {
-  align-self: end;
+  align-self: start;
+  margin-top: calc(clamp(104px, 12vw, 168px) - 30px);
   justify-self: center;
   width: min(100%, 540px);
   display: flex;
@@ -498,7 +500,7 @@ section {
   display: block;
   width: 100%;
   height: auto;
-  max-height: calc(100svh - 300px);
+  max-height: calc(100svh - clamp(104px, 12vw, 168px) - 220px);
   overflow: visible;
   touch-action: pan-y;
 }
@@ -511,19 +513,19 @@ section {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1px;
-  width: 100%;
+  width: min(100%, 300px);
   background: #a9a49a;
   border: 1px solid #a9a49a;
-  border-radius: 14px;
+  border-radius: 10px;
   overflow: hidden;
 }
 
 .bd-actions button {
   font-family: var(--type);
-  font-size: clamp(0.8rem, 1vw, 0.95rem);
+  font-size: 0.75rem;
   line-height: 1.15;
-  min-height: 44px;
-  padding: 6px 8px;
+  min-height: 30px;
+  padding: 4px;
   color: #141414;
   background: #dcd8cf;
   border: 0;
@@ -1566,6 +1568,7 @@ section {
     z-index: 2;
     top: 52px;
     left: 8px;
+    margin-top: 0;
     width: clamp(150px, 40vw, 200px);
   }
 
