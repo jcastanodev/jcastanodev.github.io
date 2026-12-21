@@ -800,7 +800,7 @@ section {
   94% { translate: 0 0; }
 }
 
-/* First 10s: grows towards the centre (5s) and waits there until the page
+/* On load: grows towards the centre (5s) and waits there until the page
    breaks by itself (AUTO in js/landing.js), shaking all the way through.
    Growing uses translate + scale and shaking uses rotate + transform, so both
    run at once; transform sits inside the scale, so the shake grows with it. */
