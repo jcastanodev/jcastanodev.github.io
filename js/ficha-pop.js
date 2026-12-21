@@ -36,8 +36,9 @@
     const s = trigger.getBoundingClientRect();
     const vw = window.innerWidth; const vh = window.innerHeight;
     const w = Math.min(1060, vw - 24);
-    panel.style.cssText = `left:0;top:0;width:${w}px;height:auto;visibility:hidden`;
-    const h = Math.min(panel.scrollHeight, vh - 24);
+    // Measure with the final 3px border (see .fp-panel.done), or it scrolls by 6px.
+    panel.style.cssText = `left:0;top:0;width:${w}px;height:auto;border-width:3px;visibility:hidden`;
+    const h = Math.min(panel.scrollHeight + panel.offsetHeight - panel.clientHeight, vh - 24);
     panel.style.cssText = '';
     const lx = s.left + s.width / 2 - 1;
     const ly = Math.min(s.bottom + 10, vh - 80);
@@ -72,7 +73,9 @@
       const a = panel.animate(frames(g), { duration: 1100, easing: EASE, fill: 'forwards' });
       await a.finished;
       settle(g.full); panel.classList.add('done'); a.cancel();
+      panel.style.overflow = 'hidden'; // the slide-in would flash a scrollbar
       await body.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'ease-out', fill: 'forwards' }).finished;
+      panel.style.overflow = '';
       body.style.opacity = '';
     }
     close.focus();
@@ -85,6 +88,7 @@
     if (reduce) {
       await dlg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200 }).finished;
     } else {
+      panel.style.overflow = 'hidden';
       await body.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(14px)' }], { duration: 260, easing: 'ease-in', fill: 'forwards' }).finished;
       const g = geometry();
       panel.classList.remove('done');
