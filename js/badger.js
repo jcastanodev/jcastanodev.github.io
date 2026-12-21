@@ -112,6 +112,13 @@
   };
   const POOL = ['tarjeta', 'tarjeta', 'tarjeta', 'saludar', 'saltar', 'bailar', 'olfatear', 'sorpresa', 'carino', 'dormir'];
   let nextRandom = performance.now() + 2500;
+  const buttons = {};
+  const mark = (name) => {
+    for (const k in buttons) {
+      buttons[k].classList.toggle('on', k === name);
+      buttons[k].setAttribute('aria-pressed', String(k === name));
+    }
+  };
 
   const play = (name) => {
     const a = A[name]; const kfs = a.k(); const T = {};
@@ -119,6 +126,7 @@
     for (const [t, o] of kfs) for (const p in o) T[p].push([t, o[p]]);
     for (const p in D) T[p].push([a.end, D[p]]);
     act = { T, start: performance.now(), end: a.end };
+    mark(name);
     nextRandom = performance.now() + a.end + 2500 + Math.random() * 3500;
   };
   const sample = (tr, t) => {
@@ -151,7 +159,7 @@
     if (act) {
       const t = now - act.start;
       for (const p in act.T) S[p] = sample(act.T[p], Math.min(t, act.end));
-      if (t >= act.end) act = null;
+      if (t >= act.end) { act = null; mark(null); }
     }
     // Act on its own only once the surprise page is showing.
     if (!act && !reduce && now > nextRandom && !root.classList.contains('in-intro')) play(POOL[Math.floor(Math.random() * POOL.length)]);
@@ -238,10 +246,14 @@
     box.className = 'bd-actions';
     box.setAttribute('role', 'group');
     box.setAttribute('aria-label', slot.dataset.actionsLabel || '');
+    const TINTS = ['#ff3d8b', '#ffc83d', '#22c3f2', '#8b5cf6', '#10b981', '#ff7a1a', '#ff5f7e', '#6b7cff'];
     KEYS.forEach((k, i) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = labels[i];
+      b.style.setProperty('--c', TINTS[i]);
+      b.setAttribute('aria-pressed', 'false');
+      buttons[k] = b;
       b.addEventListener('click', () => play(k));
       box.appendChild(b);
     });

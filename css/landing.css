@@ -488,42 +488,40 @@ section {
 .bd-actions {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: 1px;
   width: 100%;
+  background: #c9c6bf;
+  border: 1px solid #c9c6bf;
+  border-radius: 14px;
+  overflow: hidden;
 }
 
 .bd-actions button {
-  font-family: var(--block);
-  font-size: clamp(0.72rem, 1vw, 0.88rem);
-  line-height: 1.1;
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: clamp(0.78rem, 1vw, 0.9rem);
+  line-height: 1.15;
   min-height: 44px;
   padding: 6px 8px;
-  color: var(--ink);
-  background: #fff;
-  border: 2px solid var(--ink);
-  box-shadow: 3px 3px 0 var(--ink);
+  color: #141414;
+  background: #f1f0ed;
+  border: 0;
+  border-radius: 0;
   cursor: pointer;
-  transition: transform 0.12s, box-shadow 0.12s;
+  transition: background-color 0.35s ease;
 }
-
-.bd-actions button:nth-child(4n + 1) { transform: rotate(-1.5deg); }
-.bd-actions button:nth-child(4n + 2) { background: var(--yellow); transform: rotate(1deg); }
-.bd-actions button:nth-child(4n + 3) { background: var(--cyan); transform: rotate(-0.5deg); }
-.bd-actions button:nth-child(4n + 4) { background: var(--pink); color: #fff; transform: rotate(1.5deg); }
 
 .bd-actions button:hover {
-  box-shadow: 5px 5px 0 var(--ink);
-  translate: -1px -1px;
+  background: color-mix(in srgb, var(--c) 22%, #f1f0ed);
 }
 
-.bd-actions button:active {
-  box-shadow: 1px 1px 0 var(--ink);
-  translate: 2px 2px;
+.bd-actions button.on {
+  background: color-mix(in srgb, var(--c) 72%, #f1f0ed);
 }
 
 .bd-actions button:focus-visible {
-  outline: 3px solid var(--pink);
-  outline-offset: 3px;
+  outline: 2px solid #141414;
+  outline-offset: -4px;
 }
 
 /* Halftone, misregistered photo */
