@@ -465,20 +465,65 @@ section {
 .mascot-slot {
   align-self: end;
   justify-self: center;
-  width: min(100%, 440px);
+  width: min(100%, 540px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.6vh, 16px);
 }
 
 .badger {
   display: block;
   width: 100%;
   height: auto;
-  max-height: calc(100svh - 190px);
+  max-height: calc(100svh - 300px);
   overflow: visible;
   touch-action: pan-y;
 }
 
 #bd-badger {
   cursor: pointer;
+}
+
+.bd-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.bd-actions button {
+  font-family: var(--block);
+  font-size: clamp(0.72rem, 1vw, 0.88rem);
+  line-height: 1.1;
+  min-height: 44px;
+  padding: 6px 8px;
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.bd-actions button:nth-child(4n + 1) { transform: rotate(-1.5deg); }
+.bd-actions button:nth-child(4n + 2) { background: var(--yellow); transform: rotate(1deg); }
+.bd-actions button:nth-child(4n + 3) { background: var(--cyan); transform: rotate(-0.5deg); }
+.bd-actions button:nth-child(4n + 4) { background: var(--pink); color: #fff; transform: rotate(1.5deg); }
+
+.bd-actions button:hover {
+  box-shadow: 5px 5px 0 var(--ink);
+  translate: -1px -1px;
+}
+
+.bd-actions button:active {
+  box-shadow: 1px 1px 0 var(--ink);
+  translate: 2px 2px;
+}
+
+.bd-actions button:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 3px;
 }
 
 /* Halftone, misregistered photo */
@@ -1335,6 +1380,10 @@ section {
 
   .badger {
     max-height: none;
+  }
+
+  .bd-actions {
+    display: none;
   }
 
   .sur .photo.photo-stamp {

@@ -4,7 +4,7 @@
 (() => {
   const slot = document.querySelector('.mascot-slot');
   if (!slot) return;
-  slot.innerHTML = `<svg id="bd-svg" viewBox="0 0 420 440" class="badger" role="img">
+  slot.innerHTML = `<svg id="bd-svg" viewBox="0 60 420 380" class="badger" role="img">
 <defs>
  <linearGradient id="bd-gBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9b6c0"/><stop offset="1" stop-color="#8d8a96"/></linearGradient>
  <linearGradient id="bd-gHead" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ece6dc"/></linearGradient>
@@ -229,6 +229,24 @@
   };
 
   if (reduce) { draw(performance.now()); return; }
+
+  // A row of buttons to trigger each action by hand.
+  const KEYS = ['saludar', 'tarjeta', 'saltar', 'bailar', 'olfatear', 'sorpresa', 'carino', 'dormir'];
+  const labels = (slot.dataset.actions || '').split('|');
+  if (labels.length === KEYS.length) {
+    const box = document.createElement('div');
+    box.className = 'bd-actions';
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', slot.dataset.actionsLabel || '');
+    KEYS.forEach((k, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = labels[i];
+      b.addEventListener('click', () => play(k));
+      box.appendChild(b);
+    });
+    slot.appendChild(box);
+  }
 
   addEventListener('pointermove', (e) => point(e.clientX, e.clientY), { passive: true });
   addEventListener('pointerdown', (e) => point(e.clientX, e.clientY), { passive: true });
