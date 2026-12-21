@@ -255,20 +255,7 @@
     });
   }
 
-  /* ---------- 5. Kinetic type tied to the scroll ---------- */
-  const kin = document.querySelector('.kin');
-  if (kin) {
-    let t = false;
-    const k = () => {
-      t = false;
-      const r = kin.getBoundingClientRect();
-      kin.style.setProperty('--k', ((window.innerHeight - r.top) * 0.6).toFixed(1));
-    };
-    window.addEventListener('scroll', () => { if (!t) { t = true; requestAnimationFrame(k); } }, { passive: true });
-    k();
-  }
-
-  /* ---------- 6. Three.js scene, loaded only when it gets close ---------- */
+  /* ---------- 5. Three.js scene, loaded only when it gets close ---------- */
   const build = document.querySelector('[data-3d]');
   const saveData = navigator.connection && navigator.connection.saveData;
   const canWebGL = (() => {

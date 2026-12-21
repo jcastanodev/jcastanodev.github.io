@@ -933,18 +933,25 @@ section {
   background: #111;
   color: #f4f3ee;
   overflow: hidden;
+  display: flex;
 }
 
 .kin p {
   margin: 0;
+  flex: none;
   white-space: nowrap;
   font-family: var(--sans);
   font-weight: 700;
   font-size: clamp(2.2rem, 7vw, 5.4rem);
   letter-spacing: -0.04em;
   line-height: 1.25;
-  transform: translateX(calc(var(--k, 0) * -1px));
+  animation: kin 45s linear infinite;
   will-change: transform;
+}
+
+/* Two identical copies: once the first has fully left, restart unseen. */
+@keyframes kin {
+  to { transform: translateX(-100%); }
 }
 
 .kin p span {
@@ -1711,6 +1718,10 @@ section {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .kin p {
+    animation: none;
+  }
+
   .sur .photo.photo-stamp .photo-frame,
   .bd-actions button {
     transition: none;
