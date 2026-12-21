@@ -553,7 +553,16 @@ section {
 }
 
 .rift .intro {
-  height: 340svh;
+  height: 100svh;
+}
+
+.rift {
+  overscroll-behavior-y: none;
+}
+
+.locked,
+.locked body {
+  overflow: hidden;
 }
 
 .rift .stage {

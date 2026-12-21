@@ -1,4 +1,4 @@
-// jcastanodev landing: scroll-driven "multiverse" break, pointer parallax,
+// jcastanodev landing: "multiverse" break triggered by a scroll push, pointer parallax,
 // tilt, reveal on scroll and a lazy Three.js scene. No dependencies.
 (() => {
   const root = document.documentElement;
@@ -62,45 +62,126 @@
     root.classList.add('rift');
     const sur = intro.querySelector('.sur');
     const clamp = (v) => Math.min(1, Math.max(0, v));
-    const ease = (t) => t * t * (3 - 2 * t);
-    // Targets come from the scroll; the shown values glide toward them,
-    // so the break moves smoothly even with a jumpy wheel or trackpad.
-    let tg = 0; let tb = 0; let g = 0; let b = 0; let raf = 0;
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2);
+    const now = () => performance.now();
+
+    // The break needs a push to start (pressure), then plays on its own.
+    // state: 'whole' (generic page), 'play' (animating), 'broken' (surprise).
+    const NEED = 320;          // how much scroll it takes to start
+    const PEEK = 0.4;          // how far the glitch grows while pushing
+    const DUR = 1500;          // length of the break, in ms
+    let state = 'whole';
+    let push = 0; let lastPush = 0; let dir = 1;
+    let g = 0; let b = 0; let loop = 0;
+    let lastWheel = 0; let movingWheel = 0; let swallow = false;
 
     const paint = () => {
       stage.style.setProperty('--g', g.toFixed(4));
       stage.style.setProperty('--b', b.toFixed(4));
-      // At the very top the page is a plain, clean template.
       stage.classList.toggle('cracking', g > 0.002 || b > 0);
-      root.classList.toggle('in-intro', b < 0.999);
-      sur.toggleAttribute('inert', b < 0.999);
     };
-    const step = () => {
-      raf = 0;
-      g += (tg - g) * 0.16;
-      b += (tb - b) * 0.16;
-      if (Math.abs(tg - g) < 0.001) g = tg;
-      if (Math.abs(tb - b) < 0.001) b = tb;
-      paint();
-      if (g !== tg || b !== tb) raf = requestAnimationFrame(step);
+    const settle = (s) => {
+      state = s;
+      const broken = s === 'broken';
+      root.classList.toggle('in-intro', !broken);
+      root.classList.toggle('locked', !broken);
+      sur.toggleAttribute('inert', !broken);
+      swallow = broken;
     };
-    const measure = () => {
-      const r = intro.getBoundingClientRect();
-      const total = intro.offsetHeight - window.innerHeight;
-      const p = clamp(-r.top / total);
-      tg = ease(clamp(p / 0.6));
-      tb = ease(clamp((p - 0.6) / 0.32));
-      if (!raf) raf = requestAnimationFrame(step);
-    };
-    window.addEventListener('scroll', measure, { passive: true });
-    window.addEventListener('resize', measure);
-    measure();
-    g = tg; b = tb; paint();
 
-    // Jump links to the surprise: skip straight past the intro.
+    const play = (forward) => {
+      state = 'play'; push = 0;
+      const g0 = g; const b0 = b; const t0 = now();
+      const frame = () => {
+        const t = clamp((now() - t0) / DUR);
+        if (forward) {
+          g = g0 + (1 - g0) * ease(clamp(t / 0.45));
+          b = b0 + (1 - b0) * ease(clamp((t - 0.35) / 0.65));
+        } else {
+          b = b0 * (1 - ease(clamp(t / 0.6)));
+          g = g0 * (1 - ease(clamp((t - 0.45) / 0.55)));
+        }
+        paint();
+        if (t < 1) { loop = requestAnimationFrame(frame); return; }
+        loop = 0;
+        settle(forward ? 'broken' : 'whole');
+      };
+      cancelAnimationFrame(loop);
+      loop = requestAnimationFrame(frame);
+    };
+
+    // While pushing, the glitch grows a little; let go and it fades back.
+    const relax = () => {
+      loop = 0;
+      if (state === 'play') return;
+      if (now() - lastPush > 220) push *= 0.9;
+      if (push < 1) push = 0;
+      const k = ease(clamp(push / NEED)) * PEEK;
+      if (state === 'whole') g = k;
+      else b = 1 - k;
+      paint();
+      if (push > 0) loop = requestAnimationFrame(relax);
+    };
+    const add = (amount, d) => {
+      if (state === 'play') return;
+      if (d !== dir) { push = 0; dir = d; }
+      push += amount; lastPush = now();
+      if (push >= NEED) { play(state === 'whole'); return; }
+      if (!loop) loop = requestAnimationFrame(relax);
+    };
+    const atTop = () => window.scrollY <= 1;
+
+    window.addEventListener('wheel', (e) => {
+      const t = now();
+      const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1);
+      const gap = t - lastWheel; lastWheel = t;
+      if (state === 'whole' || state === 'play') {
+        e.preventDefault();
+        if (state === 'whole' && dy > 0) add(dy, 1);
+        return;
+      }
+      // Broken: let the momentum of the gesture that broke it die out first.
+      if (swallow && gap < 220) { e.preventDefault(); return; }
+      swallow = false;
+      if (!atTop()) { movingWheel = t; return; }
+      if (dy < 0 && t - movingWheel > 250) add(-dy, -1);
+    }, { passive: false });
+
+    let ty = null;
+    window.addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; }, { passive: true });
+    window.addEventListener('touchmove', (e) => {
+      if (ty === null) return;
+      const y = e.touches[0].clientY; const dy = ty - y; ty = y;
+      if (state === 'whole' || state === 'play') {
+        e.preventDefault();
+        if (state === 'whole' && dy > 0) add(dy * 2.4, 1);
+        return;
+      }
+      if (atTop() && dy < 0) add(-dy * 2.4, -1);
+    }, { passive: false });
+    window.addEventListener('touchend', () => { ty = null; }, { passive: true });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const down = { ArrowDown: 110, PageDown: 170, ' ': 170, End: NEED }[e.key];
+      const up = { ArrowUp: 110, PageUp: 170, Home: NEED }[e.key];
+      if (state === 'whole' || state === 'play') {
+        if (down || up) e.preventDefault();
+        if (state === 'whole' && down) add(down, 1);
+        return;
+      }
+      if (up && atTop()) add(up, -1);
+    });
+
+    // Opened further down the page (or straight at #sorpresa): start broken.
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    if (window.scrollY > 1 || location.hash === '#sorpresa') { g = 1; b = 1; paint(); settle('broken'); }
+    else { paint(); settle('whole'); }
+
+    // Jump links to the surprise break it right away.
     document.querySelectorAll('a[href="#sorpresa"]').forEach((a) => a.addEventListener('click', (e) => {
       e.preventDefault();
-      window.scrollTo({ top: intro.offsetTop + intro.offsetHeight - window.innerHeight, behavior: 'auto' });
+      if (state === 'whole') play(true);
     }));
   }
 
