@@ -74,7 +74,7 @@
     let push = 0; let lastPush = 0; let dir = 1;
     let g = 0; let b = 0; let loop = 0;
     const hint = stage.querySelector('.hint');
-    const AUTO = 10000;        // breaks by itself: 5s growing + 5s hopping (see .hint.calling)
+    const AUTO = 10000;        // breaks by itself: 5s growing + 5s waiting, shaking (see .hint.calling)
     let autoTimer = 0;
     let lastWheel = 0; let movingWheel = 0; let swallow = false;
 
@@ -187,7 +187,7 @@
     if (window.scrollY > 1 || location.hash === '#sorpresa') { g = 1; b = 1; paint(); settle('broken'); }
     else { paint(); settle('whole'); }
 
-    // Left alone, the hint grows to the centre, hops there and the page breaks.
+    // Left alone, the hint shakes its way to the centre and the page breaks.
     // Only on the first visit to the intro, and only while the tab is visible.
     const whenVisible = (fn) => {
       if (!document.hidden) { fn(); return; }

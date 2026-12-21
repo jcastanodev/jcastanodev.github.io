@@ -800,27 +800,34 @@ section {
   94% { translate: 0 0; }
 }
 
-/* First 10s: grows towards the centre (5s), then hops there until the page
-   breaks by itself. The total must match AUTO in js/landing.js. */
+/* First 10s: grows towards the centre (5s) and waits there until the page
+   breaks by itself (AUTO in js/landing.js), shaking all the way through.
+   Growing uses translate + scale and shaking uses rotate + transform, so both
+   run at once; transform sits inside the scale, so the shake grows with it. */
 .rift .hint.calling {
+  transform: none;
+  translate: -50% 0;
   animation:
     hint-grow 5s ease-in-out forwards,
-    hint-hop 1s 5s infinite;
+    hint-shake 0.6s linear infinite;
 }
 
 @keyframes hint-grow {
   to {
-    transform: translate(-50%, calc(-50svh + 18px + 50%)) scale(var(--big, 1));
+    translate: -50% calc(-50svh + 18px + 50%);
+    scale: var(--big, 1);
     background: #fff;
     box-shadow: 0 6px 24px rgba(31, 35, 64, 0.25);
   }
 }
 
-@keyframes hint-hop {
-  0%, 100% { translate: 0 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
-  40% { translate: 0 -48px; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3); }
-  75% { translate: 0 0; animation-timing-function: ease-out; }
-  87% { translate: 0 -12px; animation-timing-function: ease-in; }
+@keyframes hint-shake {
+  0%, 100% { rotate: 0deg; transform: translateX(0); }
+  15% { rotate: -1.6deg; transform: translateX(-2px); }
+  30% { rotate: 1.4deg; transform: translateX(2px); }
+  45% { rotate: -1.2deg; transform: translateX(-1.5px); }
+  60% { rotate: 1.6deg; transform: translateX(2px); }
+  80% { rotate: -1deg; transform: translateX(-1px); }
 }
 
 /* =========================================================
