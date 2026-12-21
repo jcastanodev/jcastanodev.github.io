@@ -539,6 +539,26 @@ section {
 
 .rift .sur { z-index: 1; }
 
+/* Keep the whole surprise hero, CTA included, inside one screen */
+.rift .sur-inner {
+  min-height: 0;
+  height: 100%;
+  padding-top: clamp(64px, 10vh, 90px);
+  padding-bottom: clamp(56px, 8vh, 70px);
+}
+
+.rift .sur .ransom {
+  font-size: clamp(2.2rem, min(7.4vw, 8.5vh), 6.4rem);
+}
+
+.rift .sur-text {
+  margin: clamp(8px, 1.6vh, 18px) 0 clamp(10px, 2vh, 22px);
+}
+
+.rift .sur .stickers {
+  margin-bottom: clamp(10px, 2vh, 24px);
+}
+
 .rift .stage > .gen {
   z-index: 2;
   opacity: 0;
@@ -618,9 +638,9 @@ section {
 }
 
 @keyframes flicker {
-  0%, 88% { opacity: 1; }
-  90% { opacity: 0.2; }
-  92% { opacity: 1; }
+  0%, 88% { filter: opacity(1); }
+  90% { filter: opacity(0.2); }
+  92% { filter: opacity(1); }
 }
 
 /* =========================================================
@@ -1222,6 +1242,12 @@ section {
 [data-depth] {
   translate: calc(var(--mx, 0) * var(--depth, 0px)) calc(var(--my, 0) * var(--depth, 0px));
   transition: translate 0.2s linear;
+}
+
+@media (hover: none) {
+  .build .tip {
+    display: none;
+  }
 }
 
 /* ---------- Responsive ---------- */
