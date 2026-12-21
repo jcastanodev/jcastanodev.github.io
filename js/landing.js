@@ -6,6 +6,25 @@
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) root.classList.add('still');
 
+  /* ---------- 0. One top bar per section, each clipped to its section ---------- */
+  // Styles live in landing.css ("Top bar per section"); no scroll listener needed.
+  const bar = document.querySelector('.bar');
+  if (bar && CSS.supports('clip-path', 'inset(0)')) {
+    document.querySelectorAll('main > section').forEach((section) => {
+      const layer = document.createElement('div');
+      layer.className = 'bar-clip';
+      layer.setAttribute('aria-hidden', 'true');
+      const copy = document.createElement('div');
+      copy.className = 'bar';
+      copy.innerHTML = bar.innerHTML;
+      copy.querySelectorAll('a').forEach((a) => { a.tabIndex = -1; });
+      layer.appendChild(copy);
+      section.appendChild(layer);
+    });
+    bar.classList.add('bar-main');
+    root.classList.add('bars');
+  }
+
   /* ---------- 1. Generic page that breaks with the scroll ---------- */
   const intro = document.querySelector('[data-intro]');
   if (intro && !reduce) {
@@ -73,6 +92,9 @@
     let state = 'whole';
     let push = 0; let lastPush = 0; let dir = 1;
     let g = 0; let b = 0; let loop = 0;
+    const hint = stage.querySelector('.hint');
+    const AUTO = 7000;         // breaks by itself: 5s growing + 2s waiting, shaking (see .hint.calling)
+    let autoTimer = 0;
     let lastWheel = 0; let movingWheel = 0; let swallow = false;
 
     const paint = () => {
@@ -87,10 +109,12 @@
       root.classList.toggle('locked', !broken);
       sur.toggleAttribute('inert', !broken);
       swallow = broken;
+      hint.classList.remove('calling');
     };
 
     const play = (forward) => {
       state = 'play'; push = 0;
+      clearTimeout(autoTimer);
       const g0 = g; const b0 = b; const t0 = now();
       const frame = () => {
         const t = clamp((now() - t0) / DUR);
@@ -185,6 +209,25 @@
     if (window.scrollY > 1 || location.hash === '#sorpresa') { g = 1; b = 1; paint(); settle('broken'); }
     else { paint(); settle('whole'); }
 
+    // Left alone, the hint shakes its way to the centre and the page breaks.
+    // Only on the first visit to the intro, and only while the tab is visible.
+    const whenVisible = (fn) => {
+      if (!document.hidden) { fn(); return; }
+      document.addEventListener('visibilitychange', () => whenVisible(fn), { once: true });
+    };
+    const fitHint = () => {
+      const fit = (window.innerWidth * 0.88) / hint.offsetWidth;
+      hint.style.setProperty('--big', Math.min(3, fit).toFixed(3));
+    };
+    whenVisible(() => {
+      if (state !== 'whole') return;
+      fitHint();
+      window.addEventListener('resize', fitHint);
+      if (document.fonts) document.fonts.ready.then(fitHint);
+      hint.classList.add('calling');
+      autoTimer = setTimeout(() => whenVisible(() => { if (state === 'whole') play(true); }), AUTO);
+    });
+
     // Jump links to the surprise break it right away.
     document.querySelectorAll('a[href="#sorpresa"]').forEach((a) => a.addEventListener('click', (e) => {
       e.preventDefault();
@@ -234,20 +277,7 @@
     });
   }
 
-  /* ---------- 5. Kinetic type tied to the scroll ---------- */
-  const kin = document.querySelector('.kin');
-  if (kin) {
-    let t = false;
-    const k = () => {
-      t = false;
-      const r = kin.getBoundingClientRect();
-      kin.style.setProperty('--k', ((window.innerHeight - r.top) * 0.6).toFixed(1));
-    };
-    window.addEventListener('scroll', () => { if (!t) { t = true; requestAnimationFrame(k); } }, { passive: true });
-    k();
-  }
-
-  /* ---------- 6. Three.js scene, loaded only when it gets close ---------- */
+  /* ---------- 5. Three.js scene, loaded only when it gets close ---------- */
   const build = document.querySelector('[data-3d]');
   const saveData = navigator.connection && navigator.connection.saveData;
   const canWebGL = (() => {
