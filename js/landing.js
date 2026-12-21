@@ -133,7 +133,8 @@
 
     window.addEventListener('wheel', (e) => {
       const t = now();
-      const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1);
+      const unit = [1, 16, window.innerHeight][e.deltaMode] || 1;
+      const dy = e.deltaY * unit;
       const gap = t - lastWheel; lastWheel = t;
       if (state === 'whole' || state === 'play') {
         e.preventDefault();
