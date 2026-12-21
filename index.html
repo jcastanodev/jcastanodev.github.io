@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Fredoka:wght@700&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=JetBrains+Mono:wght@400;700&family=Permanent+Marker&family=Space+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/landing.css?v=11" />
+  <link rel="stylesheet" href="css/landing.css?v=12" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -158,18 +158,11 @@
     <!-- Estilo editorial -->
     <section class="recursos" aria-labelledby="rec-t">
       <div class="wrap">
-        <span class="kicker">Galería de recursos</span>
-        <h2 id="rec-t">Cosas interesantes que he hecho y escrito.</h2>
-        <p class="lead">Experimentos, herramientas y publicaciones. Pásate, juega y llévate ideas.</p>
-        <ul class="bento">
-          <li class="reveal"><article class="res tilt"><div class="art" style="--art: repeating-linear-gradient(45deg,#141414 0 10px,#ffe14d 10px 20px)" aria-hidden="true"></div><div class="body"><span class="tag">Publicación</span><h3>15 años codificando y ningún proyecto propio</h3><p>Lo que aprendí de escribir código para otros y empezar a construir lo mío.</p><a href="/blog/mi-propio-proyecto.html">Leer →</a></div></article></li>
-          <li class="reveal"><article class="res tilt"><div class="art" style="--art: radial-gradient(circle at 30% 40%,#7c3aed 0 18%,transparent 19%),radial-gradient(circle at 70% 60%,#22d3ee 0 22%,transparent 23%),#05060f" aria-hidden="true"></div><div class="body"><span class="tag">Publicación</span><h3>¿Puede una IA gratuita crear componentes React complejos?</h3><p>Puse a prueba una IA gratis construyendo un calendario completo.</p><a href="/blog/offline-calendar.html">Leer →</a></div></article></li>
-          <li class="reveal"><article class="res tilt"><div class="art" style="--art: radial-gradient(circle,#ff3d8b 2px,transparent 2.5px) 0 0/14px 14px,#efe8d8" aria-hidden="true"></div><div class="body"><span class="tag">Experimento</span><h3>Gatitos band</h3><p>Una banda de gatitos que tocan notas en armonía, hecha desde cero con Web Audio.</p><a href="/features/gatitos/">Jugar →</a></div></article></li>
-          <li class="reveal"><article class="res tilt"><div class="art" style="--art: linear-gradient(135deg,#fde2e4,#dfe7fd)" aria-hidden="true"></div><div class="body"><span class="tag">App</span><h3>Roomies</h3><p>App para dividir gastos con tus roomies, sin nube ni cuentas.</p><a href="/features/rommies_gastos/">Ver →</a></div></article></li>
-          <li class="reveal"><article class="res tilt"><div class="art" style="--art: linear-gradient(90deg,#111 0 2px,transparent 2px) 0 0/24px 24px,linear-gradient(#111 0 2px,transparent 2px) 0 0/24px 24px,#f4f3ee" aria-hidden="true"></div><div class="body"><span class="tag">Herramienta</span><h3>Arma tu PC</h3><p>Configurador para armar un computador con un presupuesto.</p><a href="/features/make-your-setup/tower/">Probar →</a></div></article></li>
-          <li class="reveal"><article class="res tilt"><div class="art" style="--art: conic-gradient(from 90deg at 50% 60%,#ff2a00,#ffe14d,#22c3f2,#7c3aed,#ff2a00)" aria-hidden="true"></div><div class="body"><span class="tag">Contenido</span><h3>Cyborg Zone</h3><p>Reels de tecnología, robótica y cyborgs en @cyborg.zone.co.</p></div></article></li>
-          <!-- PENDIENTE: retos y trabajos referidos de interés. Juan los envía y se agregan aquí con el mismo formato. -->
-        </ul>
+        <span class="kicker">Collage</span>
+        <h2 id="rec-t">Lo que hacemos y lo que vemos por ahí.</h2>
+        <p class="lead">Proyectos nuestros y hallazgos que nos parecieron interesantes. Toca una pieza para verla en detalle.</p>
+        <ul class="collage" data-collage="/data/collage.json" data-mine="Nuestro" data-seen="Lo vi por ahí" data-close="Cerrar" data-zoom-in="Acercar" data-zoom-out="Alejar" data-zoom-reset="Tamaño original" data-credit="Crédito" data-error="No se pudo cargar el collage. Recarga la página."></ul>
+        <noscript><p>Activa JavaScript para ver el collage, o lee nuestro <a href="/blog/mi-propio-proyecto.html">blog</a>.</p></noscript>
       </div>
     </section>
 
@@ -202,6 +195,7 @@
   <script src="js/landing.js?v=10"></script>
   <script src="js/badger.js?v=10"></script>
   <script src="js/ficha-pop.js?v=11"></script>
+  <script src="js/collage.js?v=1"></script>
 </body>
 
 </html>

@@ -1,0 +1,60 @@
+[
+  {
+    "imagen": "/assets/collage/calendario-ia.webp",
+    "ancho": 900,
+    "alto": 494,
+    "de": "nuestro",
+    "titulo": { "es": "¿Puede una IA gratuita crear componentes React complejos?", "en": "Can a free AI build complex React components?" },
+    "nota": { "es": "Puse a prueba una IA gratis construyendo un calendario completo.", "en": "I put a free AI to the test by building a full calendar." },
+    "enlace": "/blog/offline-calendar.html",
+    "accion": { "es": "Leer →", "en": "Read →" }
+  },
+  {
+    "imagen": "/assets/collage/gatitos.webp",
+    "ancho": 900,
+    "alto": 1150,
+    "de": "nuestro",
+    "titulo": "Gatitos band",
+    "nota": { "es": "Una banda de gatitos que tocan notas en armonía, hecha desde cero con Web Audio.", "en": "A band of kittens that play notes in harmony, built from scratch with Web Audio." },
+    "enlace": "/features/gatitos/",
+    "accion": { "es": "Jugar →", "en": "Play →" }
+  },
+  {
+    "imagen": "/assets/collage/15-anios.webp",
+    "ancho": 900,
+    "alto": 900,
+    "de": "nuestro",
+    "titulo": { "es": "15 años codificando y ningún proyecto propio", "en": "15 years coding and no project of my own" },
+    "nota": { "es": "Lo que aprendí de escribir código para otros y empezar a construir lo mío.", "en": "What I learned from writing code for others and starting to build my own." },
+    "enlace": "/blog/mi-propio-proyecto.html",
+    "accion": { "es": "Leer →", "en": "Read →" }
+  },
+  {
+    "imagen": "/assets/collage/arma-tu-pc.webp",
+    "ancho": 900,
+    "alto": 760,
+    "de": "nuestro",
+    "titulo": { "es": "Arma tu PC", "en": "Build your PC" },
+    "nota": { "es": "Configurador para armar un computador con un presupuesto.", "en": "A builder to put together a computer on a budget." },
+    "enlace": "/features/make-your-setup/tower/",
+    "accion": { "es": "Probar →", "en": "Try →" }
+  },
+  {
+    "imagen": "/assets/collage/roomies.webp",
+    "ancho": 760,
+    "alto": 1000,
+    "de": "nuestro",
+    "titulo": "Roomies",
+    "nota": { "es": "App para dividir gastos con tus roomies, sin nube ni cuentas.", "en": "An app to split expenses with your roommates, with no cloud or accounts." },
+    "enlace": "/features/rommies_gastos/",
+    "accion": { "es": "Ver →", "en": "See →" }
+  },
+  {
+    "imagen": "/assets/collage/cyborg-zone.svg",
+    "ancho": 900,
+    "alto": 700,
+    "de": "nuestro",
+    "titulo": "Cyborg Zone",
+    "nota": { "es": "Reels de tecnología, robótica y cyborgs en @cyborg.zone.co.", "en": "Reels about technology, robotics and cyborgs at @cyborg.zone.co." }
+  }
+]

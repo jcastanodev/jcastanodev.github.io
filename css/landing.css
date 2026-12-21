@@ -1213,84 +1213,214 @@ section {
   margin: 0 0 44px;
 }
 
-.bento {
+.collage {
   list-style: none;
   padding: 0;
   margin: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 18px;
+  columns: 4 220px;
+  column-gap: 14px;
 }
 
-.res {
+.collage li {
+  break-inside: avoid;
+  margin-bottom: 14px;
+}
+
+.col-item {
   position: relative;
-  height: 100%;
-  border: 1px solid #e3e3dc;
-  border-radius: 20px;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
   overflow: hidden;
-  background: #fff;
-  display: flex;
-  flex-direction: column;
+  background: #e9e9e2;
+  font: inherit;
+  cursor: zoom-in;
 }
 
-.res .art {
-  height: 150px;
-  background: var(--art);
+.col-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.35s ease;
 }
 
-.res .body {
-  padding: 18px 20px 22px;
+.col-name {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 36px 14px 12px;
+  text-align: left;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #fff;
+  background: linear-gradient(transparent, rgba(10, 10, 10, 0.85));
+}
+
+/* With a mouse the picture stays clean until you point at it */
+@media (hover: hover) {
+  .col-name {
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .col-item:hover img {
+    transform: scale(1.04);
+  }
+
+  .col-item:hover .col-name,
+  .col-item:focus-visible .col-name {
+    opacity: 1;
+  }
+}
+
+.col-item:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 3px;
+}
+
+/* Detail view: image in the middle, controls and caption under it */
+.lb {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  background: rgba(12, 12, 12, 0.92);
+  color: #fff;
+  overflow: hidden;
+}
+
+.lb[open] {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  gap: 12px;
+}
+
+.lb::backdrop {
+  background: transparent;
+}
+
+.lb-stage {
   flex: 1;
+  align-self: stretch;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
 }
 
-.res .tag {
+.lb-img {
+  max-width: min(100%, 1100px);
+  max-height: 100%;
+  user-select: none;
+  touch-action: none;
+  cursor: zoom-in;
+}
+
+.lb-img.zoomed {
+  cursor: grab;
+}
+
+.lb-tools {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.lb-tools button,
+.lb-close {
+  min-width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #141414;
+  font: 400 1.4rem/1 var(--sans);
+  cursor: pointer;
+}
+
+.lb-tools button:hover:not(:disabled) {
+  background: #ececec;
+}
+
+.lb-tools button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.lb-tools .lb-level {
+  min-width: 68px;
+  font-size: 0.85rem;
+}
+
+.lb-close {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  font-size: 1.6rem;
+}
+
+.lb button:focus-visible,
+.lb a:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 2px;
+}
+
+.lb-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-height: 32%;
+  overflow: auto;
+  text-align: center;
+}
+
+.lb-info > * {
+  max-width: 640px;
+  margin: 0;
+}
+
+.lb-info [hidden] {
+  display: none;
+}
+
+.lb-tag {
   font-family: var(--mono);
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #6b6b66;
+  padding: 3px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
 }
 
-.res h3 {
-  margin: 0;
-  font-size: 1.12rem;
-  line-height: 1.25;
+.lb-info h3 {
+  font-size: 1.15rem;
+  line-height: 1.3;
 }
 
-.res p {
-  margin: 0;
-  color: #4b4b47;
+.lb-info p {
+  color: #cfcfcf;
   font-size: 0.95rem;
-  flex: 1;
 }
 
-.res a {
+.lb-link {
+  color: #fff;
   font-weight: 700;
-  font-size: 0.92rem;
-  text-decoration: none;
-  margin-top: 8px;
-}
-
-.res a::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-
-.res:hover {
-  border-color: #151515;
-}
-
-.res a:focus-visible {
-  outline: none;
-}
-
-.res:focus-within {
-  outline: 3px solid var(--pink);
-  outline-offset: 3px;
 }
 
 /* =========================================================
@@ -1602,4 +1732,21 @@ section {
 .fp-close:focus-visible {
   outline: 3px solid var(--pink);
   outline-offset: 2px;
+}
+
+/* Two columns keep the collage a collage on phones */
+@media (max-width: 600px) {
+  .collage {
+    columns: 2;
+    column-gap: 10px;
+  }
+
+  .collage li {
+    margin-bottom: 10px;
+  }
+
+  .col-name {
+    padding: 28px 10px 8px;
+    font-size: 0.82rem;
+  }
 }
