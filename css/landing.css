@@ -1483,6 +1483,16 @@ section {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .sur .photo.photo-stamp .photo-frame,
+  .bd-actions button {
+    transition: none;
+  }
+
+  .sur .photo.photo-stamp:hover .photo-frame,
+  .sur .photo.photo-stamp:focus-visible .photo-frame {
+    transform: rotate(2.5deg);
+  }
+
   .reveal {
     opacity: 1;
     transform: none;

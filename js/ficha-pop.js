@@ -21,7 +21,7 @@
   close.setAttribute('aria-label', trigger.dataset.fichaClose || 'Close');
 
   const card = source.cloneNode(true);
-  card.removeAttribute('data-depth');
+  delete card.dataset.depth;
   card.removeAttribute('style');
   card.querySelectorAll('.tape').forEach((t) => t.remove());
   card.querySelectorAll('img').forEach((img) => img.removeAttribute('loading'));
@@ -101,8 +101,8 @@
     busy = false;
   };
 
-  trigger.addEventListener('click', open);
-  close.addEventListener('click', shut);
-  shade.addEventListener('click', shut);
-  dlg.addEventListener('cancel', (e) => { e.preventDefault(); shut(); });
+  trigger.addEventListener('click', () => { void open(); });
+  close.addEventListener('click', () => { void shut(); });
+  shade.addEventListener('click', () => { void shut(); });
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); void shut(); });
 })();
