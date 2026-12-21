@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es" style="height: 100%">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Juan Camilo Castaño - Desarrollador Mobile Flutter Senior | jcastanodev</title>
+  <meta name="description"
+    content="Juan Camilo Castaño, ingeniero en sistemas y desarrollador mobile Flutter senior con 8 años de experiencia en desarrollo de software, backend y AWS." />
+  <meta name="keywords"
+    content="Juan Camilo Castaño, desarrollador Flutter, Dart, Kotlin, Android, desarrollador mobile, AWS, AWS Lambda, serverless, Laravel, Spring Boot, React, Postgres" />
+  <meta name="author" content="Juan Camilo Castaño" />
+  <meta property="og:title" content="Juan Camilo Castaño - Desarrollador Mobile Flutter Senior | jcastanodev" />
+  <meta property="og:description"
+    content="Juan Camilo Castaño, ingeniero en sistemas y desarrollador mobile Flutter senior con 8 años de experiencia en desarrollo de software, backend y AWS." />
+  <meta property="og:locale" content="es_CO" />
+  <meta property="og:image" content="https://jcastanodev.github.io/assets/profile.jpg" />
+  <meta property="og:url" content="https://jcastanodev.github.io/work/" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Juan Camilo Castaño - Desarrollador Mobile Flutter Senior | jcastanodev" />
+  <meta name="twitter:description"
+    content="Juan Camilo Castaño, ingeniero en sistemas y desarrollador mobile Flutter senior con 8 años de experiencia en desarrollo de software, backend y AWS." />
+  <meta name="twitter:image" content="https://jcastanodev.github.io/assets/profile.jpg" />
+  <meta name="google-site-verification" content="ilP8Pyb22zDUPz1Ye_57RuxTyJnfiCdTqMZ2UKCntxY" />
+  <link rel="canonical" href="https://jcastanodev.github.io/work/" />
+  <link rel="alternate" hreflang="es" href="https://jcastanodev.github.io/work/" />
+  <link rel="alternate" hreflang="en" href="https://jcastanodev.github.io/work/en/" />
+  <link rel="shortcut icon" href="/assets/favicon.ico" type="image/x-icon" />
+  <link href="/tailwind.css?v=3" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="preload" href="/assets/profile1.gif" as="image" />
+  <link rel="preload" href="/assets/profile2.gif" as="image" />
+  <link rel="preload" href="/assets/profile3.gif" as="image" />
+</head>
+
+<body class="flex flex-col w-full h-full overflow-x-auto overflow-y-auto bg-black min-w-80" style="min-width: 310px">
+  <header class="shadow" style="
+        background-image: url('./assets/banner.png');
+        background-size: 650px;
+        background-repeat: repeat;
+      ">
+    <div class="container flex items-center justify-between max-w-lg p-2 mx-auto md:max-w-7xl">
+      <div class="flex items-center">
+        <a href="https://jcastanodev.github.io/">
+          <img src="/assets/icon.png" alt="jcastanodev - inicio" class="w-12 p-1 mr-4 bg-white rounded-full" />
+        </a>
+      </div>
+      <div>
+        <select id="language-select" aria-label="Idioma"
+          class="px-3 py-2 text-black bg-white rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="en">English</option>
+          <option value="es">Español</option>
+        </select>
+      </div>
+    </div>
+  </header>
+  <main class="flex flex-1 w-full p-2">
+    <section id="presentation" class="container mx-auto my-auto max-w-7xl">
+      <div class="flex flex-start gap-4 flex-wrap justify-center w-full">
+        <div class="h-fit max-w-lg p-6 border border-black rounded-lg md:max-w-sm lg:max-w-lg" style="
+              background-color: #ffffff;
+              box-shadow: #a9a4a0 0px 0px 10px 0px;
+            ">
+          <div class="relative z-0 flex px-8">
+            <div class="relative w-full">
+              <div class="absolute top-0 left-0 w-full h-full rounded-full" style="
+                    background-image: url('./assets/profile-bg.jpg');
+                    background-position: center;
+                    background-size: cover;
+                    background-repeat: no-repeat;
+                    filter: blur(8px);
+                    -webkit-filter: blur(8px);
+                  "></div>
+              <div class="relative p-1 group">
+                <img id="profile-image" src="/assets/profile2.gif" alt="Juan Camilo Castaño" class="w-full rounded-full"
+                  style="filter: blur(0px); -webkit-filter: blur(0px)" />
+                <img src="/assets/profile.jpg" alt=""
+                  class="w-[90%] rounded-full absolute top-[5%] left-[5%] transition-all duration-500" />
+                <div id="next-profile-image-button"
+                  class="absolute top-0 bottom-0 left-0 right-0 flex rounded-full opacity-0 cursor-pointer">
+                </div>
+              </div>
+            </div>
+            <div class="absolute left-0 flex flex-col w-full -bottom-10">
+              <span
+                class="px-2 text-4xl font-bold bg-white bg-opacity-75 rounded-tl-lg rounded-tr-lg rounded-br-lg w-fit"
+                style="color: #353230">Juan Castaño</span>
+              <span class="px-2 pb-1 text-3xl text-white bg-white bg-opacity-75 rounded-b-lg w-fit"
+                style="color: #353230">@jcastanodev</span>
+            </div>
+          </div>
+          <div class="w-full px-2 pt-2 mt-14 text-lg text-black rounded-lg">
+            <div class="p-2 -mx-2 font-semibold bg-gray-200 rounded-lg">
+              <span data-i18n="software-developer">Desarrollador Mobile Flutter Senior · Backend y AWS</span><br />
+              <span class="text-gray-700" data-i18n="tech-stack">
+                Flutter | Dart | Kotlin | Android nativo | AWS | AWS Lambda | Laravel | Spring Boot
+                | React | Angular
+                | Vue | Postgres | DynamoDB | Ruby on Rails | Symfony
+              </span>
+            </div>
+            <div class="mt-4">
+              <ul>
+                <li>
+                  <a target="_blank" rel="noopener" href="mailto:jcastanodev@gmail.com" class="hover:underline">
+                    <span>
+                      <i class="mr-4 fas fa-envelope"></i>jcastanodev@gmail.com
+                    </span>
+                  </a>
+                </li>
+                <li class="flex mt-2">
+                  <a target="_blank" rel="noopener" href="tel:+573234889823" class="hover:underline" aria-label="Llamar">
+                    <i class="fa-solid fa-phone"></i>
+                  </a>
+                  <span class="mx-2">|</span>
+                  <a target="_blank" rel="noopener" href="https://wa.me/573234889823" class="hover:underline" aria-label="WhatsApp 3234889823 (abre en una pestaña nueva)">
+                    <i class="mr-4 fa-brands fa-whatsapp"></i>3234889823
+                  </a>
+                </li>
+                <li class="mt-2">
+                  <a target="_blank" rel="noopener" href="https://jcastanodev.github.io/" class="hover:underline" aria-label="Sitio web (abre en una pestaña nueva)">
+                    <i class="mr-4 fas fa-globe"></i>Web
+                  </a>
+                </li>
+                <li class="mt-2">
+                  <a target="_blank" rel="noopener" href="https://www.linkedin.com/in/jcastanodev" class="hover:underline" aria-label="LinkedIn (abre en una pestaña nueva)">
+                    <i class="mr-4 fab fa-linkedin-in"></i>LinkedIn
+                  </a>
+                </li>
+                <li class="mt-2">
+                  <a target="_blank" rel="noopener" href="https://github.com/jcastanodev" class="hover:underline" aria-label="GitHub (abre en una pestaña nueva)">
+                    <i class="mr-4 fa-brands fa-github"></i>GitHub
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div id="github-calendar" class="flex mt-4">
+            <div id="github-activity-wrapper" class="flex-1 w-full -mx-4" style="
+              overflow: hidden;
+              max-height: 200px;
+              cursor: pointer;
+              transition: max-height 0.5s ease-in-out;
+            ">
+              <img src="https://ghchart.rshah.org/jcastanodev" alt="Actividad de Juan Camilo Castaño en GitHub" class="w-full p-3 bg-white rounded-lg" />
+            </div>
+          </div>
+        </div>
+        <div class="w-full max-w-lg my-auto md:max-w-max md:flex-1">
+          <h1 class="text-3xl text-center font-bold text-white" data-i18n="hello">
+            ¡Hola! Soy Juan Camilo Castaño
+          </h1>
+          <span id="short-presentation-text" data-i18n="short-presentation" class="hidden"></span>
+          <span id="full-presentation-text" data-i18n="presentation" class="hidden"></span>
+          <p id="presentation-text" class="mt-4 text-white" data-i18n="short-presentation"
+            style="white-space: pre-wrap">
+            Ingeniero en Sistemas y Computación con **8 años de experiencia** en
+            desarrollo de software. Construyo **apps móviles con Flutter y Dart** y
+            los backends que las soportan en **AWS** (serverless, AWS Lambda,
+            microservicios). Fui **líder técnico** del equipo de Innovación
+            Tecnológica en Puntored.
+          </p>
+          <div class="mt-4 text-center">
+            <button class="p-1 text-white border border-white rounded-lg text-nowrap" id="show-more-less-button">
+              <span id="show-more-label-button" data-i18n="show-more">Ver más</span>
+              <span id="show-less-label-button" data-i18n="show-less" style="display: none">Ver menos</span>
+            </button>
+          </div>
+          <section id="experiencia" class="mt-10 text-white" aria-labelledby="experience-title">
+            <h2 class="text-2xl font-bold" id="experience-title" data-i18n="experience-title">Experiencia</h2>
+            <ol class="mt-4 space-y-4">
+              <li class="p-4 border rounded-lg border-white/20 bg-white/5">
+                <h3 class="text-lg font-semibold" data-i18n="exp-freelance-role">Consultor y desarrollador de software freelance</h3>
+                <p class="text-sm text-gray-300"><span data-i18n="exp-freelance-org">Independiente</span> · <span data-i18n="exp-freelance-dates">ago 2024 – actual</span></p>
+                <p class="mt-2" data-i18n="exp-freelance-desc">Analizo, diseño y construyo soluciones a medida para clientes diversos.</p>
+                <p class="mt-2 text-sm text-gray-400" data-i18n="exp-freelance-stack">Flutter | React | Laravel | Postgres | Integraciones de IA | Microservicios | Serverless (AWS Lambda) | AWS | GCP | Azure</p>
+              </li>
+              <li class="p-4 border rounded-lg border-white/20 bg-white/5">
+                <h3 class="text-lg font-semibold" data-i18n="exp-voxqi-role">Desarrollador Full Stack Senior</h3>
+                <p class="text-sm text-gray-300"><span data-i18n="exp-voxqi-org">VoxQI · startup de Los Ángeles, California (remoto)</span> · <span data-i18n="exp-voxqi-dates">oct 2023 – ago 2024</span></p>
+                <p class="mt-2" data-i18n="exp-voxqi-desc">Ciclo de vida completo: diseño, estimación, desarrollo, pruebas y despliegue. Construí un módulo de generación de imágenes con OpenAI DALL·E (componentes React, servicios API en Symfony y AWS Lambda en JavaScript).</p>
+                <p class="mt-2 text-sm text-gray-400" data-i18n="exp-voxqi-stack">Flutter | React | Symfony | Laravel | Express | AWS Lambda | MongoDB | Postgres</p>
+              </li>
+              <li class="p-4 border rounded-lg border-white/20 bg-white/5">
+                <h3 class="text-lg font-semibold" data-i18n="exp-puntored-role">Líder técnico, equipo de Innovación Tecnológica</h3>
+                <p class="text-sm text-gray-300"><span data-i18n="exp-puntored-org">Puntored · promovido desde Desarrollador Full Stack Semi Senior</span> · <span data-i18n="exp-puntored-dates">mar 2020 – jul 2023</span></p>
+                <p class="mt-2" data-i18n="exp-puntored-desc">Liderazgo de personas, revisiones de código y decisiones de producto y arquitectura para soluciones de alta carga. Plataforma de onboarding de nuevos usuarios con prevención de suplantación de identidad y análisis de usuarios para la aprobación de servicios financieros.</p>
+                <p class="mt-2 text-sm text-gray-400" data-i18n="exp-puntored-stack">Flutter | Spring Boot | PHP | Ruby on Rails | Angular | Vue | Microservicios | Serverless | AWS Lambda | DynamoDB | Postgres | PL/SQL | Jenkins | SonarQube</p>
+              </li>
+              <li class="p-4 border rounded-lg border-white/20 bg-white/5">
+                <h3 class="text-lg font-semibold" data-i18n="exp-holding-role">Desarrollador Full Stack Junior</h3>
+                <p class="text-sm text-gray-300"><span data-i18n="exp-holding-org">Holding Digital</span> · <span data-i18n="exp-holding-dates">oct 2018 – ene 2020</span></p>
+                <p class="mt-2" data-i18n="exp-holding-desc">Proyectos en múltiples tecnologías, entre ellos una plataforma educativa móvil con streaming de video (PWA).</p>
+                <p class="mt-2 text-sm text-gray-400" data-i18n="exp-holding-stack">PHP | Laravel | Java | Spring Boot | Ruby on Rails | Angular | Vue | Ionic | Postgres</p>
+              </li>
+            </ol>
+            <h2 class="mt-8 text-2xl font-bold" data-i18n="education-title">Formación</h2>
+            <ul class="mt-4 space-y-2 list-disc list-inside">
+              <li data-i18n="edu-utp"><b>Ingeniero en Sistemas y Computación</b>, Universidad Tecnológica de Pereira (2019)</li>
+              <li data-i18n="edu-platzi">Arquitectura de software, Platzi (2023)</li>
+              <li data-i18n="edu-santander">Google: IA y productividad, Santander Open Academy (2024)</li>
+              <li data-i18n="edu-lasan">Técnico en sistemas, LASAN (2013)</li>
+              <li data-i18n="edu-languages">Idiomas: español nativo, inglés B1</li>
+            </ul>
+          </section>
+          <section id="proyectos" class="mt-10 text-white" aria-labelledby="projects-title">
+            <h2 class="text-2xl font-bold" id="projects-title" data-i18n="projects">Proyectos</h2>
+            <article class="p-4 mt-4 border rounded-lg border-white/20 bg-white/5">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-lg font-semibold">Arepas Ruta</h3>
+                <span class="px-2 py-0.5 text-xs font-bold text-black bg-yellow-300 rounded-full" data-i18n="proj-arepas-status">En construcción</span>
+              </div>
+              <p class="text-sm text-gray-300" data-i18n="proj-arepas-type">Proyecto personal · 2026</p>
+              <p class="mt-2" data-i18n="proj-arepas-desc">App Flutter para el inventario y los repartidores de una fábrica de arepas, con roles de <b>administrador y repartidor</b> y un mapa con la ubicación de los repartidores y los puntos de entrega. Backend en <b>AWS Amplify Gen 3</b> (Postgres, Better Auth y Data API compatible con PostgREST).</p>
+              <p class="mt-2" data-i18n="proj-arepas-package">Como Amplify Gen 3 no incluye SDK móvil, estoy construyendo un <b>paquete Dart reutilizable</b>, amplify_gen3_client.</p>
+              <p class="mt-2 text-sm text-gray-400">Flutter | Dart | AWS Amplify Gen 3 | Postgres | Clean Architecture | <span data-i18n="proj-arepas-tests">Pruebas unitarias y de widgets</span> | GitHub Actions CI</p>
+            </article>
+            <article class="p-4 mt-4 border rounded-lg border-white/20 bg-white/5">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-lg font-semibold">Roomies</h3>
+                <span class="px-2 py-0.5 text-xs font-bold text-black bg-green-300 rounded-full">v0.9.0</span>
+              </div>
+              <p class="text-sm text-gray-300" data-i18n="proj-roomies-type">Proyecto personal · App Android y Windows</p>
+              <p class="mt-2" data-i18n="proj-roomies-desc">App para llevar los gastos entre roomies: <b>quién pagó, quién debe y cuánto tienes en cada bolsillo</b>. Espacios compartidos con código, pagos recurrentes, presupuestos por categoría y metas de ahorro.</p>
+              <p class="mt-2" data-i18n="proj-roomies-sync">Funciona <b>sin nube ni cuentas</b>: cada dispositivo guarda su copia y se sincroniza cifrado por la Wi-Fi local.</p>
+              <a class="inline-block mt-2 text-sm underline text-sky-300 hover:text-sky-200" href="/features/rommies_gastos/" data-i18n="proj-roomies-link">Ver y descargar Roomies</a>
+            </article>
+            <article class="p-4 mt-4 border rounded-lg border-white/20 bg-white/5">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-lg font-semibold">Trepi</h3>
+              </div>
+              <p class="text-sm text-gray-300" data-i18n="proj-trepi-type">Proyecto personal</p>
+              <p class="mt-2" data-i18n="proj-trepi-desc">Plataforma que conecta tu agente de IA por <b>MCP</b> con tus redes, ads, inbox, web, ecommerce y marketplace, y te devuelve oportunidades para hacer crecer tu negocio. Diseñada para <b>negocios e independientes</b>.</p>
+              <p class="mt-2" data-i18n="proj-trepi-webhooks">Recibe eventos en tiempo real por webhooks (mensajes, pedidos, leads), los analiza y se los entrega a tu agente.</p>
+              <p class="mt-2 text-sm text-gray-400">MCP | AI | Webhooks</p>
+            </article>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/i18next@26.7.2/i18next.min.js"
+    integrity="sha384-ZZ8Va63gJhqjjiIH8ws6Mi4as93S+90VCZ2nmbVZX3oRW6D0uPuLv1/x2rzfQhHc"
+    crossorigin="anonymous"></script>
+  <script
+    src="https://cdn.jsdelivr.net/npm/i18next-browser-languagedetector@8.3.2/i18nextBrowserLanguageDetector.min.js"
+    integrity="sha384-ZlKvCJMvo9Hyg+wfwNNM/MHguohpNxXYo7lOoR9LNG4Vae+yPzDbiHiLnMpAyj1C"
+    crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/i18next-http-backend@3.0.6/i18nextHttpBackend.min.js"
+    integrity="sha384-GpVx5pFae80ZItGSyNt8KfaECfOcJS0SqI6aNRlIdEkoVdktqSbULCegUayjZWBv"
+    crossorigin="anonymous"></script>
+  <script src="/work/index.js?v=2"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/github-collapsable.js"></script>
+</body>
+
+</html>

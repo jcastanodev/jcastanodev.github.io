@@ -3,14 +3,14 @@ const nextProfileImageButton = document.getElementById('next-profile-image-butto
 nextProfileImageButton.addEventListener('click', nextProfileImage);
 const maxImageId = 3;
 let profileImageCount = Math.floor(Math.random() * maxImageId) + 1;
-document.getElementById("profile-image").src = "../assets/profile" + profileImageCount + ".gif";
+document.getElementById("profile-image").src = "/assets/profile" + profileImageCount + ".gif";
 function nextProfileImage() {
     if (profileImageCount === maxImageId) {
         profileImageCount = 1;
     } else {
         profileImageCount++;
     }
-    document.getElementById("profile-image").src = "../assets/profile" + profileImageCount + ".gif";
+    document.getElementById("profile-image").src = "/assets/profile" + profileImageCount + ".gif";
 }
 
 // show more presentation

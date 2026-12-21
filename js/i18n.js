@@ -60,11 +60,17 @@ if (langSelect) {
     const path = window.location.pathname;
     const isOnRoot = path === '/' || path === '/index.html';
     const isOnEnIndex = path === '/en/' || path === '/en/index.html';
+    const isOnWork = path === '/work/' || path === '/work/index.html';
+    const isOnWorkEn = path === '/work/en/' || path === '/work/en/index.html';
 
     if (lang === 'en' && isOnRoot) {
       window.location.href = '/en/';
     } else if (lang === 'es' && isOnEnIndex) {
       window.location.href = '/';
+    } else if (lang === 'en' && isOnWork) {
+      window.location.href = '/work/en/';
+    } else if (lang === 'es' && isOnWorkEn) {
+      window.location.href = '/work/';
     } else {
       i18next.changeLanguage(lang).then(() => {
         updatePageTranslations();

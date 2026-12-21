@@ -1,254 +1,203 @@
 <!DOCTYPE html>
-<html lang="en" style="height: 100%">
+<html lang="en" class="no-js">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Juan Camilo Castaño - Senior Flutter Mobile Developer | jcastanodev</title>
-  <meta name="description"
-    content="Juan Camilo Castaño, systems engineer and senior Flutter mobile developer with 8 years of experience in software development, backend and AWS." />
-  <meta name="keywords"
-    content="Juan Camilo Castaño, Flutter developer, Dart, Kotlin, Android, mobile developer, AWS, AWS Lambda, serverless, Laravel, Spring Boot, React, Postgres" />
-  <meta name="author" content="Juan Camilo Castaño">
-  <meta property="og:title" content="Juan Camilo Castaño - Senior Flutter Mobile Developer | jcastanodev" />
-  <meta property="og:description"
-    content="Juan Camilo Castaño, systems engineer and senior Flutter mobile developer with 8 years of experience in software development, backend and AWS." />
+  <title>Juan Camilo Castaño · Software design and development for your business | jcastanodev</title>
+  <meta name="description" content="Software engineer and designer. Websites, apps, platforms, AI automations and 3D experiences so your business saves work and money. Message me on WhatsApp." />
+  <meta name="author" content="Juan Camilo Castaño" />
+  <meta property="og:title" content="Juan Camilo Castaño · Software design and development for your business | jcastanodev" />
+  <meta property="og:description" content="A website that starts generic and breaks. Design and code so your business does not look like everyone else." />
   <meta property="og:locale" content="en_US" />
-  <meta property="og:image" content="https://jcastanodev.github.io/assets/profile.jpg">
-  <meta property="og:url" content="https://jcastanodev.github.io/en/">
-  <meta property="og:type" content="website">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Juan Camilo Castaño - Senior Flutter Mobile Developer | jcastanodev" />
-  <meta name="twitter:description"
-    content="Juan Camilo Castaño, systems engineer and senior Flutter mobile developer with 8 years of experience in software development, backend and AWS." />
-  <meta name="twitter:image" content="https://jcastanodev.github.io/assets/profile.jpg">
+  <meta property="og:image" content="https://jcastanodev.github.io/assets/profile.jpg" />
+  <meta property="og:url" content="https://jcastanodev.github.io/en/" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Juan Camilo Castaño · Software design and development for your business | jcastanodev" />
+  <meta name="twitter:description" content="A website that starts generic and breaks. Design and code so your business does not look like everyone else." />
+  <meta name="twitter:image" content="https://jcastanodev.github.io/assets/profile.jpg" />
+  <meta name="theme-color" content="#141414" />
   <link rel="canonical" href="https://jcastanodev.github.io/en/" />
   <link rel="alternate" hreflang="es" href="https://jcastanodev.github.io/" />
   <link rel="alternate" hreflang="en" href="https://jcastanodev.github.io/en/" />
+  <link rel="alternate" hreflang="x-default" href="https://jcastanodev.github.io/" />
   <link rel="shortcut icon" href="../assets/favicon.ico" type="image/x-icon" />
-  <link href="../tailwind.css?v=3" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
-    integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A=="
-    crossorigin="anonymous" referrerpolicy="no-referrer" />
-  <link rel="preload" href="../assets/profile1.gif" as="image" />
-  <link rel="preload" href="../assets/profile2.gif" as="image" />
-  <link rel="preload" href="../assets/profile3.gif" as="image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=JetBrains+Mono:wght@400;700&family=Permanent+Marker&family=Space+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/landing.css?v=3" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Juan Camilo Castaño",
+    "alternateName": "jcastanodev",
+    "jobTitle": "Freelance software engineer and designer",
+    "url": "https://jcastanodev.github.io/en/",
+    "image": "https://jcastanodev.github.io/assets/profile.jpg",
+    "address": { "@type": "PostalAddress", "addressCountry": "CO" },
+    "alumniOf": "Universidad Tecnológica de Pereira",
+    "knowsAbout": ["Flutter", "Laravel", "React", "AWS", "UX/UI", "Three.js"],
+    "sameAs": ["https://www.linkedin.com/in/jcastanodev", "https://github.com/jcastanodev"]
+  }
+  </script>
 </head>
 
-<body class="flex flex-col w-full h-full overflow-x-auto overflow-y-auto bg-black min-w-80" style="min-width: 310px">
-  <header class="shadow" style="
-        background-image: url('../assets/banner.png');
-        background-size: 650px;
-        background-repeat: repeat;
-      ">
-    <div class="container flex items-center justify-between max-w-lg p-2 mx-auto md:max-w-7xl">
-      <div class="flex items-center">
-        <a href="https://jcastanodev.github.io/en/">
-          <img src="../assets/icon.png" alt="jcastanodev - home" class="w-12 p-1 mr-4 bg-white rounded-full" />
-        </a>
-      </div>
-      <div>
-        <select id="language-select" aria-label="Language"
-          class="px-3 py-2 text-black bg-white rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
-          <option value="en">English</option>
-          <option value="es">Español</option>
-        </select>
-      </div>
+<body>
+  <a class="skip" href="#sorpresa">Skip to content</a>
+
+  <header class="bar">
+    <div class="wrap">
+      <a class="stamp" href="/en/">jcastanodev</a>
+      <nav aria-label="Main">
+        <a class="lang" href="/" hreflang="es" lang="es" aria-label="Versión en español">ES</a>
+        <a class="go" href="https://wa.me/573234889823?text=Hi%20Juan%2C%20I%20saw%20your%20website%20and%20want%20to%20talk%20about%20my%20project" target="_blank" rel="noopener">WhatsApp</a>
+      </nav>
     </div>
   </header>
-  <main class="flex flex-1 w-full p-2">
-    <section id="presentation" class="container mx-auto my-auto max-w-7xl">
-      <div class="flex flex-start gap-4 flex-wrap justify-center w-full">
-        <div class="h-fit max-w-lg p-6 border border-black rounded-lg md:max-w-sm lg:max-w-lg" style="
-              background-color: #ffffff;
-              box-shadow: #a9a4a0 0px 0px 10px 0px;
-            ">
-          <div class="relative z-0 flex px-8">
-            <div class="relative w-full">
-              <div class="absolute top-0 left-0 w-full h-full rounded-full" style="
-                    background-image: url('../assets/profile-bg.jpg');
-                    background-position: center;
-                    background-size: cover;
-                    background-repeat: no-repeat;
-                    filter: blur(8px);
-                    -webkit-filter: blur(8px);
-                  "></div>
-              <div class="relative p-1 group">
-                <img id="profile-image" src="../assets/profile2.gif" alt="Juan Camilo Castaño" class="w-full rounded-full"
-                  style="filter: blur(0px); -webkit-filter: blur(0px)" />
-                <img src="../assets/profile.jpg" alt=""
-                  class="w-[90%] rounded-full absolute top-[5%] left-[5%] transition-all duration-500 group-hover:opacity-0 group-hover:scale-50" />
-                <div id="next-profile-image-button"
-                  class="absolute top-0 bottom-0 left-0 right-0 flex rounded-full opacity-0 cursor-pointer hover:opacity-100">
-                  <span
-                    class="p-2 mx-auto my-auto text-white border border-white rounded-lg transition-all bg-white/20 hover:bg-black/40 opacity-50 hover:opacity-100"><span
-                      data-i18n="next">Next</span><i class="ml-2 text-white fa-solid fa-shuffle"></i></span>
-                </div>
+
+  <main>
+    <h1 class="sr">Juan Camilo Castaño, software engineer and designer for your business</h1>
+
+    <!-- INTRO: una web genérica que se daña con el scroll y se rompe en la landing sorpresa -->
+    <section class="intro" data-intro aria-label="Did you see that?">
+      <p class="sr">The page starts as a generic website and, as you scroll, it breaks to show the real one.</p>
+      <div class="stage">
+        <div class="gen" aria-hidden="true">
+          <div class="gen-nav"><span class="gen-logo">MyCompany</span><span class="gen-links"><span>Home</span><span>Services</span><span>About</span><span>Contact</span></span><span class="gen-btn">Get started</span></div>
+          <div class="gen-hero">
+            <span class="gen-badge">✨ Powered by AI</span>
+            <p class="gen-title"><em>Innovative</em> digital solutions to boost your business</p>
+            <p class="gen-sub">We turn your ideas into high-impact digital experiences with cutting-edge technology.</p>
+            <div class="gen-ctas"><span class="gen-btn">Get started now</span><span class="gen-btn ghost">Learn more</span></div>
+            <div class="gen-cards"><div class="gen-card"><i></i><b>Fast</b><span>Results in record time.</span></div><div class="gen-card"><i></i><b>Secure</b><span>Reliable technology.</span></div><div class="gen-card"><i></i><b>Scalable</b><span>Grows with your business.</span></div></div>
+          </div>
+        </div>
+
+        <div class="sur" id="sorpresa">
+          <div class="sur-inner">
+            <div>
+              <span class="pre">Did you see that?</span>
+              <p class="ransom"><span class="sr">Your website doesn&#x27;t have to be like that</span><span aria-hidden="true"><span class="w"><span class="l l1">YOUR</span><span class="l l2">SITE</span></span><span class="w"><span class="l l6">DOESN&#x27;T</span><span class="l l4">HAVE</span></span><span class="w"><span class="l l3">TO</span><span class="l l5">LOOK</span></span><span class="w"><span class="l l1">LIKE</span><span class="l l2">THAT</span></span></span></p>
+              <p class="sur-text">That thing above is the website anyone builds in an afternoon from a template, and the one your customer forgets in a second. I design and code the one they remember, and I save you the work of fighting with it.</p>
+              <ul class="stickers" aria-label="What I do"><li>Design</li><li>Code</li><li>AI</li><li>3D</li></ul>
+              <a class="cta" href="https://wa.me/573234889823?text=Hi%20Juan%2C%20I%20saw%20your%20website%20and%20want%20to%20talk%20about%20my%20project" target="_blank" rel="noopener">Message me on WhatsApp →</a>
+            </div>
+            <div class="photo" data-depth style="--depth: -14px">
+              <span class="tape" aria-hidden="true"></span>
+              <div class="photo-frame">
+                <img src="../assets/landing/profile.webp" alt="Juan Camilo Castaño, illustrated" width="640" height="640" />
+                <img class="ghost" src="../assets/landing/profile.webp" alt="" width="640" height="640" />
               </div>
-            </div>
-            <div class="absolute left-0 flex flex-col w-full -bottom-10">
-              <span
-                class="px-2 text-4xl font-bold bg-white bg-opacity-75 rounded-tl-lg rounded-tr-lg rounded-br-lg w-fit"
-                style="color: #353230">Juan Castaño</span>
-              <span class="px-2 pb-1 text-3xl text-white bg-white bg-opacity-75 rounded-b-lg w-fit"
-                style="color: #353230">@jcastanodev</span>
-            </div>
-          </div>
-          <div class="w-full px-2 pt-2 mt-14 text-lg text-black rounded-lg">
-            <div class="p-2 -mx-2 font-semibold bg-gray-200 rounded-lg">
-              <span data-i18n="software-developer">Senior Flutter Mobile Developer · Backend &amp; AWS</span><br />
-              <span class="text-gray-700" data-i18n="tech-stack">
-                Flutter | Dart | Kotlin | Native Android | AWS | AWS Lambda | Laravel | Spring Boot
-                | React | Angular
-                | Vue | Postgres | DynamoDB | Ruby on Rails | Symfony
-              </span>
-            </div>
-            <div class="mt-4">
-              <ul>
-                <li>
-                  <a target="_blank" rel="noopener" href="mailto:jcastanodev@gmail.com" class="hover:underline">
-                    <span>
-                      <i class="mr-4 fas fa-envelope"></i>jcastanodev@gmail.com
-                    </span>
-                  </a>
-                </li>
-                <li class="flex mt-2">
-                  <a target="_blank" rel="noopener" href="tel:+573234889823" class="hover:underline" aria-label="Call">
-                    <i class="fa-solid fa-phone"></i>
-                  </a>
-                  <span class="mx-2">|</span>
-                  <a target="_blank" rel="noopener" href="https://wa.me/573234889823" class="hover:underline" aria-label="WhatsApp 3234889823 (opens in a new tab)">
-                    <i class="mr-4 fa-brands fa-whatsapp"></i>3234889823
-                  </a>
-                </li>
-                <li class="mt-2">
-                  <a target="_blank" rel="noopener" href="https://jcastanodev.github.io/" class="hover:underline" aria-label="Website (opens in a new tab)">
-                    <i class="mr-4 fas fa-globe"></i>Web
-                  </a>
-                </li>
-                <li class="mt-2">
-                  <a target="_blank" rel="noopener" href="https://www.linkedin.com/in/jcastanodev" class="hover:underline" aria-label="LinkedIn (opens in a new tab)">
-                    <i class="mr-4 fab fa-linkedin-in"></i>LinkedIn
-                  </a>
-                </li>
-                <li class="mt-2">
-                  <a target="_blank" rel="noopener" href="https://github.com/jcastanodev" class="hover:underline" aria-label="GitHub (opens in a new tab)">
-                    <i class="mr-4 fa-brands fa-github"></i>GitHub
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div id="github-calendar" class="flex mt-4">
-            <div id="github-activity-wrapper" class="flex-1 w-full -mx-4" style="
-              overflow: hidden;
-              max-height: 200px;
-              cursor: pointer;
-              transition: max-height 0.5s ease-in-out;
-            ">
-              <img src="../assets/github-activity-26-04.png" alt="Juan Camilo Castaño's GitHub activity" class="w-full rounded-lg" />
+              <span class="photo-cap">Juan Camilo Castaño</span>
             </div>
           </div>
         </div>
-        <div class="w-full max-w-lg my-auto md:max-w-max md:flex-1">
-          <h1 class="text-3xl text-center font-bold text-white" data-i18n="hello">
-            Hello! I'm Juan Camilo Castaño
-          </h1>
-          <span id="short-presentation-text" data-i18n="short-presentation" class="hidden"></span>
-          <span id="full-presentation-text" data-i18n="presentation" class="hidden"></span>
-          <p id="presentation-text" class="mt-4 text-white" data-i18n="short-presentation"
-            style="white-space: pre-wrap">
-            Systems and Computer Engineer with **8 years of experience** in software
-            development. I build **mobile apps with Flutter and Dart** and the backends
-            behind them on **AWS** (serverless, AWS Lambda, microservices). Former
-            **tech lead** of the Technology Innovation team at Puntored.
-          </p>
-          <div class="mt-4 text-center">
-            <button class="p-1 text-white border border-white rounded-lg text-nowrap" id="show-more-less-button">
-              <span id="show-more-label-button" data-i18n="show-more">Ver más</span>
-              <span id="show-less-label-button" data-i18n="show-less" style="display: none">Ver menos</span>
-            </button>
+
+        <div class="shards" aria-hidden="true"></div>
+        <svg class="cracks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <p class="hint" aria-hidden="true">something is off… keep scrolling ↓</p>
+      </div>
+    </section>
+
+    <!-- Estilo suizo -->
+    <section class="gana" aria-labelledby="gana-t">
+      <div class="wrap">
+        <span class="kicker">What you get</span>
+        <h2 id="gana-t" class="reveal">Less work for you. <span>More results</span> for your business.</h2>
+        <ol class="gains"><li class="reveal"><b>01</b><h3>One person for everything</h3><p>Design, development and launch with the same person in charge. No paying several teams or getting lost between middlemen.</p></li><li class="reveal"><b>02</b><h3>Fewer repetitive tasks</h3><p>I automate with AI what takes your hours today: replies, reports, inventory and orders.</p></li><li class="reveal"><b>03</b><h3>A clear price from day one</h3><p>Before we start you know what gets built, how long it takes and what it costs.</p></li><li class="reveal"><b>04</b><h3>Built to sell</h3><p>Your website or app takes your customers straight to WhatsApp, where you already close sales.</p></li></ol>
+      </div>
+      <div class="kin" aria-hidden="true"><p>SAVE TIME <span>✦</span> SAVE MONEY <span>✦</span> SELL MORE <span>✦</span> SAVE TIME <span>✦</span> SAVE MONEY <span>✦</span> SELL MORE</p></div>
+    </section>
+
+    <!-- Estilo neón 3D (Three.js, carga diferida) -->
+    <section class="build" data-3d data-src="../js/landing-3d.js" aria-labelledby="build-t">
+      <div class="fallback" aria-hidden="true"><span style="left:62%;top:18%;width:90px;height:90px;--r:20deg;--d:18px"></span><span style="left:78%;top:52%;width:60px;height:60px;--r:45deg;--d:-24px"></span><span style="left:58%;top:66%;width:120px;height:120px;--r:10deg;--d:30px"></span><span style="left:86%;top:24%;width:40px;height:40px;--r:70deg;--d:-14px"></span><span style="left:70%;top:80%;width:50px;height:50px;--r:30deg;--d:20px"></span></div>
+      <div class="wrap">
+        <span class="kicker">What I can build</span>
+        <h2 id="build-t">If you can imagine it, I can build it.</h2>
+        <p>Websites, mobile apps, platforms with admin panels, AI automations and 3D experiences like this one. Scroll and watch chaos turn into a product.</p>
+        <ul class="chips"><li>Landing pages that sell</li><li>Android and iOS apps</li><li>Panels and platforms</li><li>AI agents</li><li>Stores and catalogs</li><li>Identity and logos</li><li>Characters</li><li>3D and motion</li></ul>
+        <p class="tip" aria-hidden="true">// move your mouse</p>
+      </div>
+    </section>
+
+    <!-- Estilo suave -->
+    <section class="proceso" aria-labelledby="proc-t">
+      <span class="blob a" aria-hidden="true"></span><span class="blob b" aria-hidden="true"></span>
+      <div class="wrap">
+        <span class="kicker">How we work</span>
+        <h2 id="proc-t" class="reveal">Simple for you, from start to finish.</h2>
+        <p class="lead">No endless meetings or surprises on the invoice. We talk on WhatsApp and you move forward seeing results.</p>
+        <ol class="steps"><li class="reveal"><div class="tilt"><b>1</b><h3>Tell me your idea</h3><p>On WhatsApp, in your own words. No tech knowledge needed.</p></div></li><li class="reveal"><div class="tilt"><b>2</b><h3>I propose a plan</h3><p>Scope, timeline and price in writing, before we start.</p></div></li><li class="reveal"><div class="tilt"><b>3</b><h3>I build in stages</h3><p>You can try and adjust every delivery.</p></div></li><li class="reveal"><div class="tilt"><b>4</b><h3>We launch together</h3><p>I publish your project, show you how to use it and stay close to improve it.</p></div></li></ol>
+      </div>
+    </section>
+
+    <!-- Ficha: vuelta al estilo punk -->
+    <section class="ficha" aria-labelledby="ficha-t">
+      <div class="wrap">
+        <h2 id="ficha-t" class="ransom"><span class="sr">Profile card</span><span aria-hidden="true"><span class="w"><span class="l l1">PRO</span><span class="l l4">FILE</span></span></span></h2>
+        <div class="card" data-depth style="--depth: 6px">
+          <span class="tape t1" aria-hidden="true"></span><span class="tape t2" aria-hidden="true"></span>
+          <div class="photo">
+            <div class="photo-frame">
+              <img src="../assets/landing/profile.webp" alt="Juan Camilo Castaño, illustrated" width="640" height="640" loading="lazy" />
+              <img class="ghost" src="../assets/landing/profile.webp" alt="" width="640" height="640" loading="lazy" />
+            </div>
           </div>
-          <section id="experiencia" class="mt-10 text-white" aria-labelledby="experience-title">
-            <h2 class="text-2xl font-bold" id="experience-title" data-i18n="experience-title">Experience</h2>
-            <ol class="mt-4 space-y-4">
-              <li class="p-4 border rounded-lg border-white/20 bg-white/5">
-                <h3 class="text-lg font-semibold" data-i18n="exp-freelance-role">Freelance software consultant and developer</h3>
-                <p class="text-sm text-gray-300"><span data-i18n="exp-freelance-org">Independent</span> · <span data-i18n="exp-freelance-dates">Aug 2024 – present</span></p>
-                <p class="mt-2" data-i18n="exp-freelance-desc">I analyze, design and build custom solutions for diverse clients.</p>
-                <p class="mt-2 text-sm text-gray-400" data-i18n="exp-freelance-stack">Flutter | React | Laravel | Postgres | AI integrations | Microservices | Serverless (AWS Lambda) | AWS | GCP | Azure</p>
-              </li>
-              <li class="p-4 border rounded-lg border-white/20 bg-white/5">
-                <h3 class="text-lg font-semibold" data-i18n="exp-voxqi-role">Senior Full Stack Developer</h3>
-                <p class="text-sm text-gray-300"><span data-i18n="exp-voxqi-org">VoxQI · Los Angeles, California startup (remote)</span> · <span data-i18n="exp-voxqi-dates">Oct 2023 – Aug 2024</span></p>
-                <p class="mt-2" data-i18n="exp-voxqi-desc">Full lifecycle: design, estimation, development, testing and deployment. Built an image-generation module with OpenAI DALL·E (React components, Symfony API services and AWS Lambda in JavaScript).</p>
-                <p class="mt-2 text-sm text-gray-400" data-i18n="exp-voxqi-stack">Flutter | React | Symfony | Laravel | Express | AWS Lambda | MongoDB | Postgres</p>
-              </li>
-              <li class="p-4 border rounded-lg border-white/20 bg-white/5">
-                <h3 class="text-lg font-semibold" data-i18n="exp-puntored-role">Tech Lead, Technology Innovation team</h3>
-                <p class="text-sm text-gray-300"><span data-i18n="exp-puntored-org">Puntored · promoted from Mid-level Full Stack Developer</span> · <span data-i18n="exp-puntored-dates">Mar 2020 – Jul 2023</span></p>
-                <p class="mt-2" data-i18n="exp-puntored-desc">People leadership, code reviews and product and architecture decisions for high-load solutions. Onboarding platform for new users with identity-impersonation prevention and user analysis for approving financial services.</p>
-                <p class="mt-2 text-sm text-gray-400" data-i18n="exp-puntored-stack">Flutter | Spring Boot | PHP | Ruby on Rails | Angular | Vue | Microservices | Serverless | AWS Lambda | DynamoDB | Postgres | PL/SQL | Jenkins | SonarQube</p>
-              </li>
-              <li class="p-4 border rounded-lg border-white/20 bg-white/5">
-                <h3 class="text-lg font-semibold" data-i18n="exp-holding-role">Junior Full Stack Developer</h3>
-                <p class="text-sm text-gray-300"><span data-i18n="exp-holding-org">Holding Digital</span> · <span data-i18n="exp-holding-dates">Oct 2018 – Jan 2020</span></p>
-                <p class="mt-2" data-i18n="exp-holding-desc">Projects across many technologies, including a mobile educational platform with video streaming (PWA).</p>
-                <p class="mt-2 text-sm text-gray-400" data-i18n="exp-holding-stack">PHP | Laravel | Java | Spring Boot | Ruby on Rails | Angular | Vue | Ionic | Postgres</p>
-              </li>
-            </ol>
-            <h2 class="mt-8 text-2xl font-bold" data-i18n="education-title">Education</h2>
-            <ul class="mt-4 space-y-2 list-disc list-inside">
-              <li data-i18n="edu-utp"><b>Systems and Computer Engineer</b>, Universidad Tecnológica de Pereira (2019)</li>
-              <li data-i18n="edu-platzi">Software architecture, Platzi (2023)</li>
-              <li data-i18n="edu-santander">Google: AI and productivity, Santander Open Academy (2024)</li>
-              <li data-i18n="edu-lasan">Systems technician, LASAN (2013)</li>
-              <li data-i18n="edu-languages">Languages: native Spanish, English B1</li>
-            </ul>
-          </section>
-          <section id="proyectos" class="mt-10 text-white" aria-labelledby="projects-title">
-            <h2 class="text-2xl font-bold" id="projects-title" data-i18n="projects">Projects</h2>
-            <article class="p-4 mt-4 border rounded-lg border-white/20 bg-white/5">
-              <div class="flex flex-wrap items-center gap-2">
-                <h3 class="text-lg font-semibold">Arepas Ruta</h3>
-                <span class="px-2 py-0.5 text-xs font-bold text-black bg-yellow-300 rounded-full" data-i18n="proj-arepas-status">In progress</span>
-              </div>
-              <p class="text-sm text-gray-300" data-i18n="proj-arepas-type">Personal project · 2026</p>
-              <p class="mt-2" data-i18n="proj-arepas-desc">Flutter app for an arepa factory's inventory and delivery drivers, with <b>admin and delivery-driver roles</b> and a map with driver locations and delivery points. Backend on <b>AWS Amplify Gen 3</b> (Postgres, Better Auth and a PostgREST-compatible Data API).</p>
-              <p class="mt-2" data-i18n="proj-arepas-package">Since Amplify Gen 3 ships no mobile SDK, I am building a <b>reusable Dart package</b>, amplify_gen3_client.</p>
-              <p class="mt-2 text-sm text-gray-400">Flutter | Dart | AWS Amplify Gen 3 | Postgres | Clean Architecture | <span data-i18n="proj-arepas-tests">Unit and widget tests</span> | GitHub Actions CI</p>
-            </article>
-            <article class="p-4 mt-4 border rounded-lg border-white/20 bg-white/5">
-              <div class="flex flex-wrap items-center gap-2">
-                <h3 class="text-lg font-semibold">Roomies</h3>
-                <span class="px-2 py-0.5 text-xs font-bold text-black bg-green-300 rounded-full">v0.9.0</span>
-              </div>
-              <p class="text-sm text-gray-300" data-i18n="proj-roomies-type">Personal project · Android and Windows app</p>
-              <p class="mt-2" data-i18n="proj-roomies-desc">App to track shared expenses between roommates: <b>who paid, who owes and how much is in each wallet</b>. Spaces shared by code, recurring payments, category budgets and savings goals.</p>
-              <p class="mt-2" data-i18n="proj-roomies-sync">Works <b>with no cloud and no accounts</b>: each device keeps its own copy and syncs, encrypted, over local Wi-Fi.</p>
-              <a class="inline-block mt-2 text-sm underline text-sky-300 hover:text-sky-200" href="/features/rommies_gastos/" data-i18n="proj-roomies-link">See and download Roomies</a>
-            </article>
-            <article class="p-4 mt-4 border rounded-lg border-white/20 bg-white/5">
-              <div class="flex flex-wrap items-center gap-2">
-                <h3 class="text-lg font-semibold">Trepi</h3>
-              </div>
-              <p class="text-sm text-gray-300" data-i18n="proj-trepi-type">Personal project</p>
-              <p class="mt-2" data-i18n="proj-trepi-desc">Platform that connects your AI agent through <b>MCP</b> to your social networks, ads, inbox, website, ecommerce and marketplace, and brings back opportunities to grow your business. Built for <b>businesses and independents</b>.</p>
-              <p class="mt-2" data-i18n="proj-trepi-webhooks">Receives real-time events through webhooks (messages, orders, leads), analyzes them and hands them to your agent.</p>
-              <p class="mt-2 text-sm text-gray-400">MCP | AI | Webhooks</p>
-            </article>
-          </section>
+          <dl class="fields"><div><dt>Name</dt><dd><strong>Juan Camilo Castaño</strong></dd></div><div><dt>Alias</dt><dd>jcastanodev</dd></div><div><dt>Trade</dt><dd>Software engineer and designer</dd></div><div><dt>Experience</dt><dd>8 years in professional software</dd></div><div><dt>Record</dt><dd>Former tech lead at a payments fintech. Senior full stack for a US startup.</dd></div><div><dt>Education</dt><dd>Systems and Computer Engineer, Universidad Tecnológica de Pereira</dd></div><div><dt>Does</dt><dd>Flutter, Laravel, React, AWS, AI, UX/UI, characters and logos</dd></div><div><dt>Languages</dt><dd>Native Spanish, English B1</dd></div><div><dt>Base</dt><dd>Colombia, remote work</dd></div></dl>
+          <span class="seal" aria-hidden="true">AVAILABLE</span>
         </div>
+        <a class="more" href="/work/en/">Prefer the full CV? See it here →</a>
+      </div>
+    </section>
+
+    <!-- Estilo editorial -->
+    <section class="recursos" aria-labelledby="rec-t">
+      <div class="wrap">
+        <span class="kicker">Resource gallery</span>
+        <h2 id="rec-t">Interesting things I&#x27;ve made and written.</h2>
+        <p class="lead">Experiments, tools and posts. Drop by, play and take some ideas with you (most are in Spanish).</p>
+        <ul class="bento">
+          <li class="reveal"><article class="res tilt"><div class="art" style="--art: repeating-linear-gradient(45deg,#141414 0 10px,#ffe14d 10px 20px)" aria-hidden="true"></div><div class="body"><span class="tag">Post</span><h3>15 years coding and no project of my own</h3><p>What I learned from writing code for others and starting to build my own.</p><a href="/en/blog/my-own-project.html">Read →</a></div></article></li>
+          <li class="reveal"><article class="res tilt"><div class="art" style="--art: radial-gradient(circle at 30% 40%,#7c3aed 0 18%,transparent 19%),radial-gradient(circle at 70% 60%,#22d3ee 0 22%,transparent 23%),#05060f" aria-hidden="true"></div><div class="body"><span class="tag">Post</span><h3>Can a free AI build complex React components?</h3><p>I put a free AI to the test by building a full calendar.</p><a href="/blog/offline-calendar.html">Read →</a></div></article></li>
+          <li class="reveal"><article class="res tilt"><div class="art" style="--art: radial-gradient(circle,#ff3d8b 2px,transparent 2.5px) 0 0/14px 14px,#efe8d8" aria-hidden="true"></div><div class="body"><span class="tag">Experiment</span><h3>Gatitos band</h3><p>A band of kittens that play notes in harmony, built from scratch with Web Audio.</p><a href="/features/gatitos/">Play →</a></div></article></li>
+          <li class="reveal"><article class="res tilt"><div class="art" style="--art: linear-gradient(135deg,#fde2e4,#dfe7fd)" aria-hidden="true"></div><div class="body"><span class="tag">App</span><h3>Roomies</h3><p>An app to split expenses with your roommates, with no cloud or accounts.</p><a href="/features/rommies_gastos/">See →</a></div></article></li>
+          <li class="reveal"><article class="res tilt"><div class="art" style="--art: linear-gradient(90deg,#111 0 2px,transparent 2px) 0 0/24px 24px,linear-gradient(#111 0 2px,transparent 2px) 0 0/24px 24px,#f4f3ee" aria-hidden="true"></div><div class="body"><span class="tag">Tool</span><h3>Build your PC</h3><p>A builder to put together a computer on a budget.</p><a href="/features/make-your-setup/tower/">Try →</a></div></article></li>
+          <li class="reveal"><article class="res tilt"><div class="art" style="--art: conic-gradient(from 90deg at 50% 60%,#ff2a00,#ffe14d,#22c3f2,#7c3aed,#ff2a00)" aria-hidden="true"></div><div class="body"><span class="tag">Content</span><h3>Cyborg Zone</h3><p>Reels about technology, robotics and cyborgs at @cyborg.zone.co.</p></div></article></li>
+          <!-- PENDIENTE: retos y trabajos referidos de interés. Juan los envía y se agregan aquí con el mismo formato. -->
+        </ul>
+      </div>
+    </section>
+
+    <section class="contact" aria-labelledby="contact-t">
+      <div class="wrap">
+        <h2 id="contact-t" class="ransom"><span class="sr">Are you in?</span><span aria-hidden="true"><span class="w"><span class="l l2">ARE</span></span><span class="w"><span class="l l4">YOU</span><span class="l l1">IN?</span></span></span></h2>
+        <p>Tell me what your business does and I&#x27;ll tell you how I can save you work and money. No strings attached.</p>
+        <a class="cta" href="https://wa.me/573234889823?text=Hi%20Juan%2C%20I%20saw%20your%20website%20and%20want%20to%20talk%20about%20my%20project" target="_blank" rel="noopener">Message me on WhatsApp →</a>
+        <ul class="links">
+          <li><a href="mailto:jcastanodev@gmail.com">jcastanodev@gmail.com</a></li>
+          <li><a href="https://wa.me/573234889823" target="_blank" rel="noopener">+57 323 488 9823</a></li>
+          <li><a href="https://www.linkedin.com/in/jcastanodev" target="_blank" rel="noopener">LinkedIn</a></li>
+          <li><a href="https://github.com/jcastanodev" target="_blank" rel="noopener">GitHub</a></li>
+        </ul>
+        <p class="jobnote">Looking at my profile for a full-time role? <a href="/work/en/">See my full experience</a></p>
       </div>
     </section>
   </main>
-  <script src="https://cdn.jsdelivr.net/npm/i18next@26/i18next.min.js"></script>
-  <script
-    src="https://cdn.jsdelivr.net/npm/i18next-browser-languagedetector@8/i18nextBrowserLanguageDetector.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/i18next-http-backend@3/i18nextHttpBackend.min.js"></script>
-  <script src="./index.js?v=1"></script>
-  <script src="../js/i18n.js"></script>
-  <script src="../js/github-collapsable.js"></script>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>© 2026 Juan Camilo Castaño · jcastanodev</span>
+      <nav aria-label="More on this site">
+        <a href="/work/en/">Experience</a>
+        <a href="/en/blog/">Blog</a>
+        <a href="/" hreflang="es" lang="es">Español</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="../js/landing.js?v=3"></script>
 </body>
 
 </html>
