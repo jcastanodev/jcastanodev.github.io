@@ -461,10 +461,24 @@ section {
   transform: translate(4px, -3px);
 }
 
-/* Room beside the headline, kept for the brand mascot */
+/* Brand mascot beside the headline */
 .mascot-slot {
-  align-self: stretch;
-  min-height: 1px;
+  align-self: end;
+  justify-self: center;
+  width: min(100%, 440px);
+}
+
+.badger {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100svh - 190px);
+  overflow: visible;
+  touch-action: pan-y;
+}
+
+#bd-badger {
+  cursor: pointer;
 }
 
 /* Halftone, misregistered photo */
@@ -1312,7 +1326,15 @@ section {
   }
 
   .mascot-slot {
-    display: none;
+    position: absolute;
+    z-index: 2;
+    top: 52px;
+    left: 8px;
+    width: clamp(150px, 40vw, 200px);
+  }
+
+  .badger {
+    max-height: none;
   }
 
   .sur .photo.photo-stamp {
@@ -1322,7 +1344,7 @@ section {
   }
 
   .sur-inner > div:first-child {
-    padding-top: clamp(84px, 16vw, 120px);
+    padding-top: clamp(140px, 36vw, 190px);
   }
 
   .gains,
