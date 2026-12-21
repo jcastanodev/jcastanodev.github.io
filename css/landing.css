@@ -561,11 +561,15 @@ section {
 
 .rift .stage > .gen {
   z-index: 2;
+}
+
+.rift .stage.cracking > .gen {
   opacity: 0;
 }
 
 .rift .shards {
   display: block;
+  visibility: hidden;
   position: absolute;
   inset: 0;
   z-index: 3;
@@ -588,12 +592,14 @@ section {
   filter: hue-rotate(calc(var(--g) * 70deg)) saturate(calc(1 + var(--g)));
 }
 
-.shard:nth-child(3) {
-  animation: tick 5.5s steps(1, end) infinite;
+.rift .stage.cracking .shards,
+.rift .stage.cracking .cracks {
+  visibility: visible;
 }
 
 .rift .cracks {
   display: block;
+  visibility: hidden;
   position: absolute;
   inset: 0;
   z-index: 4;
@@ -627,20 +633,16 @@ section {
   padding: 6px 12px;
   border-radius: 999px;
   opacity: calc(1 - var(--b) * 4);
-  animation: flicker 3.2s steps(1, end) infinite;
+  animation: hop 4.5s ease-in-out infinite;
 }
 
-@keyframes tick {
-  0%, 93% { translate: 0 0; }
-  94% { translate: 10px 0; }
-  96% { translate: -6px 0; }
-  98% { translate: 3px 0; }
-}
-
-@keyframes flicker {
-  0%, 88% { filter: opacity(1); }
-  90% { filter: opacity(0.2); }
-  92% { filter: opacity(1); }
+/* A couple of small hops every few seconds */
+@keyframes hop {
+  0%, 80%, 100% { translate: 0 0; }
+  84% { translate: 0 -12px; }
+  88% { translate: 0 0; }
+  91% { translate: 0 -6px; }
+  94% { translate: 0 0; }
 }
 
 /* =========================================================
@@ -1347,8 +1349,7 @@ section {
   }
 
   .blob,
-  .rift .hint,
-  .shard:nth-child(3) {
+  .rift .hint {
     animation: none;
   }
 

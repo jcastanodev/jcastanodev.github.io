@@ -60,30 +60,42 @@
     }
 
     root.classList.add('rift');
+    const sur = intro.querySelector('.sur');
     const clamp = (v) => Math.min(1, Math.max(0, v));
     const ease = (t) => t * t * (3 - 2 * t);
-    let ticking = false;
+    // Targets come from the scroll; the shown values glide toward them,
+    // so the break moves smoothly even with a jumpy wheel or trackpad.
+    let tg = 0; let tb = 0; let g = 0; let b = 0; let raf = 0;
 
-    const update = () => {
-      ticking = false;
+    const paint = () => {
+      stage.style.setProperty('--g', g.toFixed(4));
+      stage.style.setProperty('--b', b.toFixed(4));
+      // At the very top the page is a plain, clean template.
+      stage.classList.toggle('cracking', g > 0.002 || b > 0);
+      root.classList.toggle('in-intro', b < 0.999);
+      sur.toggleAttribute('inert', b < 0.999);
+    };
+    const step = () => {
+      raf = 0;
+      g += (tg - g) * 0.16;
+      b += (tb - b) * 0.16;
+      if (Math.abs(tg - g) < 0.001) g = tg;
+      if (Math.abs(tb - b) < 0.001) b = tb;
+      paint();
+      if (g !== tg || b !== tb) raf = requestAnimationFrame(step);
+    };
+    const measure = () => {
       const r = intro.getBoundingClientRect();
       const total = intro.offsetHeight - window.innerHeight;
       const p = clamp(-r.top / total);
-      // Something is already off at p = 0, and it grows with the scroll.
-      const g = 0.08 + 0.92 * ease(clamp(p / 0.6));
-      // Few frames on purpose: the break moves in 8 steps.
-      const b = Math.round(clamp((p - 0.6) / 0.32) * 8) / 8;
-      stage.style.setProperty('--g', g.toFixed(3));
-      stage.style.setProperty('--b', b.toFixed(3));
-      root.classList.toggle('in-intro', b < 1);
-      intro.querySelector('.sur').toggleAttribute('inert', b < 1);
+      tg = ease(clamp(p / 0.6));
+      tb = ease(clamp((p - 0.6) / 0.32));
+      if (!raf) raf = requestAnimationFrame(step);
     };
-    const onScroll = () => {
-      if (!ticking) { ticking = true; requestAnimationFrame(update); }
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    update();
+    window.addEventListener('scroll', measure, { passive: true });
+    window.addEventListener('resize', measure);
+    measure();
+    g = tg; b = tb; paint();
 
     // Jump links to the surprise: skip straight past the intro.
     document.querySelectorAll('a[href="#sorpresa"]').forEach((a) => a.addEventListener('click', (e) => {
