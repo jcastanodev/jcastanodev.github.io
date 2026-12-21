@@ -6,6 +6,25 @@
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) root.classList.add('still');
 
+  /* ---------- 0. One top bar per section, each clipped to its section ---------- */
+  // Styles live in landing.css ("Top bar per section"); no scroll listener needed.
+  const bar = document.querySelector('.bar');
+  if (bar && CSS.supports('clip-path', 'inset(0)')) {
+    document.querySelectorAll('main > section').forEach((section) => {
+      const layer = document.createElement('div');
+      layer.className = 'bar-clip';
+      layer.setAttribute('aria-hidden', 'true');
+      const copy = document.createElement('div');
+      copy.className = 'bar';
+      copy.innerHTML = bar.innerHTML;
+      copy.querySelectorAll('a').forEach((a) => { a.tabIndex = -1; });
+      layer.appendChild(copy);
+      section.appendChild(layer);
+    });
+    bar.classList.add('bar-main');
+    root.classList.add('bars');
+  }
+
   /* ---------- 1. Generic page that breaks with the scroll ---------- */
   const intro = document.querySelector('[data-intro]');
   if (intro && !reduce) {
