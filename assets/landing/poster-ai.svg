@@ -1,0 +1,6 @@
+<svg viewBox="0 0 600 380" xmlns="http://www.w3.org/2000/svg">
+  <rect width="600" height="380" fill="#efe8d8"/>
+  <rect x="60" y="40" width="150" height="115" fill="#ff3d8b" stroke="#141414" stroke-width="4"/><circle cx="135" cy="100" r="22" fill="#efe8d8" opacity=".55"/><rect x="225" y="40" width="150" height="115" fill="#22c3f2" stroke="#141414" stroke-width="4"/><circle cx="300" cy="100" r="26" fill="#efe8d8" opacity=".55"/><rect x="390" y="40" width="150" height="115" fill="#ffe14d" stroke="#141414" stroke-width="4"/><circle cx="465" cy="100" r="30" fill="#efe8d8" opacity=".55"/><rect x="60" y="170" width="150" height="115" fill="#141414" stroke="#141414" stroke-width="4"/><circle cx="135" cy="230" r="34" fill="#efe8d8" opacity=".55"/><rect x="225" y="170" width="150" height="115" fill="#57e3b0" stroke="#141414" stroke-width="4"/><circle cx="300" cy="230" r="38" fill="#efe8d8" opacity=".55"/><rect x="390" y="170" width="150" height="115" fill="#5b8cff" stroke="#141414" stroke-width="4"/><circle cx="465" cy="230" r="42" fill="#efe8d8" opacity=".55"/>
+  <rect x="60" y="312" width="480" height="44" fill="#fff" stroke="#141414" stroke-width="4"/>
+  <text x="78" y="341" font-family="JetBrains Mono, monospace" font-size="22" fill="#141414">&gt; _</text>
+</svg>
