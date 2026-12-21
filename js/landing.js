@@ -1,105 +1,167 @@
-// Hero "rift": the engineer layer cracks into jagged strips that fly away
-// and reveal the design layer underneath. Few frames on purpose (steps()).
+// jcastanodev landing: scroll-driven "multiverse" break, pointer parallax,
+// tilt, reveal on scroll and a lazy Three.js scene. No dependencies.
 (() => {
-  const rift = document.querySelector('[data-rift]');
-  if (!rift) return;
-
-  const eng = rift.querySelector('.eng');
-  const box = rift.querySelector('.shards');
-  const btn = rift.querySelector('.rift-btn');
+  const root = document.documentElement;
+  root.classList.remove('no-js');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const N = window.innerWidth < 600 ? 6 : 8;
-  const POINTS = 7;
+  if (reduce) root.classList.add('still');
 
-  // Shared jagged edges between strips, so the pieces fit together.
-  const edges = [];
-  for (let i = 0; i <= N; i++) {
-    if (i === 0) { edges.push(null); continue; }
-    if (i === N) { edges.push(null); continue; }
-    const base = (i / N) * 100;
-    const slope = (Math.random() * 10) - 5;
-    const pts = [];
-    for (let p = 0; p <= POINTS; p++) {
-      const x = (p / POINTS) * 100;
-      const jitter = p === 0 || p === POINTS ? 0 : (Math.random() * 5) - 2.5;
-      pts.push([x, base + slope * (x / 100 - 0.5) + jitter]);
+  /* ---------- 1. Generic page that breaks with the scroll ---------- */
+  const intro = document.querySelector('[data-intro]');
+  if (intro && !reduce) {
+    const stage = intro.querySelector('.stage');
+    const gen = stage.querySelector('.gen');
+    const box = stage.querySelector('.shards');
+    const cracks = stage.querySelector('.cracks');
+    const N = window.innerWidth < 600 ? 6 : 8;
+    const P = 7;
+
+    // Jagged edges shared by neighbour strips so the pieces fit together.
+    const edges = [null];
+    for (let i = 1; i < N; i++) {
+      const base = (i / N) * 100;
+      const slope = (Math.random() * 12) - 6;
+      const pts = [];
+      for (let p = 0; p <= P; p++) {
+        const x = (p / P) * 100;
+        const j = p === 0 || p === P ? 0 : (Math.random() * 5) - 2.5;
+        pts.push([x, base + slope * (x / 100 - 0.5) + j]);
+      }
+      edges.push(pts);
     }
-    edges.push(pts);
+    edges.push(null);
+    const top = (i) => edges[i] || [[0, -10], [100, -10]];
+    const bottom = (i) => edges[i] || [[0, 110], [100, 110]];
+    const fmt = ([x, y]) => `${x.toFixed(1)}% ${y.toFixed(1)}%`;
+
+    for (let i = 0; i < N; i++) {
+      const s = document.createElement('div');
+      s.className = 'shard';
+      const poly = [...top(i).map(fmt), ...bottom(i + 1).slice().reverse().map(fmt)];
+      s.style.clipPath = `polygon(${poly.join(', ')})`;
+      const dir = i % 2 ? 1 : -1;
+      s.style.setProperty('--jx', `${dir * (4 + Math.random() * 10)}px`);
+      s.style.setProperty('--dx', `${dir * (45 + Math.random() * 45)}vw`);
+      s.style.setProperty('--dy', `${(Math.random() * 40) - 15}vh`);
+      s.style.setProperty('--r', `${dir * (3 + Math.random() * 10)}deg`);
+      const copy = gen.cloneNode(true);
+      copy.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+      s.appendChild(copy);
+      box.appendChild(s);
+    }
+
+    // Crack lines drawn along the same edges.
+    const ns = 'http://www.w3.org/2000/svg';
+    for (let i = 1; i < N; i++) {
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', 'M' + edges[i].map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L'));
+      path.setAttribute('pathLength', '1');
+      cracks.appendChild(path);
+    }
+
+    root.classList.add('rift');
+    const clamp = (v) => Math.min(1, Math.max(0, v));
+    const ease = (t) => t * t * (3 - 2 * t);
+    let ticking = false;
+
+    const update = () => {
+      ticking = false;
+      const r = intro.getBoundingClientRect();
+      const total = intro.offsetHeight - window.innerHeight;
+      const p = clamp(-r.top / total);
+      // Something is already off at p = 0, and it grows with the scroll.
+      const g = 0.08 + 0.92 * ease(clamp(p / 0.6));
+      // Few frames on purpose: the break moves in 8 steps.
+      const b = Math.round(clamp((p - 0.6) / 0.32) * 8) / 8;
+      stage.style.setProperty('--g', g.toFixed(3));
+      stage.style.setProperty('--b', b.toFixed(3));
+      root.classList.toggle('in-intro', b < 1);
+      intro.querySelector('.sur').toggleAttribute('inert', b < 1);
+    };
+    const onScroll = () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+
+    // Jump links to the surprise: skip straight past the intro.
+    document.querySelectorAll('a[href="#sorpresa"]').forEach((a) => a.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.scrollTo({ top: intro.offsetTop + intro.offsetHeight - window.innerHeight, behavior: 'auto' });
+    }));
   }
 
-  const top = (i) => edges[i] ? edges[i] : [[0, -10], [100, -10]];
-  const bottom = (i) => edges[i] ? edges[i] : [[0, 110], [100, 110]];
-  const fmt = ([x, y]) => `${x.toFixed(1)}% ${y.toFixed(1)}%`;
-
-  for (let i = 0; i < N; i++) {
-    const shard = document.createElement('div');
-    shard.className = 'shard';
-    shard.setAttribute('aria-hidden', 'true');
-    const poly = [...top(i).map(fmt), ...bottom(i + 1).slice().reverse().map(fmt)];
-    shard.style.clipPath = `polygon(${poly.join(', ')})`;
-    const dir = i % 2 ? 1 : -1;
-    shard.style.setProperty('--dx', `${dir * (40 + Math.random() * 50)}vw`);
-    shard.style.setProperty('--dy', `${(Math.random() * 30) - 10}vh`);
-    shard.style.setProperty('--r', `${dir * (2 + Math.random() * 8)}deg`);
-    shard.style.setProperty('--d', `${Math.round(Math.random() * 240)}ms`);
-
-    const copy = eng.cloneNode(true);
-    copy.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
-    const h = copy.querySelector('h1');
-    if (h) {
-      const d = document.createElement('div');
-      d.className = 'h1';
-      d.innerHTML = h.innerHTML;
-      h.replaceWith(d);
-    }
-    copy.inert = true;
-    shard.appendChild(copy);
-    box.appendChild(shard);
+  /* ---------- 2. Reveal on scroll ---------- */
+  const reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !reduce) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) { en.target.classList.add('on'); io.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px -10% 0px' });
+    reveals.forEach((el) => io.observe(el));
+  } else {
+    reveals.forEach((el) => el.classList.add('on'));
   }
 
-  const label = () => {
-    const broken = rift.classList.contains('broken') || rift.classList.contains('split');
-    btn.textContent = broken ? btn.dataset.fix : btn.dataset.break;
-    btn.setAttribute('aria-pressed', String(broken));
-  };
+  if (reduce) return;
 
-  let timer;
-  const breakIt = () => {
-    clearTimeout(timer);
-    if (reduce) {
-      rift.classList.add('split');
-      label();
-      return;
-    }
-    rift.classList.add('cracking');
-    timer = setTimeout(() => {
-      rift.classList.remove('cracking');
-      rift.classList.add('broken');
-      label();
-    }, 520);
-  };
+  /* ---------- 3. Pointer parallax (desktop) ---------- */
+  const fine = window.matchMedia('(pointer: fine)').matches;
+  if (fine) {
+    let raf = 0;
+    window.addEventListener('pointermove', (e) => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        root.style.setProperty('--mx', ((e.clientX / window.innerWidth) * 2 - 1).toFixed(3));
+        root.style.setProperty('--my', ((e.clientY / window.innerHeight) * 2 - 1).toFixed(3));
+      });
+    }, { passive: true });
 
-  const fix = () => {
-    clearTimeout(timer);
-    rift.classList.remove('cracking', 'broken', 'split');
-    label();
-  };
+    /* ---------- 4. Tilt on hover ---------- */
+    document.querySelectorAll('.tilt').forEach((el) => {
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--tx', `${(((e.clientX - r.left) / r.width) - 0.5) * 10}deg`);
+        el.style.setProperty('--ty', `${(((e.clientY - r.top) / r.height) - 0.5) * -10}deg`);
+      });
+      el.addEventListener('pointerleave', () => {
+        el.style.removeProperty('--tx');
+        el.style.removeProperty('--ty');
+      });
+    });
+  }
 
-  document.documentElement.classList.add('js');
-  btn.hidden = false;
-  btn.addEventListener('click', () => {
-    const broken = rift.classList.contains('broken') || rift.classList.contains('split');
-    broken ? fix() : breakIt();
-  });
-  label();
+  /* ---------- 5. Kinetic type tied to the scroll ---------- */
+  const kin = document.querySelector('.kin');
+  if (kin) {
+    let t = false;
+    const k = () => {
+      t = false;
+      const r = kin.getBoundingClientRect();
+      kin.style.setProperty('--k', ((window.innerHeight - r.top) * 0.6).toFixed(1));
+    };
+    window.addEventListener('scroll', () => { if (!t) { t = true; requestAnimationFrame(k); } }, { passive: true });
+    k();
+  }
 
-  // Keyboard users reaching the design layer get it revealed.
-  rift.querySelector('.design').addEventListener('focusin', () => {
-    if (!rift.classList.contains('broken') && !rift.classList.contains('split')) breakIt();
-  });
-
-  // Auto-play once, after people have read the engineer profile.
-  if (!reduce) {
-    timer = setTimeout(breakIt, 1900);
+  /* ---------- 6. Three.js scene, loaded only when it gets close ---------- */
+  const build = document.querySelector('[data-3d]');
+  const saveData = navigator.connection && navigator.connection.saveData;
+  const canWebGL = (() => {
+    try {
+      const c = document.createElement('canvas');
+      return !!(c.getContext('webgl2') || c.getContext('webgl'));
+    } catch (e) { return false; }
+  })();
+  if (build && canWebGL && !saveData && 'IntersectionObserver' in window) {
+    const near = new IntersectionObserver((entries) => {
+      if (!entries.some((en) => en.isIntersecting)) return;
+      near.disconnect();
+      import(new URL(build.dataset.src, document.baseURI).href).then((m) => m.start(build)).catch(() => {});
+    }, { rootMargin: '600px 0px' });
+    near.observe(build);
   }
 })();
