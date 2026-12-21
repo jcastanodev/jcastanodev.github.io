@@ -1,13 +1,81 @@
 [
   {
+    "imagen": "/assets/collage/fluidos.webp",
+    "ancho": 900,
+    "alto": 780,
+    "de": "visto",
+    "titulo": {
+      "es": "Humo de colores en el navegador",
+      "en": "Coloured smoke in the browser"
+    },
+    "nota": {
+      "es": "Mueve el dedo y pintas con fluidos en tiempo real.",
+      "en": "Move your finger and paint with fluids in real time."
+    },
+    "credito": "Pavel Dobryakov · código abierto (MIT)",
+    "enlaces": [
+      {
+        "url": "https://paveldogreat.github.io/WebGL-Fluid-Simulation/",
+        "texto": {
+          "es": "Probar →",
+          "en": "Try it →"
+        }
+      },
+      {
+        "url": "https://github.com/PavelDoGreat/WebGL-Fluid-Simulation",
+        "texto": {
+          "es": "Código →",
+          "en": "Source →"
+        }
+      }
+    ]
+  },
+  {
     "imagen": "/assets/collage/calendario-ia.webp",
     "ancho": 900,
     "alto": 494,
     "de": "nuestro",
-    "titulo": { "es": "¿Puede una IA gratuita crear componentes React complejos?", "en": "Can a free AI build complex React components?" },
-    "nota": { "es": "Puse a prueba una IA gratis construyendo un calendario completo.", "en": "I put a free AI to the test by building a full calendar." },
-    "enlace": "/blog/offline-calendar.html",
-    "accion": { "es": "Leer →", "en": "Read →" }
+    "titulo": {
+      "es": "¿Puede una IA gratuita crear componentes React complejos?",
+      "en": "Can a free AI build complex React components?"
+    },
+    "nota": {
+      "es": "Puse a prueba una IA gratis construyendo un calendario completo.",
+      "en": "I put a free AI to the test by building a full calendar."
+    },
+    "enlaces": [
+      {
+        "url": "/blog/offline-calendar.html",
+        "texto": {
+          "es": "Leer →",
+          "en": "Read →"
+        }
+      }
+    ]
+  },
+  {
+    "imagen": "/assets/collage/tesseracto.gif",
+    "ancho": 256,
+    "alto": 256,
+    "de": "visto",
+    "titulo": {
+      "es": "Un cubo en cuatro dimensiones",
+      "en": "A cube in four dimensions"
+    },
+    "nota": {
+      "es": "La sombra de un teseracto girando. Tu cerebro intenta entenderlo y no puede.",
+      "en": "The shadow of a spinning tesseract. Your brain tries to make sense of it and fails."
+    },
+    "credito": "Jason Hise · Dominio público · Wikimedia Commons",
+    "enlaces": [
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Tesseract.gif",
+        "texto": {
+          "es": "Ver original →",
+          "en": "See original →"
+        }
+      }
+    ]
   },
   {
     "imagen": "/assets/collage/gatitos.webp",
@@ -15,29 +83,199 @@
     "alto": 1150,
     "de": "nuestro",
     "titulo": "Gatitos band",
-    "nota": { "es": "Una banda de gatitos que tocan notas en armonía, hecha desde cero con Web Audio.", "en": "A band of kittens that play notes in harmony, built from scratch with Web Audio." },
-    "enlace": "/features/gatitos/",
-    "accion": { "es": "Jugar →", "en": "Play →" }
+    "nota": {
+      "es": "Una banda de gatitos que tocan notas en armonía, hecha desde cero con Web Audio.",
+      "en": "A band of kittens that play notes in harmony, built from scratch with Web Audio."
+    },
+    "enlaces": [
+      {
+        "url": "/features/gatitos/",
+        "texto": {
+          "es": "Jugar →",
+          "en": "Play →"
+        }
+      }
+    ]
+  },
+  {
+    "imagen": "/assets/collage/tierra-vientos.webp",
+    "ancho": 780,
+    "alto": 780,
+    "de": "visto",
+    "titulo": {
+      "es": "Los vientos del planeta, en vivo",
+      "en": "The planet's winds, live"
+    },
+    "nota": {
+      "es": "Un globo que dibuja corrientes de aire y océano casi en tiempo real.",
+      "en": "A globe that draws air and ocean currents in near real time."
+    },
+    "credito": "Cameron Beccario · código abierto (MIT)",
+    "enlaces": [
+      {
+        "url": "https://earth.nullschool.net/",
+        "texto": {
+          "es": "Probar →",
+          "en": "Try it →"
+        }
+      },
+      {
+        "url": "https://github.com/cambecc/earth",
+        "texto": {
+          "es": "Código →",
+          "en": "Source →"
+        }
+      }
+    ]
+  },
+  {
+    "imagen": "/assets/collage/caballo-muybridge.gif",
+    "ancho": 300,
+    "alto": 200,
+    "de": "visto",
+    "titulo": {
+      "es": "El abuelo de los GIF",
+      "en": "The grandfather of GIFs"
+    },
+    "nota": {
+      "es": "Fotos de 1878 que demostraron que un caballo al galope despega las cuatro patas.",
+      "en": "Photos from 1878 that proved a galloping horse lifts all four hooves."
+    },
+    "credito": "Eadweard Muybridge · Dominio público · Wikimedia Commons",
+    "enlaces": [
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Muybridge_race_horse_animated.gif",
+        "texto": {
+          "es": "Ver original →",
+          "en": "See original →"
+        }
+      }
+    ]
   },
   {
     "imagen": "/assets/collage/15-anios.webp",
     "ancho": 900,
     "alto": 900,
     "de": "nuestro",
-    "titulo": { "es": "15 años codificando y ningún proyecto propio", "en": "15 years coding and no project of my own" },
-    "nota": { "es": "Lo que aprendí de escribir código para otros y empezar a construir lo mío.", "en": "What I learned from writing code for others and starting to build my own." },
-    "enlace": "/blog/mi-propio-proyecto.html",
-    "accion": { "es": "Leer →", "en": "Read →" }
+    "titulo": {
+      "es": "15 años codificando y ningún proyecto propio",
+      "en": "15 years coding and no project of my own"
+    },
+    "nota": {
+      "es": "Lo que aprendí de escribir código para otros y empezar a construir lo mío.",
+      "en": "What I learned from writing code for others and starting to build my own."
+    },
+    "enlaces": [
+      {
+        "url": "/blog/mi-propio-proyecto.html",
+        "texto": {
+          "es": "Leer →",
+          "en": "Read →"
+        }
+      }
+    ]
+  },
+  {
+    "imagen": "/assets/collage/deltoide.gif",
+    "ancho": 452,
+    "alto": 449,
+    "de": "visto",
+    "titulo": {
+      "es": "La curva que sale de un círculo rodando",
+      "en": "The curve a rolling circle leaves"
+    },
+    "nota": {
+      "es": "Un punto, un círculo dentro de otro y aparece un deltoide.",
+      "en": "A point, a circle inside another, and a deltoid shows up."
+    },
+    "credito": "Sam Derbyshire · CC BY-SA 3.0 · Wikimedia Commons",
+    "enlaces": [
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Deltoid2.gif",
+        "texto": {
+          "es": "Ver original →",
+          "en": "See original →"
+        }
+      }
+    ]
+  },
+  {
+    "imagen": "/assets/collage/arena.webp",
+    "ancho": 900,
+    "alto": 760,
+    "de": "visto",
+    "titulo": {
+      "es": "Un arenero donde todo reacciona",
+      "en": "A sandbox where everything reacts"
+    },
+    "nota": {
+      "es": "Arena, agua, fuego y plantas que se comportan como tales.",
+      "en": "Sand, water, fire and plants that behave like themselves."
+    },
+    "credito": "Max Bittker · código abierto (MIT)",
+    "enlaces": [
+      {
+        "url": "https://sandspiel.club/",
+        "texto": {
+          "es": "Probar →",
+          "en": "Try it →"
+        }
+      },
+      {
+        "url": "https://github.com/MaxBittker/sandspiel",
+        "texto": {
+          "es": "Código →",
+          "en": "Source →"
+        }
+      }
+    ]
   },
   {
     "imagen": "/assets/collage/arma-tu-pc.webp",
     "ancho": 900,
     "alto": 760,
     "de": "nuestro",
-    "titulo": { "es": "Arma tu PC", "en": "Build your PC" },
-    "nota": { "es": "Configurador para armar un computador con un presupuesto.", "en": "A builder to put together a computer on a budget." },
-    "enlace": "/features/make-your-setup/tower/",
-    "accion": { "es": "Probar →", "en": "Try →" }
+    "titulo": {
+      "es": "Arma tu PC",
+      "en": "Build your PC"
+    },
+    "nota": {
+      "es": "Configurador para armar un computador con un presupuesto.",
+      "en": "A builder to put together a computer on a budget."
+    },
+    "enlaces": [
+      {
+        "url": "/features/make-your-setup/tower/",
+        "texto": {
+          "es": "Probar →",
+          "en": "Try →"
+        }
+      }
+    ]
+  },
+  {
+    "imagen": "/assets/collage/fourier.gif",
+    "ancho": 256,
+    "alto": 256,
+    "de": "visto",
+    "titulo": {
+      "es": "Círculos que dibujan cuadrados",
+      "en": "Circles that draw squares"
+    },
+    "nota": {
+      "es": "Series de Fourier: sumando giros cada vez más pequeños aparece una onda cuadrada.",
+      "en": "Fourier series: add ever smaller rotations and a square wave appears."
+    },
+    "credito": "Cmglee · CC BY-SA 3.0 · Wikimedia Commons",
+    "enlaces": [
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Fourier_series_square_wave_circles_animation.gif",
+        "texto": {
+          "es": "Ver original →",
+          "en": "See original →"
+        }
+      }
+    ]
   },
   {
     "imagen": "/assets/collage/roomies.webp",
@@ -45,9 +283,74 @@
     "alto": 1000,
     "de": "nuestro",
     "titulo": "Roomies",
-    "nota": { "es": "App para dividir gastos con tus roomies, sin nube ni cuentas.", "en": "An app to split expenses with your roommates, with no cloud or accounts." },
-    "enlace": "/features/rommies_gastos/",
-    "accion": { "es": "Ver →", "en": "See →" }
+    "nota": {
+      "es": "App para dividir gastos con tus roomies, sin nube ni cuentas.",
+      "en": "An app to split expenses with your roommates, with no cloud or accounts."
+    },
+    "enlaces": [
+      {
+        "url": "/features/rommies_gastos/",
+        "texto": {
+          "es": "Ver →",
+          "en": "See →"
+        }
+      }
+    ]
+  },
+  {
+    "imagen": "/assets/collage/pajaros-3d.webp",
+    "ancho": 900,
+    "alto": 1000,
+    "de": "visto",
+    "titulo": {
+      "es": "Una bandada calculada en la tarjeta gráfica",
+      "en": "A flock computed on the GPU"
+    },
+    "nota": {
+      "es": "Miles de pájaros que huyen de tu cursor.",
+      "en": "Thousands of birds that flee your cursor."
+    },
+    "credito": "three.js · código abierto (MIT)",
+    "enlaces": [
+      {
+        "url": "https://threejs.org/examples/webgl_gpgpu_birds.html",
+        "texto": {
+          "es": "Probar →",
+          "en": "Try it →"
+        }
+      },
+      {
+        "url": "https://github.com/mrdoob/three.js",
+        "texto": {
+          "es": "Código →",
+          "en": "Source →"
+        }
+      }
+    ]
+  },
+  {
+    "imagen": "/assets/collage/pendulo-newton.gif",
+    "ancho": 480,
+    "alto": 360,
+    "de": "visto",
+    "titulo": {
+      "es": "Péndulo de Newton",
+      "en": "Newton's cradle"
+    },
+    "nota": {
+      "es": "Física de escritorio, imposible dejar de mirarla.",
+      "en": "Desk physics you can't stop watching."
+    },
+    "credito": "Dominique Toussaint · CC BY-SA 3.0 · Wikimedia Commons",
+    "enlaces": [
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Newtons_cradle_animation_book_2.gif",
+        "texto": {
+          "es": "Ver original →",
+          "en": "See original →"
+        }
+      }
+    ]
   },
   {
     "imagen": "/assets/collage/cyborg-zone.svg",
@@ -55,6 +358,146 @@
     "alto": 700,
     "de": "nuestro",
     "titulo": "Cyborg Zone",
-    "nota": { "es": "Reels de tecnología, robótica y cyborgs en @cyborg.zone.co.", "en": "Reels about technology, robotics and cyborgs at @cyborg.zone.co." }
+    "nota": {
+      "es": "Reels de tecnología, robótica y cyborgs en @cyborg.zone.co.",
+      "en": "Reels about technology, robotics and cyborgs at @cyborg.zone.co."
+    },
+    "enlaces": [
+      {
+        "url": "https://www.instagram.com/cyborg.zone.co/",
+        "texto": "Instagram →"
+      },
+      {
+        "url": "https://www.tiktok.com/@cyborg.zone.co",
+        "texto": "TikTok →"
+      }
+    ]
+  },
+  {
+    "imagen": "/assets/collage/tierra.gif",
+    "ancho": 400,
+    "alto": 400,
+    "de": "visto",
+    "titulo": {
+      "es": "Un planeta en 44 cuadros",
+      "en": "A planet in 44 frames"
+    },
+    "nota": {
+      "es": "El GIF que medio internet puso en su web en los 2000.",
+      "en": "The GIF half the internet put on a homepage in the 2000s."
+    },
+    "credito": "Marvel · CC BY-SA 3.0 · Wikimedia Commons",
+    "enlaces": [
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Rotating_earth_(large).gif",
+        "texto": {
+          "es": "Ver original →",
+          "en": "See original →"
+        }
+      }
+    ]
+  },
+  {
+    "imagen": "/assets/collage/lenia.webp",
+    "ancho": 900,
+    "alto": 760,
+    "de": "visto",
+    "titulo": {
+      "es": "Criaturas matemáticas",
+      "en": "Mathematical creatures"
+    },
+    "nota": {
+      "es": "Vida artificial continua: manchas que nadan como microbios.",
+      "en": "Continuous artificial life: blobs that swim like microbes."
+    },
+    "credito": "Bert Chan · código abierto (MIT)",
+    "enlaces": [
+      {
+        "url": "https://chakazul.github.io/Lenia/JavaScript/Lenia.html",
+        "texto": {
+          "es": "Probar →",
+          "en": "Try it →"
+        }
+      },
+      {
+        "url": "https://github.com/Chakazul/Lenia",
+        "texto": {
+          "es": "Código →",
+          "en": "Source →"
+        }
+      }
+    ]
+  },
+  {
+    "imagen": "/assets/collage/engranaje.gif",
+    "ancho": 256,
+    "alto": 256,
+    "de": "visto",
+    "titulo": {
+      "es": "Por qué los dientes tienen esa forma",
+      "en": "Why gear teeth look like that"
+    },
+    "nota": {
+      "es": "La curva evolvente permite que los engranajes empujen suave y parejo.",
+      "en": "The involute curve lets gears push smoothly and evenly."
+    },
+    "credito": "Claudio Rocchini · CC BY 2.5 · Wikimedia Commons",
+    "enlaces": [
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Involute_wheel.gif",
+        "texto": {
+          "es": "Ver original →",
+          "en": "See original →"
+        }
+      }
+    ]
+  },
+  {
+    "imagen": "/assets/collage/juego-de-la-vida.gif",
+    "ancho": 250,
+    "alto": 180,
+    "de": "visto",
+    "titulo": {
+      "es": "Un cañón hecho de reglas simples",
+      "en": "A gun made of simple rules"
+    },
+    "nota": {
+      "es": "El juego de la vida de Conway: cuatro reglas y aparecen máquinas.",
+      "en": "Conway's Game of Life: four rules and machines emerge."
+    },
+    "credito": "Lucas Vieira · CC BY-SA 3.0 · Wikimedia Commons",
+    "enlaces": [
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Gospers_glider_gun.gif",
+        "texto": {
+          "es": "Ver original →",
+          "en": "See original →"
+        }
+      }
+    ]
+  },
+  {
+    "imagen": "/assets/collage/quicksort.gif",
+    "ancho": 280,
+    "alto": 214,
+    "de": "visto",
+    "titulo": {
+      "es": "Ordenar se puede ver",
+      "en": "You can watch sorting"
+    },
+    "nota": {
+      "es": "Quicksort en acción, barra por barra.",
+      "en": "Quicksort at work, bar by bar."
+    },
+    "credito": "RolandH · CC BY-SA 3.0 · Wikimedia Commons",
+    "enlaces": [
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Sorting_quicksort_anim.gif",
+        "texto": {
+          "es": "Ver original →",
+          "en": "See original →"
+        }
+      }
+    ]
   }
 ]

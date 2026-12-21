@@ -12,8 +12,10 @@
   "titulo": { "es": "Título", "en": "Title" },
   "nota": { "es": "Por qué me pareció interesante.", "en": "Why I found it interesting." },
   "credito": "Nombre del autor",
-  "enlace": "https://ejemplo.com/original",
-  "accion": { "es": "Ver original →", "en": "See original →" }
+  "enlaces": [
+    { "url": "https://ejemplo.com/original", "texto": { "es": "Ver original →", "en": "See original →" } },
+    { "url": "https://ejemplo.com/otro", "texto": "Otro enlace →" }
+  ]
 },
 ```
 
@@ -21,4 +23,6 @@
 - Obligatorios: `imagen`, `de`, `titulo`. Lo demás es opcional.
 - `ancho` y `alto` (los de la imagen) evitan que el mosaico salte al cargar.
 - Un texto igual en los dos idiomas puede ir sin `es`/`en`: `"titulo": "Roomies"`.
-- Si la imagen es de otra persona, pon `credito` y `enlace` al original.
+- Si la imagen es de otra persona, pon `credito` y un enlace al original.
+- `enlaces` acepta todos los que quieras.
+- El collage muestra 10 piezas y "Ver más" trae de a 8.

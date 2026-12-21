@@ -1214,16 +1214,43 @@ section {
 }
 
 .collage {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  columns: 4 220px;
-  column-gap: 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
 }
 
-.collage li {
-  break-inside: avoid;
-  margin-bottom: 14px;
+.col-column {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.col-more {
+  display: block;
+  margin: 34px auto 0;
+  padding: 12px 34px;
+  border: 2px solid #151515;
+  border-radius: 999px;
+  background: transparent;
+  color: #151515;
+  font: 700 1rem var(--sans);
+  cursor: pointer;
+}
+
+.col-more:hover {
+  background: #151515;
+  color: #fff;
+}
+
+.col-more:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 3px;
+}
+
+.col-more[hidden] {
+  display: none;
 }
 
 .col-item {
@@ -1416,6 +1443,13 @@ section {
 .lb-info p {
   color: #cfcfcf;
   font-size: 0.95rem;
+}
+
+.lb-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 22px;
 }
 
 .lb-link {
@@ -1736,13 +1770,9 @@ section {
 
 /* Two columns keep the collage a collage on phones */
 @media (max-width: 600px) {
-  .collage {
-    columns: 2;
-    column-gap: 10px;
-  }
-
-  .collage li {
-    margin-bottom: 10px;
+  .collage,
+  .col-column {
+    gap: 10px;
   }
 
   .col-name {
