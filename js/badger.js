@@ -86,7 +86,11 @@
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2);
   let act = null; let lastCard = -1;
 
-  const rep = (n, f) => { const k = []; for (let i = 0; i < n; i++) k.push(...f(i)); return k; };
+  const rep = (n, f) => {
+    const k = [];
+    for (let i = 0; i < n; i++) k.push(...f(i));
+    return k;
+  };
   const A = {
     saludar: { k: () => [[300, { aL: 150, hr: -7, m: 0.5, cheek: 0.6, ear: 1 }], ...rep(4, (i) => [[500 + i * 260, { aL: i % 2 ? 150 : 122 }]]), [1600, { aL: 150 }], [1900, { m: 0 }]], end: 2200 },
     tarjeta: {
@@ -143,7 +147,7 @@
   const lids = [...svg.querySelectorAll('.bd-lid')]; const pups = [...svg.querySelectorAll('.bd-pup')];
   const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 
-  const draw = (now) => {
+  const step = (now) => {
     if (act) {
       const t = now - act.start;
       for (const p in act.T) S[p] = sample(act.T[p], Math.min(t, act.end));
@@ -151,13 +155,28 @@
     }
     // Act on its own only once the surprise page is showing.
     if (!act && !reduce && now > nextRandom && !root.classList.contains('in-intro')) play(POOL[Math.floor(Math.random() * POOL.length)]);
+  };
+
+  // Where it looks: the pointer, or a slow wander when nobody moves.
+  const gaze = (now) => {
     let tx = P.x; let ty = P.y;
     if (now - P.t > 5000) { tx = 170 + Math.sin(now / 1700) * 90; ty = 200 + Math.sin(now / 2300) * 40; }
     P.lx += (tx - P.lx) * 0.12; P.ly += (ty - P.ly) * 0.12;
-    const tr = S.track; const dx = (P.lx - 170) * tr; const dy = (P.ly - 200) * tr;
-    if (now > blinkAt) { blink = 1; blinkAt = now + 2200 + Math.random() * 3200; if (Math.random() < 0.2) blinkAt = now + 260; }
-    const bv = blink > 0 ? Math.abs(Math.cos((1 - blink) * Math.PI)) : 1; blink = Math.max(0, blink - 0.09);
-    const idle = reduce ? 0 : 1; const br = Math.sin(now / 650) * 0.012 * idle;
+    return { dx: (P.lx - 170) * S.track, dy: (P.ly - 200) * S.track };
+  };
+
+  const blinkValue = (now) => {
+    if (now > blinkAt) {
+      blink = 1;
+      blinkAt = now + (Math.random() < 0.2 ? 260 : 2200 + Math.random() * 3200);
+    }
+    const bv = blink > 0 ? Math.abs(Math.cos((1 - blink) * Math.PI)) : 1;
+    blink = Math.max(0, blink - 0.09);
+    return bv;
+  };
+
+  const drawBody = (now, dx, dy, idle) => {
+    const br = Math.sin(now / 650) * 0.012 * idle;
     const sy = 1 + S.sy + br; const sx = 1 + S.sx - br * 0.5; const lean = S.lean + cl(dx / 90, -4, 4);
     E.badger.setAttribute('transform', `translate(${170 + S.bx} ${410 + S.by}) scale(${sx} ${sy})`);
     E.lean.setAttribute('transform', `rotate(${lean})`);
@@ -167,10 +186,14 @@
     E.head.setAttribute('transform', `translate(${hx} ${-130 + hy}) rotate(${hr} 0 -10)`);
     E.armL.setAttribute('transform', `translate(-48 -112) rotate(${S.aL + Math.sin(now / 700) * 2 * idle})`);
     E.armR.setAttribute('transform', `translate(48 -112) rotate(${S.aR - Math.sin(now / 700) * 2 * idle})`);
-    E.tail.setAttribute('transform', `translate(50 -46) rotate(${Math.sin(now / (S.happy > 0.5 ? 120 : 420)) * (S.happy > 0.5 ? 16 : 8) * idle})`);
+    const wag = S.happy > 0.5 ? [120, 16] : [420, 8];
+    E.tail.setAttribute('transform', `translate(50 -46) rotate(${Math.sin(now / wag[0]) * wag[1] * idle})`);
     const tw = (now % 4200 < 220 ? Math.sin((now % 4200) / 220 * Math.PI) * 10 : 0) * idle;
     E.earL.setAttribute('transform', `translate(-70 -112) rotate(${-tw - S.ear * 10}) scale(${1 + S.ear * 0.12})`);
     E.earR.setAttribute('transform', `translate(70 -112) rotate(${S.ear * 10}) scale(${1 + S.ear * 0.12})`);
+  };
+
+  const drawFace = (now, dx, dy, bv) => {
     const open = Math.max(0, S.eo * bv * (1 - S.happy) * (1 - S.sleep));
     for (const l of lids) l.setAttribute('transform', `scale(${S.es} ${S.es * Math.max(0.06, open)})`);
     const px = cl(dx / 14, -5, 5); const py = cl(dy / 16, -5, 5);
@@ -184,6 +207,9 @@
     E.chL.setAttribute('transform', `translate(-62 -44) scale(${ch}) translate(62 44)`);
     E.chR.setAttribute('transform', `translate(62 -44) scale(${ch}) translate(-62 44)`);
     E.chL.setAttribute('opacity', 0.6 + S.cheek * 0.3); E.chR.setAttribute('opacity', 0.6 + S.cheek * 0.3);
+  };
+
+  const drawProps = (now) => {
     E.lid.setAttribute('transform', `rotate(${-75 * S.lid} 373 352)`);
     E.glow.setAttribute('opacity', S.glow);
     E.card.setAttribute('transform', `translate(${S.cx} ${S.cy}) rotate(${S.crot + Math.sin(now / 300) * S.spark * 3}) scale(${S.cs})`);
@@ -191,6 +217,15 @@
     E.spark.setAttribute('opacity', S.spark * (0.6 + 0.4 * Math.sin(now / 120)));
     const fx = (n, v, amp, sp) => { E[n].setAttribute('opacity', v); E[n].setAttribute('transform', `translate(${S.bx} ${S.by * 0.5 + Math.sin(now / sp) * amp})`); };
     fx('zz', S.zz, 6, 500); fx('notes', S.notes, 8, 200); fx('hearts', S.hearts, 7, 260); fx('ex', S.ex, 4, 90);
+  };
+
+  const draw = (now) => {
+    step(now);
+    const { dx, dy } = gaze(now);
+    const idle = reduce ? 0 : 1;
+    drawBody(now, dx, dy, idle);
+    drawFace(now, dx, dy, blinkValue(now));
+    drawProps(now);
   };
 
   if (reduce) { draw(performance.now()); return; }
