@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Fredoka:wght@700&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=JetBrains+Mono:wght@400;700&family=Permanent+Marker&family=Space+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../css/landing.css?v=8" />
+  <link rel="stylesheet" href="../css/landing.css?v=9" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -85,14 +85,14 @@
               <a class="cta" href="https://wa.me/573234889823?text=Hi%20Juan%2C%20I%20saw%20your%20website%20and%20want%20to%20talk%20about%20my%20project" target="_blank" rel="noopener">Message me on WhatsApp →</a>
             </div>
             <div class="mascot-slot" data-label="Badger, jcastanodev&#x27;s mascot, next to a chest" data-cards="Design|Code|AI|3D" data-actions="Wave|Pull a card|Jump|Dance|Sniff|Surprise|Cuddle|Sleep" data-actions-label="Badger actions"></div>
-            <div class="photo photo-stamp" data-depth style="--depth: -8px">
+            <button type="button" class="photo photo-stamp" data-depth style="--depth: -8px" data-ficha aria-haspopup="dialog" aria-label="See my profile card" data-ficha-title="Profile card" data-ficha-close="Close">
               <span class="tape" aria-hidden="true"></span>
-              <div class="photo-frame">
-                <img src="../assets/landing/profile.webp" alt="Juan Camilo Castaño, illustrated" width="640" height="640" />
+              <span class="photo-frame">
+                <img src="../assets/landing/profile.webp" alt="" width="640" height="640" />
                 <img class="ghost" src="../assets/landing/profile.webp" alt="" width="640" height="640" />
-              </div>
+              </span>
               <span class="photo-cap">Juan Camilo Castaño</span>
-            </div>
+            </button>
           </div>
         </div>
 
@@ -198,8 +198,9 @@
       </nav>
     </div>
   </footer>
-  <script src="../js/landing.js?v=8"></script>
-  <script src="../js/badger.js?v=8"></script>
+  <script src="../js/landing.js?v=9"></script>
+  <script src="../js/badger.js?v=9"></script>
+  <script src="../js/ficha-pop.js?v=9"></script>
 </body>
 
 </html>

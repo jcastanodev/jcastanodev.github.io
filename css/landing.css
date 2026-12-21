@@ -434,13 +434,35 @@ section {
   transform: rotate(1deg) scale(1.03);
 }
 
-/* Small stamp of the photo, top right of the surprise hero */
+/* Small stamp of the photo, top right of the surprise hero: opens the card */
 .sur .photo.photo-stamp {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
   position: absolute;
   z-index: 2;
   top: clamp(66px, 10vh, 92px);
   right: 20px;
   width: clamp(104px, 12vw, 168px);
+}
+
+.sur .photo.photo-stamp .photo-frame {
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.sur .photo.photo-stamp:hover .photo-frame,
+.sur .photo.photo-stamp:focus-visible .photo-frame {
+  transform: rotate(-1deg) scale(1.04);
+}
+
+.sur .photo.photo-stamp:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 6px;
 }
 
 .sur .photo.photo-stamp .tape {
@@ -1477,4 +1499,90 @@ section {
     translate: none;
     transform: none;
   }
+}
+
+/* Profile card popup (grows from a line under the photo stamp) */
+.fp-open,
+.fp-open body {
+  overflow: hidden;
+}
+
+.fp {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+.fp::backdrop {
+  background: transparent;
+}
+
+.fp-shade {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 20, 20, 0.6);
+  opacity: 0;
+}
+
+.fp-panel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  background: #fff;
+  border: 0 solid var(--ink);
+}
+
+.fp-panel.done {
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #fbf8f1;
+  border-width: 3px;
+  box-shadow: 12px 12px 0 var(--ink);
+}
+
+.fp[open] .fp-shade {
+  opacity: 1;
+}
+
+.fp-body {
+  position: relative;
+}
+
+.fp .card {
+  transform: none;
+  box-shadow: none;
+  border: 0;
+  max-width: none;
+  background: transparent;
+}
+
+.fp-close {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  font: 400 1.6rem/1 var(--sans);
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.fp-close:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 2px;
 }

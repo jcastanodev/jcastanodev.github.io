@@ -131,7 +131,10 @@
     };
     const atTop = () => window.scrollY <= 1;
 
+    const modal = () => root.classList.contains('fp-open');
+
     window.addEventListener('wheel', (e) => {
+      if (modal()) return;
       const t = now();
       const unit = [1, 16, window.innerHeight][e.deltaMode] || 1;
       const dy = e.deltaY * unit;
@@ -151,7 +154,7 @@
     let ty = null;
     window.addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; }, { passive: true });
     window.addEventListener('touchmove', (e) => {
-      if (ty === null) return;
+      if (ty === null || modal()) return;
       const y = e.touches[0].clientY; const dy = ty - y; ty = y;
       if (state === 'whole' || state === 'play') {
         e.preventDefault();
@@ -163,7 +166,7 @@
     window.addEventListener('touchend', () => { ty = null; }, { passive: true });
 
     window.addEventListener('keydown', (e) => {
-      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.altKey || e.ctrlKey || e.metaKey || modal()) return;
       const down = { ArrowDown: 110, PageDown: 170, ' ': 170, End: NEED }[e.key];
       const up = { ArrowUp: 110, PageUp: 170, Home: NEED }[e.key];
       if (state === 'whole' || state === 'play') {
