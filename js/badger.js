@@ -260,7 +260,9 @@
     drawProps(now);
   };
 
-  if (reduce) { draw(performance.now()); return; }
+  // Draw the first pose right away, before the loop starts.
+  draw(performance.now());
+  if (reduce) return;
 
   // A row of buttons to trigger each action by hand.
   const KEYS = ['saludar', 'tarjeta', 'saltar', 'bailar', 'olfatear', 'sorpresa', 'carino', 'dormir'];
