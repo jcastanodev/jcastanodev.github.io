@@ -74,7 +74,7 @@
     let push = 0; let lastPush = 0; let dir = 1;
     let g = 0; let b = 0; let loop = 0;
     const hint = stage.querySelector('.hint');
-    const AUTO = 8000;         // breaks by itself: 5s growing + 3s waiting, shaking (see .hint.calling)
+    const AUTO = 7000;         // breaks by itself: 5s growing + 2s waiting, shaking (see .hint.calling)
     let autoTimer = 0;
     let lastWheel = 0; let movingWheel = 0; let swallow = false;
 
