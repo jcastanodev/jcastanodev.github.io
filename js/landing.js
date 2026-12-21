@@ -114,7 +114,7 @@
     const relax = () => {
       loop = 0;
       if (state === 'play') return;
-      if (now() - lastPush > 220) push *= 0.9;
+      if (now() - lastPush > grace) push *= 0.9;
       if (push < 1) push = 0;
       const k = ease(clamp(push / NEED)) * PEEK;
       if (state === 'whole') g = k;
@@ -122,7 +122,10 @@
       paint();
       if (push > 0) loop = requestAnimationFrame(relax);
     };
-    const add = (amount, d) => {
+    // Keys come one press at a time, so they keep their push a little longer.
+    let grace = 220;
+    const add = (amount, d, held = 220) => {
+      grace = held;
       if (state === 'play') return;
       if (d !== dir) { push = 0; dir = d; }
       push += amount; lastPush = now();
@@ -171,10 +174,10 @@
       const up = { ArrowUp: 110, PageUp: 170, Home: NEED }[e.key];
       if (state === 'whole' || state === 'play') {
         if (down || up) e.preventDefault();
-        if (state === 'whole' && down) add(down, 1);
+        if (state === 'whole' && down) add(down, 1, 700);
         return;
       }
-      if (up && atTop()) add(up, -1);
+      if (up && atTop()) add(up, -1, 700);
     });
 
     // Opened further down the page (or straight at #sorpresa): start broken.
