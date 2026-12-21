@@ -484,10 +484,8 @@ section {
 }
 
 /* Brand mascot beside the headline */
-/* Sits right under the photo stamp; the 30px tuck into the drawing's headroom */
 .mascot-slot {
   align-self: start;
-  margin-top: calc(clamp(104px, 12vw, 168px) - 30px);
   justify-self: center;
   width: min(100%, 540px);
   display: flex;
@@ -507,6 +505,33 @@ section {
 
 #bd-badger {
   cursor: pointer;
+}
+
+/* Wide screens: photo and badger stack in the right column, centred beside
+   the text. The two 1fr rows share the spare height equally. */
+@media (min-width: 961px) {
+  .sur-inner {
+    grid-template-rows: 1fr auto auto 1fr;
+    row-gap: 0;
+  }
+
+  .sur-inner > div:first-child {
+    grid-area: 1 / 1 / -1 / 2;
+    align-self: center;
+  }
+
+  .sur .photo.photo-stamp {
+    position: relative;
+    top: auto;
+    right: auto;
+    grid-area: 2 / 2;
+    justify-self: center;
+  }
+
+  .mascot-slot {
+    grid-area: 3 / 2;
+    margin-top: -20px; /* tuck into the drawing's headroom */
+  }
 }
 
 .bd-actions {
@@ -1568,7 +1593,6 @@ section {
     z-index: 2;
     top: 52px;
     left: 8px;
-    margin-top: 0;
     width: clamp(150px, 40vw, 200px);
   }
 
