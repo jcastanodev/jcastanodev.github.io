@@ -688,8 +688,10 @@ section {
   z-index: 2;
 }
 
+/* Hidden, not just transparent: it sits above the surprise and would eat its
+   hover and clicks. Scrolling back up removes .cracking and brings it back. */
 .rift .stage.cracking > .gen {
-  opacity: 0;
+  visibility: hidden;
 }
 
 .rift .shards {
@@ -758,6 +760,7 @@ section {
   padding: 6px 12px;
   border-radius: 999px;
   opacity: calc(1 - var(--b) * 4);
+  pointer-events: none;
   animation: hop 4.5s ease-in-out infinite;
 }
 
