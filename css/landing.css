@@ -512,33 +512,37 @@ section {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1px;
   width: 100%;
-  background: #c9c6bf;
-  border: 1px solid #c9c6bf;
+  background: #a9a49a;
+  border: 1px solid #a9a49a;
   border-radius: 14px;
   overflow: hidden;
 }
 
 .bd-actions button {
-  font-family: var(--sans);
-  font-weight: 500;
-  font-size: clamp(0.78rem, 1vw, 0.9rem);
+  font-family: var(--type);
+  font-size: clamp(0.8rem, 1vw, 0.95rem);
   line-height: 1.15;
   min-height: 44px;
   padding: 6px 8px;
   color: #141414;
-  background: #f1f0ed;
+  background: #dcd8cf;
   border: 0;
   border-radius: 0;
   cursor: pointer;
   transition: background-color 0.35s ease;
 }
 
+/* Three strengths of each button's colour: hover, auto, pressed */
 .bd-actions button:hover {
-  background: color-mix(in srgb, var(--c) 22%, #f1f0ed);
+  background: color-mix(in srgb, var(--c) 22%, #dcd8cf);
 }
 
-.bd-actions button.on {
-  background: color-mix(in srgb, var(--c) 72%, #f1f0ed);
+.bd-actions button.auto {
+  background: color-mix(in srgb, var(--c) 50%, #dcd8cf);
+}
+
+.bd-actions button.user {
+  background: color-mix(in srgb, var(--c) 88%, #dcd8cf);
 }
 
 .bd-actions button:focus-visible {
