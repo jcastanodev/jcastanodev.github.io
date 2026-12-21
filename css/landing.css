@@ -534,15 +534,12 @@ section {
   }
 }
 
+/* Paper labels, like the stickers under the headline */
 .bd-actions {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1px;
-  width: min(100%, 300px);
-  background: #a9a49a;
-  border: 1px solid #a9a49a;
-  border-radius: 10px;
-  overflow: hidden;
+  gap: 7px;
+  width: min(100%, 360px);
 }
 
 .bd-actions button {
@@ -551,30 +548,36 @@ section {
   line-height: 1.15;
   min-height: 30px;
   padding: 4px;
-  color: #141414;
-  background: #dcd8cf;
-  border: 0;
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--ink);
   border-radius: 0;
+  box-shadow: 2px 2px 0 var(--ink);
   cursor: pointer;
-  transition: background-color 0.35s ease;
+  transition: background-color 0.2s ease;
 }
+
+.bd-actions button:nth-child(3n + 1) { transform: rotate(-1.5deg); }
+.bd-actions button:nth-child(3n + 2) { transform: rotate(1deg); }
 
 /* Three strengths of each button's colour: hover, auto, pressed */
 .bd-actions button:hover {
-  background: color-mix(in srgb, var(--c) 22%, #dcd8cf);
+  background: color-mix(in srgb, var(--c) 25%, #fff);
 }
 
 .bd-actions button.auto {
-  background: color-mix(in srgb, var(--c) 50%, #dcd8cf);
+  background: color-mix(in srgb, var(--c) 55%, #fff);
 }
 
 .bd-actions button.user {
-  background: color-mix(in srgb, var(--c) 88%, #dcd8cf);
+  background: var(--c);
+  box-shadow: none;
+  translate: 2px 2px;
 }
 
 .bd-actions button:focus-visible {
-  outline: 2px solid #141414;
-  outline-offset: -4px;
+  outline: 3px solid var(--pink);
+  outline-offset: 3px;
 }
 
 /* Halftone, misregistered photo */
@@ -1635,6 +1638,11 @@ section {
 
   .badger {
     max-height: none;
+  }
+
+  /* Details too small to read at this size */
+  .bd-fine {
+    display: none;
   }
 
   .bd-actions {

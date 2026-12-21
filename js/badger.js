@@ -1,88 +1,87 @@
-// Badger mascot: looks at the pointer or finger, blinks, and every few
-// seconds does something on its own (mostly pulls a card from its chest).
+// Badger mascot, drawn as a jointed paper cut-out: looks at the pointer or
+// finger, blinks, and every few seconds does something on its own (mostly
+// pulls a card from its chest).
 // Plain SVG + requestAnimationFrame, paused while off screen.
 (() => {
   const slot = document.querySelector('.mascot-slot');
   if (!slot) return;
+  // Fanzine inks: the same ones the rest of the page uses.
+  const INK = '#141414'; const PAPER = '#efe8d8'; const PINK = '#ff3d8b'; const YELLOW = '#ffe14d'; const CYAN = '#22c3f2';
+  // One paper cut-out: ink edge, white margin, pink plate printed off
+  // register, then the ink plate (and its halftone, if any) on top.
+  const cut = (d, tone, { base = INK, margin = 8, dx = 4, dy = -3 } = {}) => [
+    `<path d="${d}" fill="${INK}" stroke="${INK}" stroke-width="${margin + 4}"/>`,
+    `<path d="${d}" fill="#fff" stroke="#fff" stroke-width="${margin}"/>`,
+    `<path d="${d}" fill="${PINK}" transform="translate(${dx} ${dy})"/>`,
+    `<path d="${d}" fill="${base}"/>`,
+    tone ? `<path d="${d}" fill="${tone}"/>` : '',
+  ].join('');
+  const ARM = 'M-11 -4L10 -6L13 24L10 50L-2 57L-13 47L-14 20Z';
+  const EAR = 'M-17 6L-14 -13L2 -19L16 -10L18 8L4 18L-10 16Z';
+  const eye = (id, x) => `<g id="bd-${id}" transform="translate(${x} -76)"><g class="bd-lid"><path d="M-13 -8L-3 -16L10 -12L14 2L6 15L-8 14L-14 4Z" fill="#fff"/><g class="bd-pup"><circle r="8" fill="${INK}"/><path d="M0 -6L6 -5L4 1Z" fill="#fff"/></g></g></g>`;
   slot.innerHTML = `<svg id="bd-svg" viewBox="0 60 420 380" class="badger" role="img">
 <defs>
- <linearGradient id="bd-gBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9b6c0"/><stop offset="1" stop-color="#8d8a96"/></linearGradient>
- <linearGradient id="bd-gHead" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ece6dc"/></linearGradient>
- <linearGradient id="bd-gWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8864a"/><stop offset="1" stop-color="#9a6131"/></linearGradient>
- <radialGradient id="bd-gGlow"><stop offset="0" stop-color="#ffe9a3" stop-opacity=".95"/><stop offset="1" stop-color="#ffe9a3" stop-opacity="0"/></radialGradient>
- <radialGradient id="bd-gCheek"><stop offset="0" stop-color="#ff9fb8"/><stop offset="1" stop-color="#ff9fb8" stop-opacity="0"/></radialGradient>
+<pattern id="bd-dots" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(20)"><circle cx="3" cy="3" r="1.75" fill="${INK}"/></pattern>
+<pattern id="bd-dotsB" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(20)"><circle cx="3" cy="3" r="2.5" fill="${INK}"/></pattern>
 </defs>
-<ellipse id="bd-shadow" cx="170" cy="414" rx="82" ry="11" fill="#000" opacity=".1"/>
-<ellipse cx="318" cy="414" rx="66" ry="9" fill="#000" opacity=".1"/>
-
-<g id="bd-badger">
- <g id="bd-lean">
-  <g id="bd-tail" transform="translate(50 -46)"><path d="M0 0 Q30 -8 44 12 Q50 26 36 28 Q24 28 18 16 Q10 8 -4 12Z" fill="#a19eaa" stroke="#26232c" stroke-width="3.5" stroke-linejoin="round"/><path d="M28 14q6 4 10 2" stroke="#d6d2da" stroke-width="2" fill="none" stroke-linecap="round"/></g>
-  <g fill="#2f2d36" stroke="#26232c" stroke-width="3.5">
-   <ellipse cx="-32" cy="-8" rx="27" ry="14"/><ellipse cx="32" cy="-8" rx="27" ry="14"/>
-  </g>
-  <path d="M-44 -12l-3 6M-34 -14l-1 7M-24 -12l1 6M24 -12l-1 6M34 -14l1 7M44 -12l3 6" stroke="#6e6a77" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M-62 -20Q-74 -92 -46 -132Q0 -160 46 -132Q74 -92 62 -20Q0 8 -62 -20Z" fill="url(#bd-gBody)" stroke="#26232c" stroke-width="3.5" stroke-linejoin="round"/>
-  <path d="M-30 -118Q0 -128 30 -118Q40 -62 24 -18Q0 -8 -24 -18Q-40 -62 -30 -118Z" fill="#3a3842"/>
-  <path d="M-52 -96q6 -6 10 0M-56 -66q6 -6 10 0M44 -96q6 -6 10 0M48 -66q6 -6 10 0" stroke="#d4d0da" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-  <g id="bd-armL" transform="translate(-48 -112)"><path d="M-12 0Q-15 30 -11 48Q0 62 11 48Q15 30 12 0Z" fill="#2f2d36" stroke="#26232c" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="0" cy="49" rx="6" ry="4" fill="#5a5763"/></g>
-  <g id="bd-armR" transform="translate(48 -112)"><path d="M-12 0Q-15 30 -11 48Q0 62 11 48Q15 30 12 0Z" fill="#2f2d36" stroke="#26232c" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="0" cy="49" rx="6" ry="4" fill="#5a5763"/></g>
-  <g id="bd-head">
-   <g id="bd-earL" transform="translate(-70 -112)"><circle r="17" fill="#2f2d36" stroke="#26232c" stroke-width="3.5"/><path d="M-11 -6a12 12 0 0 1 14 -8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></g>
-   <g id="bd-earR" transform="translate(70 -112)"><circle r="17" fill="#2f2d36" stroke="#26232c" stroke-width="3.5"/><path d="M11 -6a12 12 0 0 0 -14 -8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></g>
-   <path d="M-82 -74Q-84 -126 -30 -130Q0 -134 30 -130Q84 -126 82 -74Q78 -30 30 -8Q0 4 -30 -8Q-78 -30 -82 -74Z" fill="url(#bd-gHead)" stroke="#26232c" stroke-width="3.5" stroke-linejoin="round"/>
-   <path d="M-60 -127Q-36 -134 -27 -121Q-22 -72 -15 -22Q-22 -12 -31 -16Q-56 -50 -66 -100Q-68 -121 -60 -127Z" fill="#2b2930"/>
-   <path d="M60 -127Q36 -134 27 -121Q22 -72 15 -22Q22 -12 31 -16Q56 -50 66 -100Q68 -121 60 -127Z" fill="#2b2930"/>
-   <path d="M-4 -126q4 -8 8 0M-12 -124q3 -7 7 -1M5 -125q4 -6 7 1" stroke="#d6d1c7" stroke-width="2" fill="none" stroke-linecap="round"/>
-   <ellipse cx="-62" cy="-44" rx="16" ry="10" fill="url(#bd-gCheek)" id="bd-chL"/><ellipse cx="62" cy="-44" rx="16" ry="10" fill="url(#bd-gCheek)" id="bd-chR"/>
-   <g id="bd-eyes">
-    <g id="bd-eyeL" transform="translate(-42 -76)"><g class="bd-lid"><ellipse rx="13" ry="15" fill="#fff"/><g class="bd-pup"><circle r="8.5" fill="#1b1a20"/><circle cx="3" cy="-3.5" r="3.2" fill="#fff"/><circle cx="-2.5" cy="3" r="1.4" fill="#fff"/></g></g></g>
-    <g id="bd-eyeR" transform="translate(42 -76)"><g class="bd-lid"><ellipse rx="13" ry="15" fill="#fff"/><g class="bd-pup"><circle r="8.5" fill="#1b1a20"/><circle cx="3" cy="-3.5" r="3.2" fill="#fff"/><circle cx="-2.5" cy="3" r="1.4" fill="#fff"/></g></g></g>
-   </g>
-   <g id="bd-happyEyes" opacity="0" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round"><path d="M-53 -74q11 -14 22 0"/><path d="M31 -74q11 -14 22 0"/></g>
-   <g id="bd-sleepEyes" opacity="0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"><path d="M-52 -76q10 8 20 0"/><path d="M32 -76q10 8 20 0"/></g>
-   <g id="bd-nose" transform="translate(0 -26)"><ellipse rx="16" ry="11" fill="#1b1a20"/><ellipse cx="-5" cy="-4" rx="5" ry="2.6" fill="#fff" opacity=".7"/></g>
-   <path d="M-11 -11Q-5 -3 0 -11Q5 -3 11 -11" stroke="#26232c" stroke-width="3" fill="none" stroke-linecap="round"/>
-   <ellipse id="bd-mouth" cx="0" cy="-2" rx="7" ry="0" fill="#7a2b3a"/>
-  </g>
- </g>
-</g>
-
+<path d="M66 405L92 401L121 404L158 400L196 404L240 400L281 403L322 400L360 403L398 399L394 409L401 417L396 429L352 427L318 431L270 427L226 431L180 427L136 431L98 427L64 430L69 419L62 412Z" fill="${CYAN}"/>
+<ellipse id="bd-shadow" cx="170" cy="414" rx="82" ry="9" fill="url(#bd-dotsB)"/>
+<path d="M44 398L88 408L84 424L40 414Z" fill="${YELLOW}" opacity=".88"/><path d="M380 420L412 402L419 415L387 433Z" fill="${YELLOW}" opacity=".88"/>
+<g id="bd-badger"><g id="bd-lean">
+ <g id="bd-tail" transform="translate(50 -46)">${cut('M0 0L22 -5L42 6L49 22L36 31L22 24L14 13L-4 12Z', 'url(#bd-dots)', {base: '#fff'})}</g>
+ ${cut('M-60 -4L-55 -20L-32 -24L-8 -16L-5 2L-30 7Z')}${cut('M60 -4L56 -20L32 -24L8 -16L5 2L30 7Z')}
+ <path class="bd-fine" d="M-46 -8l-2 8M-34 -9v8M-22 -8l2 8M22 -8l-2 8M34 -9v8M46 -8l2 8" stroke="#fff" stroke-width="2.5"/>
+ ${cut('M-60 -18L-70 -62L-62 -108L-42 -136L0 -146L44 -135L63 -106L69 -60L61 -19L24 -8L-26 -9Z', 'url(#bd-dots)', {base: '#fff'})}
+ <path d="M-66 -46L-60 -18L-26 -9L24 -8L61 -19L66 -44Z" fill="url(#bd-dotsB)"/>
+ <path d="M-31 -120L2 -126L30 -119L36 -66L25 -20L-2 -13L-26 -19L-37 -64Z" fill="${INK}"/>
+ <g id="bd-armL">${cut(ARM)}<circle class="bd-fine" cy="6" r="4" fill="${YELLOW}"/></g>
+ <g id="bd-armR">${cut(ARM)}<circle class="bd-fine" cy="6" r="4" fill="${YELLOW}"/></g>
+ <g id="bd-head">
+  <g id="bd-earL">${cut(EAR)}<path d="M-8 4L-5 -8L6 -9L4 4Z" fill="${PINK}"/></g>
+  <g id="bd-earR">${cut(EAR)}<path d="M8 4L5 -8L-6 -9L-4 4Z" fill="${PINK}"/></g>
+  ${cut('M-84 -72L-76 -108L-52 -127L-4 -133L48 -128L77 -109L83 -74L70 -42L34 -10L2 0L-32 -9L-69 -40Z', '', {base: PAPER, margin: 10, dx: 5, dy: -4})}
+  <path d="M-66 -113L-52 -127L-27 -130L-23 -78L-13 -22L-24 -10L-34 -14L-58 -52Z" fill="${INK}"/>
+  <path d="M66 -114L48 -128L27 -130L22 -78L13 -22L24 -10L35 -14L58 -52Z" fill="${INK}"/>
+  <circle cx="-64" cy="-46" r="9" fill="${PINK}" id="bd-chL"/><circle cx="64" cy="-46" r="9" fill="${PINK}" id="bd-chR"/>
+  <g id="bd-eyes">${eye('eyeL', -42)}${eye('eyeR', 42)}</g>
+  <g id="bd-happyEyes" opacity="0" stroke="#fff" stroke-width="5" fill="none"><path d="M-54 -70L-42 -82L-30 -70"/><path d="M30 -70L42 -82L54 -70"/></g>
+  <g id="bd-sleepEyes" opacity="0" stroke="#fff" stroke-width="5" fill="none"><path d="M-53 -76L-42 -71L-31 -76"/><path d="M31 -76L42 -71L53 -76"/></g>
+  <g id="bd-nose"><path d="M-17 -7L-3 -12L15 -9L17 1L3 12L-10 8Z" fill="${INK}"/><path d="M-10 -5L-1 -7L-3 -2Z" fill="#fff"/></g>
+  <path d="M-13 -13Q-7 -2 0 -10Q7 -2 13 -13" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <ellipse id="bd-mouth" cx="0" cy="-2" rx="7" ry="0" fill="${PINK}" stroke="${INK}" stroke-width="2"/>
+ </g></g></g>
 <g id="bd-trunk">
- <rect x="263" y="346" width="110" height="12" rx="3" fill="#3a2414"/>
- <ellipse id="bd-glow" cx="318" cy="346" rx="70" ry="44" fill="url(#bd-gGlow)" opacity="0"/>
- <g id="bd-card" opacity="0">
-  <rect x="-32" y="-42" width="64" height="84" rx="10" fill="#fff" stroke="#26232c" stroke-width="3"/>
-  <rect id="bd-cardBand" x="-26" y="-36" width="52" height="46" rx="7" fill="#ff5fa2"/>
-  <text id="bd-cardIcon" x="0" y="-6" text-anchor="middle" font-family="Fredoka, 'Archivo Black', sans-serif" font-weight="700" font-size="22" fill="#fff">✎</text>
-  <text id="bd-cardText" x="0" y="30" text-anchor="middle" font-family="Fredoka, 'Archivo Black', sans-serif" font-weight="700" font-size="13" fill="#26232c">Diseño</text>
-  <g id="bd-spark" opacity="0" fill="#ffc83d"><path d="M-44 -48l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M46 -30l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M40 44l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>
- </g>
- <rect x="263" y="352" width="110" height="58" rx="7" fill="url(#bd-gWood)" stroke="#26232c" stroke-width="3.5"/>
- <path d="M263 372h110M263 392h110" stroke="#7a4b24" stroke-width="2.5"/>
- <rect x="282" y="352" width="10" height="58" fill="#6b6672"/><rect x="344" y="352" width="10" height="58" fill="#6b6672"/>
- <rect x="308" y="360" width="20" height="18" rx="4" fill="#ffc83d" stroke="#26232c" stroke-width="2.5"/><circle cx="318" cy="368" r="2.5" fill="#26232c"/>
- <g id="bd-lid"><path d="M263 352V340Q263 328 276 328H360Q373 328 373 340V352Z" fill="url(#bd-gWood)" stroke="#26232c" stroke-width="3.5" stroke-linejoin="round"/><rect x="282" y="329" width="10" height="23" fill="#6b6672"/><rect x="344" y="329" width="10" height="23" fill="#6b6672"/></g>
+ <path d="M268 352H380V417H270Z" fill="${INK}"/>
+ <path id="bd-glow" d="M318 262L329 310L362 276L350 320L396 312L356 340L372 352H264L282 340L240 312L286 320L274 276L307 310Z" fill="${PINK}" opacity="0"/>
+ <g id="bd-card" opacity="0"><path d="M-27 -37H38V48H-27Z" fill="${INK}"/><rect x="-32" y="-42" width="64" height="84" fill="#fff" stroke="${INK}" stroke-width="3"/><rect id="bd-cardBand" x="-26" y="-36" width="52" height="46" fill="${PINK}"/>
+ <text id="bd-cardIcon" x="0" y="-6" text-anchor="middle" font-family="'Archivo Black', sans-serif" font-size="22" fill="${INK}">✎</text><text id="bd-cardText" x="0" y="30" text-anchor="middle" font-family="'Archivo Black', sans-serif" font-size="13" fill="${INK}">Diseño</text>
+ <g id="bd-spark" opacity="0" fill="${YELLOW}" stroke="${INK}" stroke-width="1.5"><path d="M-44 -48l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M46 -30l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M40 44l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g></g>
+ <path d="M262 352L374 351L372 410L265 411Z" fill="${YELLOW}" stroke="${INK}" stroke-width="3.5"/>
+ <path d="M264 382L373 380" stroke="${INK}" stroke-width="2.5"/><path d="M280 352h12l-1 58h-10zM344 352h12l-1 58h-10z" fill="${INK}"/>
+ <path d="M307 360L329 359L328 379L308 380Z" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="318" cy="369" r="3" fill="${INK}"/>
+ <g id="bd-lid"><path d="M261 352L263 334L274 326L363 325L374 335L375 351Z" fill="${YELLOW}" stroke="${INK}" stroke-width="3.5"/><path d="M280 326h12v26h-12zM344 326h12v26h-12z" fill="${INK}"/></g>
 </g>
-
-<g id="bd-fx" font-family="Fredoka, 'Archivo Black', sans-serif" font-weight="700">
- <g id="bd-zz" opacity="0" fill="#8b85a0"><text x="232" y="150" font-size="26">z</text><text x="252" y="122" font-size="20">z</text><text x="268" y="98" font-size="15">z</text></g>
- <g id="bd-notes" opacity="0" fill="#ff5fa2"><text x="64" y="150" font-size="28">♪</text><text x="252" y="130" font-size="24">♫</text></g>
- <g id="bd-hearts" opacity="0" fill="#ff5f7e"><path d="M110 110c-8-10-22 2-10 14l10 9 10-9c12-12-2-24-10-14z"/><path d="M236 96c-6-8-17 2-8 11l8 7 8-7c9-9-2-19-8-11z"/></g>
- <text id="bd-ex" x="250" y="110" font-size="44" fill="#ffb020" opacity="0">!</text>
-</g>
-</svg>`;
+<g id="bd-fx" font-family="'Archivo Black', sans-serif">
+ <g id="bd-zz" opacity="0" fill="${INK}"><text x="252" y="150" font-size="28">Z</text><text x="274" y="122" font-size="21">Z</text><text x="291" y="98" font-size="15">Z</text></g>
+ <g id="bd-notes" opacity="0" fill="#c3125b"><text x="44" y="150" font-size="32">♪</text><text x="272" y="130" font-size="28">♫</text></g>
+ <g id="bd-hearts" opacity="0" fill="${PINK}" stroke="${INK}" stroke-width="2.5"><path d="M66 130L54 116L58 105L66 110L74 104L80 115Z"/><path d="M276 116L262 100L267 88L276 94L286 87L292 100Z"/></g>
+ <text id="bd-ex" x="262" y="120" font-size="54" fill="${PINK}" stroke="${INK}" stroke-width="2.5" opacity="0">!</text>
+</g></svg>`;
   const svg = document.getElementById('bd-svg');
   svg.setAttribute('aria-label', slot.dataset.label || '');
   svg.dataset.cards = slot.dataset.cards || '';
   const $ = (id) => document.getElementById('bd-' + id);
   const root = document.documentElement;
+  // The drawing is tiny on phones: print it with a coarser halftone.
+  const small = window.matchMedia('(max-width: 960px)');
+  const setDots = () => ['dots', 'dotsB'].forEach((n) => $(n).setAttribute('patternTransform', `rotate(20) scale(${small.matches ? 1.8 : 1})`));
+  setDots(); small.addEventListener('change', setDots);
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const D = { bx: 0, by: 0, sx: 0, sy: 0, lean: 0, hr: 0, hy: 0, aL: 10, aR: -10, eo: 1, es: 1, happy: 0, sleep: 0, m: 0, lid: 0, cx: 318, cy: 395, cs: 0.8, crot: 0, cv: 0, spark: 0, glow: 0, zz: 0, notes: 0, hearts: 0, ex: 0, nose: 0, cheek: 0, ear: 0, track: 1, tail: 0 };
   const S = { ...D };
   const names = (svg.dataset.cards || 'Diseño|Código|IA|3D').split('|');
-  const CARDS = [[names[0], '✎', '#ff5fa2'], [names[1], '</>', '#3b82f6'], [names[2], '✦', '#8b5cf6'], [names[3], '◆', '#10b981']];
+  const CARDS = [[names[0], '✎', PAPER], [names[1], '</>', YELLOW], [names[2], '✦', CYAN], [names[3], '◆', PINK]];
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2);
   let act = null; let lastCard = -1; let pendingCard = null;
   // A new card's face is swapped only while the card is hidden.
@@ -208,7 +207,7 @@
     E.badger.setAttribute('transform', `translate(${170 + S.bx} ${410 + S.by}) scale(${sx} ${sy})`);
     E.lean.setAttribute('transform', `rotate(${lean})`);
     E.shadow.setAttribute('rx', 82 * (1 - Math.min(0.5, -S.by / 180)));
-    E.shadow.setAttribute('opacity', 0.1 * (1 - Math.min(0.6, -S.by / 150)));
+    E.shadow.setAttribute('opacity', 1 - Math.min(0.6, -S.by / 150));
     const hr = S.hr + cl(dx / 22, -12, 12) + Math.sin(now / 1900) * 1.2 * idle; const hx = cl(dx / 30, -7, 7); const hy = S.hy + cl(dy / 40, -5, 5);
     E.head.setAttribute('transform', `translate(${hx} ${-130 + hy}) rotate(${hr} 0 -10)`);
     E.armL.setAttribute('transform', `translate(-48 -112) rotate(${S.aL + Math.sin(now / 700) * 2 * idle})`);
@@ -238,7 +237,6 @@
     const ch = 1 + S.cheek * 0.4;
     E.chL.setAttribute('transform', `translate(-62 -44) scale(${ch}) translate(62 44)`);
     E.chR.setAttribute('transform', `translate(62 -44) scale(${ch}) translate(-62 44)`);
-    E.chL.setAttribute('opacity', 0.6 + S.cheek * 0.3); E.chR.setAttribute('opacity', 0.6 + S.cheek * 0.3);
   };
 
   const drawProps = (now) => {
@@ -270,7 +268,7 @@
     box.className = 'bd-actions';
     box.setAttribute('role', 'group');
     box.setAttribute('aria-label', slot.dataset.actionsLabel || '');
-    const TINTS = ['#ff3d8b', '#ffc83d', '#22c3f2', '#8b5cf6', '#10b981', '#ff7a1a', '#ff5f7e', '#6b7cff'];
+    const TINTS = [PINK, YELLOW, CYAN, YELLOW, CYAN, PINK, PINK, YELLOW];
     KEYS.forEach((k, i) => {
       const b = document.createElement('button');
       b.type = 'button';
