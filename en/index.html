@@ -30,16 +30,70 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "Juan Camilo Castaño",
-    "alternateName": "jcastanodev",
-    "jobTitle": "Freelance software engineer and designer",
-    "url": "https://jcastanodev.github.io/en/",
-    "image": "https://jcastanodev.github.io/assets/profile.jpg",
-    "address": { "@type": "PostalAddress", "addressCountry": "CO" },
-    "alumniOf": "Universidad Tecnológica de Pereira",
-    "knowsAbout": ["Flutter", "Laravel", "React", "AWS", "UX/UI", "Three.js"],
-    "sameAs": ["https://www.linkedin.com/in/jcastanodev", "https://github.com/jcastanodev"]
+    "@graph": [
+      {
+        "@type": "Person",
+        "name": "Juan Camilo Castaño",
+        "alternateName": "jcastanodev",
+        "jobTitle": "Freelance software engineer and designer",
+        "url": "https://jcastanodev.github.io/en/",
+        "image": "https://jcastanodev.github.io/assets/profile.jpg",
+        "address": {
+          "@type": "PostalAddress",
+          "addressCountry": "CO"
+        },
+        "alumniOf": "Universidad Tecnológica de Pereira",
+        "knowsAbout": [
+          "Flutter",
+          "Laravel",
+          "React",
+          "AWS",
+          "UX/UI",
+          "Three.js"
+        ],
+        "sameAs": [
+          "https://www.linkedin.com/in/jcastanodev",
+          "https://github.com/jcastanodev"
+        ],
+        "@id": "https://jcastanodev.github.io/#person"
+      },
+      {
+        "@type": "ProfessionalService",
+        "@id": "https://jcastanodev.github.io/#service",
+        "name": "jcastanodev",
+        "url": "https://jcastanodev.github.io/en/",
+        "description": "Design and development of websites, apps, platforms, AI automations, brand identity and 3D experiences for businesses.",
+        "image": "https://jcastanodev.github.io/assets/profile.jpg",
+        "telephone": "+573234889823",
+        "email": "jcastanodev@gmail.com",
+        "areaServed": {
+          "@type": "Country",
+          "name": "Colombia"
+        },
+        "address": {
+          "@type": "PostalAddress",
+          "addressCountry": "CO"
+        },
+        "founder": {
+          "@id": "https://jcastanodev.github.io/#person"
+        },
+        "knowsLanguage": [
+          "es",
+          "en"
+        ],
+        "serviceType": [
+          "Website design",
+          "Landing pages",
+          "Android and iOS apps",
+          "Dashboards and platforms",
+          "AI agents",
+          "Stores and catalogs",
+          "Identity and logos",
+          "Characters",
+          "3D and motion"
+        ]
+      }
+    ]
   }
   </script>
 </head>
