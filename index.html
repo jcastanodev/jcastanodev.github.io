@@ -4,6 +4,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Intro layout from the first paint, so the surprise hero never jumps from below the fold
+       (was most of the desktop CLS). landing.js takes over; if it never runs, the page unlocks on load. -->
+  <script>
+    (function (r) {
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      r.classList.add('rift', 'in-intro', 'locked');
+      addEventListener('load', function () { if (r.classList.contains('no-js')) r.classList.remove('rift', 'in-intro', 'locked'); });
+    })(document.documentElement);
+  </script>
   <title>Juan Camilo Castaño · Diseño y desarrollo de software para tu negocio | jcastanodev</title>
   <meta name="description" content="Ingeniero de software y diseñador. Webs, apps, plataformas, automatizaciones con IA y experiencias 3D para que tu negocio ahorre trabajo y dinero. Escríbeme por WhatsApp." />
   <meta name="author" content="Juan Camilo Castaño" />
@@ -27,7 +36,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=JetBrains+Mono:wght@400;700&family=Permanent+Marker&family=Space+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/landing.css?v=21" />
+  <link rel="stylesheet" href="css/landing.css?v=22" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",

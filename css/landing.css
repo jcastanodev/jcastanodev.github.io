@@ -694,6 +694,14 @@ section {
 
 .rift .sur { z-index: 1; }
 
+/* While the generic page covers it, the surprise is laid out but not painted.
+   Nothing changes on screen, but fonts and the badger settling in behind the
+   generic page no longer count as layout shifts. It shows as soon as the
+   page starts cracking (and stays while broken). */
+.rift .stage:not(.cracking) > .sur {
+  visibility: hidden;
+}
+
 /* Keep the whole surprise hero, CTA included, inside one screen */
 .rift .sur-inner {
   min-height: 0;
