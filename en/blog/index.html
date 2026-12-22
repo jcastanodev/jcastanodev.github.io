@@ -1,95 +1,74 @@
 <!DOCTYPE html>
-<html lang="en" style="height: 100%">
+<html lang="en">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Blog - Juan Camilo Castaño | Personal blog</title>
-  <meta name="description" content="Personal blog in where we talk about topics related to the technological world">
-  <meta name="keywords" content="software development, programming, artificial intelligence">
-  <meta name="author" content="Juan Camilo Castaño">
-  <meta property="og:title" content="Blog - Juan Camilo Castaño | Personal blog">
-  <meta property="og:description"
-    content="Personal blog in where we talk about topics related to the technological world">
-  <meta property="og:image" content="https://jcastanodev.github.io/assets/profile.jpg">
-  <meta property="og:url" content="https://jcastanodev.github.io/blog/">
-  <meta property="og:type" content="website">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Blog - Juan Camilo Castaño | Personal blog">
-  <meta name="twitter:description"
-    content="Personal blog in where we talk about topics related to the technological world">
-  <meta name="twitter:image" content="https://jcastanodev.github.io/assets/profile.jpg">
-  <meta name="twitter:creator" content="@jcastanodev">
-  <link rel="shortcut icon" href="../../assets/favicon.ico" type="image/x-icon" />
-  <link href="../../tailwind.css?v=2" rel="stylesheet" />
+  <title>jcastanodev blog: design, web development and AI</title>
+  <meta name="description" content="Articles by Juan Camilo Castaño on brand design, web and software development, and AI." />
+  <meta name="author" content="Juan Camilo Castaño" />
+  <meta property="og:title" content="jcastanodev blog: design, web development and AI" />
+  <meta property="og:description" content="Articles by Juan Camilo Castaño on brand design, web and software development, and AI." />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:image" content="https://jcastanodev.github.io/assets/profile.jpg" />
+  <meta property="og:url" content="https://jcastanodev.github.io/en/blog/" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="jcastanodev blog: design, web development and AI" />
+  <meta name="twitter:description" content="Articles by Juan Camilo Castaño on brand design, web and software development, and AI." />
+  <meta name="twitter:image" content="https://jcastanodev.github.io/assets/profile.jpg" />
+  <meta name="theme-color" content="#141414" />
+  <link rel="canonical" href="https://jcastanodev.github.io/en/blog/" />
+  <link rel="alternate" hreflang="es" href="https://jcastanodev.github.io/blog/" />
+  <link rel="alternate" hreflang="en" href="https://jcastanodev.github.io/en/blog/" />
+  <link rel="alternate" hreflang="x-default" href="https://jcastanodev.github.io/blog/" />
+  <link rel="shortcut icon" href="/assets/favicon.ico" type="image/x-icon" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fraunces:opsz,wght@9..144,600&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/blog.css?v=1" />
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "Blog", "name": "jcastanodev blog: design, web development and AI", "url": "https://jcastanodev.github.io/en/blog/", "inLanguage": "en", "author": {"@type": "Person", "name": "Juan Camilo Castaño", "url": "https://jcastanodev.github.io/"}}
+  </script>
 </head>
 
-<body class="flex flex-col w-full h-full overflow-x-auto overflow-y-auto bg-black min-w-80" style="min-width: 310px">
-  <header class="shadow" style="
-        background-image: url('../../assets/banner.png');
-        background-size: 650px;
-        background-repeat: repeat;
-      ">
-    <div class="container flex items-center justify-between p-2 mx-auto max-w-7xl">
-      <div class="flex items-center">
-        <a href="https://jcastanodev.github.io/en/">
-          <img src="../../assets/icon.png" alt="icon" class="w-12 p-1 mr-4 bg-white rounded-full" />
-        </a>
-      </div>
-      <div>
-        <select id="language-select"
-          class="px-3 py-2 text-black bg-white rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
-          <option value="en">English</option>
-          <option value="es">Español</option>
-        </select>
-      </div>
+<body>
+  <header class="bar">
+    <div class="wrap">
+      <a class="stamp" href="/en/">jcastanodev</a>
+      <nav aria-label="Main">
+        <a href="/en/blog/">Blog</a>
+        <a href="/blog/" hreflang="es" lang="es" aria-label="Versión en español">ES</a>
+        <a class="go" href="https://wa.me/573234889823?text=Hi%20Juan%2C%20I%20read%20your%20blog%20and%20want%20to%20talk%20about%20my%20project" target="_blank" rel="noopener">WhatsApp</a>
+      </nav>
     </div>
   </header>
-  <main class="flex flex-1 w-full p-2">
-    <div class="container flex flex-wrap justify-center w-full mx-auto my-auto max-w-7xl">
-      <div class="relative w-full my-auto overflow-hidden rounded-lg bg-white/10">
-        <a href="/en/blog/my-own-project.html">
-          <div class="flex-grow" style="background-image: url(../../assets/blog/2024-11-16-impostor-syndrome.png);">
-            <h1 class="p-4 text-3xl font-bold text-white">
-              15 years of coding: Thousands of lines of code and no project of your own?
-            </h1>
-            <div class="px-4 border-b border-white/50" style="padding-top: 5px;">
-              <div class="tooltip">
-                <div class="flex items-center gap-2 text-white/80">
-                  <span class="rounded-md bg-gradient" style="padding: 2px;">
-                    <img src="../../assets/icons/ai-layout.png" alt="AI-layout" style="width: 25px;">
-                  </span>
-                  <span data-i18n="ai-badge">Layer</span>
-                </div>
-                <span class="tooltiptext" data-i18n="ai-badge-tooltip">Text AI-optimized</span>
-              </div>
-            </div>
-          </div>
-        </a>
-        <div class="flex flex-col gap-4 p-4">
-          <p class="text-white">
-            It's been 15 years since I wrote my first line of code. I remember that at the age of 12 I was already
-            fascinated by the world of programming. It all started as a simple interest, but it quickly turned into a
-            passion. It took me to study Systems and Computing Engineering, where, even before graduating, I was
-            developing for a company.
-          </p>
-          <p class="text-white">
-            Today, November 16, 2024, I find myself reflecting on the journey: all the functions, the views, the
-            classes, the data structures, the languages, and the countless tools that have passed through my hands. Over
-            these 15 years, most of my code production has been for clients, large and small, and not for myself.
-          </p>
-          <div class="flex">
-            <a href="/en/blog/my-own-project.html" class="text-white underline" data-i18n="read-more">Read more...</a>
-            <div class="flex-grow"></div>
-            <div class="text-white/50">16/11/2024</div>
-          </div>
-        </div>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <span class="kicker">Blog</span>
+        <h1>Blog: design, code and AI</h1>
+        <p class="lead">What I learn designing and building websites, apps and automations, explained in plain words.</p>
+        <ul class="posts">
+          <li class="post-card"><a href="/en/blog/brand-mascot-badger.html"><span class="tag">Brand design</span><h2>How to create a brand mascot: the jcastanodev badger</h2><p>From a four-cube idea to a paper badger that pulls out cards, and what you can use for your own brand.</p><time datetime="2026-12-22">12/22/2026</time><span class="more">Read →</span></a></li>
+          <li class="post-card"><a href="/en/blog/my-own-project.html"><span class="tag">Reflection</span><h2>15 years of coding: Thousands of lines of code and no project of your own?</h2><p>A look back at 15 years of writing code, mostly for clients and not for myself.</p><time datetime="2024-11-16">11/16/2024</time><span class="more">Read →</span></a></li>
+        </ul>
+      </div>
+    </section>
   </main>
-  <script src="https://cdn.jsdelivr.net/npm/i18next@26/i18next.min.js"></script>
-  <script
-    src="https://cdn.jsdelivr.net/npm/i18next-browser-languagedetector@8/i18nextBrowserLanguageDetector.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/i18next-http-backend@3/i18nextHttpBackend.min.js"></script>
-  <script src="/js/i18n.js"></script>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>© 2026 Juan Camilo Castaño · jcastanodev</span>
+      <nav aria-label="More">
+        <a href="/en/">Home</a>
+        <a href="/work/en/">Experience</a>
+        <a href="/en/blog/">Blog</a>
+        <a href="/blog/">Español</a>
+      </nav>
+    </div>
+  </footer>
 </body>
 
 </html>

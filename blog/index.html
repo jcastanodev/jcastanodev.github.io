@@ -1,130 +1,77 @@
 <!DOCTYPE html>
-<html lang="es" style="height: 100%">
+<html lang="es">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Blog - Juan Camilo Castaño | Blog personal</title>
-  <meta name="description" content="Blog personal en donde hablamos de temas relacionados con el mundo tecnológico">
-  <meta name="keywords" content="desarrollo de software, programación, inteligencia artificial">
-  <meta name="author" content="Juan Camilo Castaño">
-  <meta property="og:title" content="Blog - Juan Camilo Castaño | Blog personal">
-  <meta property="og:description"
-    content="Blog personal en donde hablamos de temas relacionados con el mundo tecnológico">
-  <meta property="og:image" content="https://jcastanodev.github.io/assets/profile.jpg">
-  <meta property="og:url" content="https://jcastanodev.github.io/blog/">
-  <meta property="og:type" content="website">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Blog - Juan Camilo Castaño | Blog personal">
-  <meta name="twitter:description"
-    content="Blog personal en donde hablamos de temas relacionados con el mundo tecnológico">
-  <meta name="twitter:image" content="https://jcastanodev.github.io/assets/profile.jpg">
-  <meta name="twitter:creator" content="@jcastanodev">
-  <link rel="shortcut icon" href="../assets/favicon.ico" type="image/x-icon" />
-  <link href="../tailwind.css?v=2" rel="stylesheet" />
+  <title>Blog de jcastanodev: diseño, desarrollo web e IA para negocios</title>
+  <meta name="description" content="Artículos de Juan Camilo Castaño sobre páginas web, WhatsApp, diseño de marca, desarrollo de software e IA para negocios en Colombia." />
+  <meta name="author" content="Juan Camilo Castaño" />
+  <meta property="og:title" content="Blog de jcastanodev: diseño, desarrollo web e IA para negocios" />
+  <meta property="og:description" content="Artículos de Juan Camilo Castaño sobre páginas web, WhatsApp, diseño de marca, desarrollo de software e IA para negocios en Colombia." />
+  <meta property="og:locale" content="es_CO" />
+  <meta property="og:image" content="https://jcastanodev.github.io/assets/profile.jpg" />
+  <meta property="og:url" content="https://jcastanodev.github.io/blog/" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Blog de jcastanodev: diseño, desarrollo web e IA para negocios" />
+  <meta name="twitter:description" content="Artículos de Juan Camilo Castaño sobre páginas web, WhatsApp, diseño de marca, desarrollo de software e IA para negocios en Colombia." />
+  <meta name="twitter:image" content="https://jcastanodev.github.io/assets/profile.jpg" />
+  <meta name="theme-color" content="#141414" />
+  <link rel="canonical" href="https://jcastanodev.github.io/blog/" />
+  <link rel="alternate" hreflang="es" href="https://jcastanodev.github.io/blog/" />
+  <link rel="alternate" hreflang="en" href="https://jcastanodev.github.io/en/blog/" />
+  <link rel="alternate" hreflang="x-default" href="https://jcastanodev.github.io/blog/" />
+  <link rel="shortcut icon" href="/assets/favicon.ico" type="image/x-icon" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fraunces:opsz,wght@9..144,600&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/blog.css?v=1" />
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "Blog", "name": "Blog de jcastanodev: diseño, desarrollo web e IA para negocios", "url": "https://jcastanodev.github.io/blog/", "inLanguage": "es", "author": {"@type": "Person", "name": "Juan Camilo Castaño", "url": "https://jcastanodev.github.io/"}}
+  </script>
 </head>
 
-<body class="flex flex-col w-full h-full overflow-x-auto overflow-y-auto bg-black min-w-80" style="min-width: 310px">
-  <header class="shadow" style="
-        background-image: url('../assets/banner.png');
-        background-size: 650px;
-        background-repeat: repeat;
-      ">
-    <div class="container flex items-center justify-between p-2 mx-auto max-w-7xl">
-      <div class="flex items-center">
-        <a href="https://jcastanodev.github.io/">
-          <img src="../assets/icon.png" alt="icon" class="w-12 p-1 mr-4 bg-white rounded-full" />
-        </a>
-      </div>
-      <div>
-        <select id="language-select"
-          class="px-3 py-2 text-black bg-white rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
-          <option value="en">English</option>
-          <option value="es">Español</option>
-        </select>
-      </div>
+<body>
+  <header class="bar">
+    <div class="wrap">
+      <a class="stamp" href="/">jcastanodev</a>
+      <nav aria-label="Principal">
+        <a href="/blog/">Blog</a>
+        <a href="/en/blog/" hreflang="en" lang="en" aria-label="English version">EN</a>
+        <a class="go" href="https://wa.me/573234889823?text=Hola%20Juan%2C%20lei%20tu%20blog%20y%20quiero%20hablar%20de%20mi%20proyecto" target="_blank" rel="noopener">WhatsApp</a>
+      </nav>
     </div>
   </header>
-  <main class="flex flex-1 w-full p-2">
-    <div class="container flex flex-wrap justify-center w-full mx-auto my-auto max-w-7xl gap-8 pt-4 pb-8">
-      <div class="relative w-full my-auto overflow-hidden rounded-lg bg-white/10">
-        <a href="/blog/offline-calendar.html">
-          <div class="flex-grow"
-            style="background-image: url(../assets/blog/2026-03-06-gemini-react-offline-calendar.png); background-size: cover; background-position: center;">
-            <h1 class="p-4 text-3xl font-bold text-white text-shadow text-shadow-md text-shadow-blue-500">
-              ¿Puede una IA gratuita crear componentes React complejos? Puse a prueba Gemini Code Assist
-            </h1>
-            <div class="px-4 border-b border-white/50" style="padding-top: 5px;">
-              <div class="tooltip">
-                <div class="flex items-center gap-2 text-white/80">
-                  <span class="rounded-md bg-gradient" style="padding: 2px;">
-                    <img src="../assets/icons/ai-layout.png" alt="AI-layout" style="width: 25px;">
-                  </span>
-                  <span data-i18n="ai-badge">Capa</span>
-                </div>
-                <span class="tooltiptext" data-i18n="ai-badge-tooltip">Texto optimizado por AI</span>
-              </div>
-            </div>
-          </div>
-        </a>
-        <div class="p-4">
-          <p class="text-white pb-2">
-            Decidí plantearle a Gemini Code Assist una tarea que normalmente reservaría para herramientas premium:
-            desarrollar un componente React con múltiples requisitos funcionales y técnicos. Este artículo documenta el
-            proceso completo, los aciertos, los errores y las lecciones aprendidas al trabajar con la versión gratuita
-            de la herramienta.
-          </p>
-          <div class="flex">
-            <a href="/blog/offline-calendar.html" class="text-white underline" data-i18n="read-more">Leer más...</a>
-            <div class="flex-grow"></div>
-            <div class="text-white/50">06/03/2026</div>
-          </div>
-        </div>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <span class="kicker">Blog</span>
+        <h1>Blog: diseño, código e IA para tu negocio</h1>
+        <p class="lead">Lo que aprendo diseñando y programando webs, apps y automatizaciones, explicado sin tecnicismos.</p>
+        <ul class="posts">
+          <li class="post-card"><a href="/blog/cuanto-cuesta-una-pagina-web-colombia.html"><span class="tag">Páginas web</span><h2>¿Cuánto cuesta una página web para tu negocio en Colombia?</h2><p>Por qué ves precios tan distintos, las cinco cosas que cambian el valor y cómo pedir una cotización que puedas comparar.</p><time datetime="2026-12-22">22/12/2026</time><span class="more">Leer →</span></a></li>
+          <li class="post-card"><a href="/blog/pagina-web-que-lleva-clientes-a-whatsapp.html"><span class="tag">WhatsApp</span><h2>Cómo hacer que tu página web te traiga clientes por WhatsApp</h2><p>El enlace con mensaje listo, lo que ya hace WhatsApp Business y cuándo vale la pena automatizar más.</p><time datetime="2026-12-22">22/12/2026</time><span class="more">Leer →</span></a></li>
+          <li class="post-card"><a href="/blog/mascota-de-marca-tejon.html"><span class="tag">Diseño de marca</span><h2>Cómo crear la mascota de tu marca: el caso del tejón de jcastanodev</h2><p>Cómo pasé de una idea con cuatro cubos a un tejón de papel que saca tarjetas, y qué te sirve para tu marca.</p><time datetime="2026-12-22">22/12/2026</time><span class="more">Leer →</span></a></li>
+          <li class="post-card"><a href="/blog/offline-calendar.html"><span class="tag">IA y código</span><h2>¿Puede una IA gratuita crear componentes React complejos? Puse a prueba Gemini Code Assist</h2><p>El proceso completo, los aciertos, los errores y las lecciones al construir un calendario offline con la versión gratuita.</p><time datetime="2026-03-06">06/03/2026</time><span class="more">Leer →</span></a></li>
+          <li class="post-card"><a href="/blog/mi-propio-proyecto.html"><span class="tag">Reflexión</span><h2>15 años codificando: ¿Miles de líneas de código y ningún proyecto propio?</h2><p>Una mirada a 15 años escribiendo código, casi siempre para clientes y no para mí.</p><time datetime="2024-11-16">16/11/2024</time><span class="more">Leer →</span></a></li>
+        </ul>
       </div>
-      <div class="relative w-full my-auto overflow-hidden rounded-lg bg-white/10">
-        <a href="/blog/mi-propio-proyecto.html">
-          <div class="flex-grow" style="background-image: url(../assets/blog/2024-11-16-impostor-syndrome.png);">
-            <h1 class="p-4 text-3xl font-bold text-white">
-              15 años codificando: ¿Miles de líneas de código y ningún proyecto propio?
-            </h1>
-            <div class="px-4 border-b border-white/50" style="padding-top: 5px;">
-              <div class="tooltip">
-                <div class="flex items-center gap-2 text-white/80">
-                  <span class="rounded-md bg-gradient" style="padding: 2px;">
-                    <img src="../assets/icons/ai-layout.png" alt="AI-layout" style="width: 25px;">
-                  </span>
-                  <span data-i18n="ai-badge">Capa</span>
-                </div>
-                <span class="tooltiptext" data-i18n="ai-badge-tooltip">Texto optimizado por AI</span>
-              </div>
-            </div>
-          </div>
-        </a>
-        <div class="p-4">
-          <p class="text-white pb-2">Han pasado 15 años desde que escribí mi primera línea de
-            código. Recuerdo que a los 12 años ya estaba fascinado por el mundo de la programación. Todo empezó como un
-            simple interés, pero rápidamente se convirtió en una pasión. Me llevó a estudiar Ingeniería en Sistemas y
-            Computación, donde, incluso antes de graduarme, estaba desarrollando para una compañía.
-          </p>
-          <p class="text-white pb-2">Hoy, 16 de noviembre de 2024, me encuentro reflexionando
-            sobre el trayecto: todas las funciones, las vistas, las clases, las estructuras de datos, los lenguajes, y
-            las incontables herramientas que han pasado por mis manos. A lo largo de estos 15 años, la mayor parte de mi
-            producción de código ha sido para clientes, grandes y pequeños, y no para mí mismo.
-          </p>
-          <div class="flex">
-            <a href="/blog/mi-propio-proyecto.html" class="text-white underline" data-i18n="read-more">Leer más...</a>
-            <div class="flex-grow"></div>
-            <div class="text-white/50">16/11/2024</div>
-          </div>
-        </div>
-      </div>
-    </div>
+    </section>
   </main>
-  <script src="https://cdn.jsdelivr.net/npm/i18next@26/i18next.min.js"></script>
-  <script
-    src="https://cdn.jsdelivr.net/npm/i18next-browser-languagedetector@8/i18nextBrowserLanguageDetector.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/i18next-http-backend@3/i18nextHttpBackend.min.js"></script>
-  <script src="/js/i18n.js"></script>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>© 2026 Juan Camilo Castaño · jcastanodev</span>
+      <nav aria-label="Más del sitio">
+        <a href="/">Inicio</a>
+        <a href="/work/">Experiencia</a>
+        <a href="/blog/">Blog</a>
+        <a href="/en/blog/">English</a>
+      </nav>
+    </div>
+  </footer>
 </body>
 
 </html>
