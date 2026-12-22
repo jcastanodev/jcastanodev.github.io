@@ -4,6 +4,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Intro layout from the first paint, so the surprise hero never jumps from below the fold
+       (was most of the desktop CLS). landing.js takes over; if it never runs, the page unlocks on load. -->
+  <script>
+    (function (r) {
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      r.classList.add('rift', 'in-intro', 'locked');
+      addEventListener('load', function () { if (r.classList.contains('no-js')) r.classList.remove('rift', 'in-intro', 'locked'); });
+    })(document.documentElement);
+  </script>
   <title>Juan Camilo Castaño · Diseño y desarrollo de software para tu negocio | jcastanodev</title>
   <meta name="description" content="Ingeniero de software y diseñador. Webs, apps, plataformas, automatizaciones con IA y experiencias 3D para que tu negocio ahorre trabajo y dinero. Escríbeme por WhatsApp." />
   <meta name="author" content="Juan Camilo Castaño" />
@@ -26,8 +35,9 @@
   <link rel="shortcut icon" href="assets/favicon.ico" type="image/x-icon" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=JetBrains+Mono:wght@400;700&family=Permanent+Marker&family=Space+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/landing.css?v=21" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=JetBrains+Mono:wght@400;700&family=Permanent+Marker&family=Space+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=JetBrains+Mono:wght@400;700&family=Permanent+Marker&family=Space+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet" /></noscript>
+  <link rel="stylesheet" href="css/landing.css?v=22" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -89,8 +99,8 @@
             <button type="button" class="photo photo-stamp" data-depth style="--depth: -8px" data-ficha aria-haspopup="dialog" aria-label="Ver mi ficha" data-ficha-title="Ficha" data-ficha-close="Cerrar">
               <span class="tape" aria-hidden="true"></span>
               <span class="photo-frame">
-                <img src="assets/landing/profile.webp" alt="" width="640" height="640" />
-                <img class="ghost" src="assets/landing/profile.webp" alt="" width="640" height="640" />
+                <img src="assets/landing/profile.webp" srcset="assets/landing/profile-320.webp 320w, assets/landing/profile.webp 640w" sizes="(max-width: 960px) 120px, 168px" alt="" width="640" height="640" />
+                <img class="ghost" src="assets/landing/profile.webp" srcset="assets/landing/profile-320.webp 320w, assets/landing/profile.webp 640w" sizes="(max-width: 960px) 120px, 168px" alt="" width="640" height="640" />
               </span>
               <span class="photo-cap">Juan Camilo Castaño</span>
             </button>
@@ -144,8 +154,8 @@
           <span class="tape t1" aria-hidden="true"></span><span class="tape t2" aria-hidden="true"></span>
           <div class="photo">
             <div class="photo-frame">
-              <img src="assets/landing/profile.webp" alt="Juan Camilo Castaño, ilustrado" width="640" height="640" loading="lazy" />
-              <img class="ghost" src="assets/landing/profile.webp" alt="" width="640" height="640" loading="lazy" />
+              <img src="assets/landing/profile.webp" srcset="assets/landing/profile-320.webp 320w, assets/landing/profile.webp 640w" sizes="(max-width: 600px) 70vw, 420px" alt="Juan Camilo Castaño, ilustrado" width="640" height="640" loading="lazy" />
+              <img class="ghost" src="assets/landing/profile.webp" srcset="assets/landing/profile-320.webp 320w, assets/landing/profile.webp 640w" sizes="(max-width: 600px) 70vw, 420px" alt="" width="640" height="640" loading="lazy" />
             </div>
           </div>
           <dl class="fields"><div><dt>Nombre</dt><dd><strong>Juan Camilo Castaño</strong></dd></div><div><dt>Alias</dt><dd>jcastanodev</dd></div><div><dt>Oficio</dt><dd>Ingeniero de software y diseñador</dd></div><div><dt>Experiencia</dt><dd>8 años en software profesional</dd></div><div><dt>Historial</dt><dd>Ex líder técnico en una fintech de pagos. Full stack senior para una startup de EE. UU.</dd></div><div><dt>Formación</dt><dd>Ingeniero en Sistemas y Computación, Universidad Tecnológica de Pereira</dd></div><div><dt>Hace</dt><dd>Flutter, Laravel, React, AWS, IA, UX/UI, personajes y logos</dd></div><div><dt>Idiomas</dt><dd>Español nativo, inglés B1</dd></div><div><dt>Base</dt><dd>Colombia, trabajo remoto</dd></div></dl>
@@ -192,7 +202,7 @@
       </nav>
     </div>
   </footer>
-  <script src="js/landing.js?v=18"></script>
+  <script src="js/landing.js?v=19"></script>
   <script src="js/badger.js?v=18"></script>
   <script src="js/ficha-pop.js?v=11"></script>
   <script src="js/collage.js?v=3"></script>

@@ -223,7 +223,8 @@
       if (state !== 'whole') return;
       fitHint();
       window.addEventListener('resize', fitHint);
-      if (document.fonts) document.fonts.ready.then(fitHint);
+      // Web fonts load without blocking the first paint, so refit when they arrive.
+      if (document.fonts) { document.fonts.ready.then(fitHint); document.fonts.addEventListener('loadingdone', fitHint); }
       hint.classList.add('calling');
       autoTimer = setTimeout(() => whenVisible(() => { if (state === 'whole') play(true); }), AUTO);
     });
