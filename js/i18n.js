@@ -20,10 +20,15 @@ i18next
   .then(() => {
     updatePageTranslations();
     document.documentElement.lang = i18next.resolvedLanguage;
-    const title = i18next.t('page-title');
-    if (title && title !== 'page-title') document.title = title;
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) metaDesc.setAttribute('content', i18next.t('page-description'));
+    // Only pages that opt in (the CV in /work) take their title and
+    // description from the translation files. The blog keeps its own, so
+    // search engines don't see every blog page titled like the CV.
+    if ('i18nMeta' in document.documentElement.dataset) {
+      const title = i18next.t('page-title');
+      if (title && title !== 'page-title') document.title = title;
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc) metaDesc.setAttribute('content', i18next.t('page-description'));
+    }
   });
 
 function markdownToHtmlForBold(text) {

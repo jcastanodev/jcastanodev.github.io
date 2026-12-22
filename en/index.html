@@ -13,17 +13,17 @@
       addEventListener('load', function () { if (r.classList.contains('no-js')) r.classList.remove('rift', 'in-intro', 'locked'); });
     })(document.documentElement);
   </script>
-  <title>Juan Camilo Castaño · Software design and development for your business | jcastanodev</title>
+  <title>Websites, landing pages and apps for business | jcastanodev</title>
   <meta name="description" content="Software engineer and designer. Websites, apps, platforms, AI automations and 3D experiences so your business saves work and money. Message me on WhatsApp." />
   <meta name="author" content="Juan Camilo Castaño" />
-  <meta property="og:title" content="Juan Camilo Castaño · Software design and development for your business | jcastanodev" />
+  <meta property="og:title" content="Websites, landing pages and apps for business | jcastanodev" />
   <meta property="og:description" content="A website that starts generic and breaks. Design and code so your business does not look like everyone else." />
   <meta property="og:locale" content="en_US" />
   <meta property="og:image" content="https://jcastanodev.github.io/assets/profile.jpg" />
   <meta property="og:url" content="https://jcastanodev.github.io/en/" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Juan Camilo Castaño · Software design and development for your business | jcastanodev" />
+  <meta name="twitter:title" content="Websites, landing pages and apps for business | jcastanodev" />
   <meta name="twitter:description" content="A website that starts generic and breaks. Design and code so your business does not look like everyone else." />
   <meta name="twitter:image" content="https://jcastanodev.github.io/assets/profile.jpg" />
   <meta name="theme-color" content="#141414" />
@@ -38,19 +38,7 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=JetBrains+Mono:wght@400;700&family=Permanent+Marker&family=Space+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="../css/landing.css?v=22" />
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "Juan Camilo Castaño",
-    "alternateName": "jcastanodev",
-    "jobTitle": "Freelance software engineer and designer",
-    "url": "https://jcastanodev.github.io/en/",
-    "image": "https://jcastanodev.github.io/assets/profile.jpg",
-    "address": { "@type": "PostalAddress", "addressCountry": "CO" },
-    "alumniOf": "Universidad Tecnológica de Pereira",
-    "knowsAbout": ["Flutter", "Laravel", "React", "AWS", "UX/UI", "Three.js"],
-    "sameAs": ["https://www.linkedin.com/in/jcastanodev", "https://github.com/jcastanodev"]
-  }
+  {"@context":"https://schema.org","@graph":[{"@type":"Person","name":"Juan Camilo Castaño","alternateName":"jcastanodev","jobTitle":"Freelance software engineer and designer","url":"https://jcastanodev.github.io/en/","image":"https://jcastanodev.github.io/assets/profile.jpg","address":{"@type":"PostalAddress","addressCountry":"CO"},"alumniOf":"Universidad Tecnológica de Pereira","knowsAbout":["Flutter","Laravel","React","AWS","UX/UI","Three.js"],"sameAs":["https://www.linkedin.com/in/jcastanodev","https://github.com/jcastanodev"],"@id":"https://jcastanodev.github.io/#person"},{"@type":"ProfessionalService","@id":"https://jcastanodev.github.io/#service","name":"jcastanodev","url":"https://jcastanodev.github.io/en/","description":"Design and development of websites, apps, platforms, AI automations, brand identity and 3D experiences for businesses.","image":"https://jcastanodev.github.io/assets/profile.jpg","telephone":"+573234889823","email":"jcastanodev@gmail.com","areaServed":{"@type":"Country","name":"Colombia"},"address":{"@type":"PostalAddress","addressCountry":"CO"},"founder":{"@id":"https://jcastanodev.github.io/#person"},"knowsLanguage":["es","en"],"serviceType":["Website design","Landing pages","Android and iOS apps","Dashboards and platforms","AI agents","Stores and catalogs","Identity and logos","Characters","3D and motion"]}]}
   </script>
 </head>
 
@@ -74,7 +62,7 @@
     <section class="intro" data-intro aria-label="Did you see that?">
       <p class="sr">The page starts as a generic website and, as you scroll, it breaks to show the real one.</p>
       <div class="stage">
-        <div class="gen" aria-hidden="true">
+        <div class="gen" aria-hidden="true" data-nosnippet>
           <div class="gen-nav"><span class="gen-logo">MyCompany</span><span class="gen-links"><span>Home</span><span>Services</span><span>About</span><span>Contact</span></span><span class="gen-btn">Get started</span></div>
           <div class="gen-hero">
             <span class="gen-badge">✨ Powered by AI</span>
@@ -108,7 +96,7 @@
 
         <div class="shards" aria-hidden="true"></div>
         <svg class="cracks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
-        <p class="hint" aria-hidden="true">something is off… keep scrolling ↓</p>
+        <p class="hint" aria-hidden="true" data-nosnippet>something is off… keep scrolling ↓</p>
       </div>
     </section>
 
