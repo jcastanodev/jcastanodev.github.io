@@ -1,5 +1,28 @@
 [
   {
+    "imagen": "/assets/collage/ctd-reservas.webp",
+    "ancho": 900,
+    "alto": 744,
+    "de": "nuestro",
+    "titulo": {
+      "es": "Reservas de canchas en CTD Santa Rosa",
+      "en": "Pitch booking for CTD Santa Rosa"
+    },
+    "nota": {
+      "es": "Sistema de agendas para canchas de fútbol: eliges una en el mapa 3D, ves las horas libres y reservas en un minuto.",
+      "en": "A booking system for football pitches: pick one on the 3D map, see the free hours and book in a minute."
+    },
+    "enlaces": [
+      {
+        "url": "https://ctd.trepidantes.com/",
+        "texto": {
+          "es": "Visitar →",
+          "en": "Visit →"
+        }
+      }
+    ]
+  },
+  {
     "imagen": "/assets/collage/fluidos.webp",
     "ancho": 900,
     "alto": 780,
