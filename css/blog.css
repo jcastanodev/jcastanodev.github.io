@@ -82,7 +82,7 @@ th { background: var(--yellow); font-family: var(--block); font-weight: 400; }
 figure { margin: 28px 0; }
 figcaption { font-family: var(--mono); font-size: 0.8rem; color: var(--ink-2); margin-top: 8px; }
 .sources { font-size: 0.9rem; color: var(--ink-2); border-top: 2px dashed var(--ink-2); margin-top: 48px; padding-top: 16px; }
-.sources li { word-break: break-word; }
+.sources li { overflow-wrap: anywhere; }
 .ai { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-2); }
 
 .cta-box { background: var(--ink); color: var(--paper); padding: 28px; margin: 48px 0; box-shadow: 8px 8px 0 var(--pink); }

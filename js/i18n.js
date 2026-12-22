@@ -23,7 +23,7 @@ i18next
     // Only pages that opt in (the CV in /work) take their title and
     // description from the translation files. The blog keeps its own, so
     // search engines don't see every blog page titled like the CV.
-    if (document.documentElement.hasAttribute('data-i18n-meta')) {
+    if ('i18nMeta' in document.documentElement.dataset) {
       const title = i18next.t('page-title');
       if (title && title !== 'page-title') document.title = title;
       const metaDesc = document.querySelector('meta[name="description"]');
