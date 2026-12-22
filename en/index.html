@@ -4,6 +4,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Intro layout from the first paint, so the surprise hero never jumps from below the fold
+       (was most of the desktop CLS). landing.js takes over; if it never runs, the page unlocks on load. -->
+  <script>
+    (function (r) {
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      r.classList.add('rift', 'in-intro', 'locked');
+      addEventListener('load', function () { if (r.classList.contains('no-js')) r.classList.remove('rift', 'in-intro', 'locked'); });
+    })(document.documentElement);
+  </script>
   <title>Websites, landing pages and apps for business | jcastanodev</title>
   <meta name="description" content="Software engineer and designer. Websites, apps, platforms, AI automations and 3D experiences so your business saves work and money. Message me on WhatsApp." />
   <meta name="author" content="Juan Camilo Castaño" />
@@ -25,8 +34,9 @@
   <link rel="shortcut icon" href="../assets/favicon.ico" type="image/x-icon" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=JetBrains+Mono:wght@400;700&family=Permanent+Marker&family=Space+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../css/landing.css?v=21" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=JetBrains+Mono:wght@400;700&family=Permanent+Marker&family=Space+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=JetBrains+Mono:wght@400;700&family=Permanent+Marker&family=Space+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet" /></noscript>
+  <link rel="stylesheet" href="../css/landing.css?v=22" />
   <script type="application/ld+json">
   {"@context":"https://schema.org","@graph":[{"@type":"Person","name":"Juan Camilo Castaño","alternateName":"jcastanodev","jobTitle":"Freelance software engineer and designer","url":"https://jcastanodev.github.io/en/","image":"https://jcastanodev.github.io/assets/profile.jpg","address":{"@type":"PostalAddress","addressCountry":"CO"},"alumniOf":"Universidad Tecnológica de Pereira","knowsAbout":["Flutter","Laravel","React","AWS","UX/UI","Three.js"],"sameAs":["https://www.linkedin.com/in/jcastanodev","https://github.com/jcastanodev"],"@id":"https://jcastanodev.github.io/#person"},{"@type":"ProfessionalService","@id":"https://jcastanodev.github.io/#service","name":"jcastanodev","url":"https://jcastanodev.github.io/en/","description":"Design and development of websites, apps, platforms, AI automations, brand identity and 3D experiences for businesses.","image":"https://jcastanodev.github.io/assets/profile.jpg","telephone":"+573234889823","email":"jcastanodev@gmail.com","areaServed":{"@type":"Country","name":"Colombia"},"address":{"@type":"PostalAddress","addressCountry":"CO"},"founder":{"@id":"https://jcastanodev.github.io/#person"},"knowsLanguage":["es","en"],"serviceType":["Website design","Landing pages","Android and iOS apps","Dashboards and platforms","AI agents","Stores and catalogs","Identity and logos","Characters","3D and motion"]}]}
   </script>
@@ -76,8 +86,8 @@
             <button type="button" class="photo photo-stamp" data-depth style="--depth: -8px" data-ficha aria-haspopup="dialog" aria-label="See my profile card" data-ficha-title="Profile card" data-ficha-close="Close">
               <span class="tape" aria-hidden="true"></span>
               <span class="photo-frame">
-                <img src="../assets/landing/profile.webp" alt="" width="640" height="640" />
-                <img class="ghost" src="../assets/landing/profile.webp" alt="" width="640" height="640" />
+                <img src="../assets/landing/profile.webp" srcset="../assets/landing/profile-320.webp 320w, ../assets/landing/profile.webp 640w" sizes="(max-width: 960px) 120px, 168px" alt="" width="640" height="640" />
+                <img class="ghost" src="../assets/landing/profile.webp" srcset="../assets/landing/profile-320.webp 320w, ../assets/landing/profile.webp 640w" sizes="(max-width: 960px) 120px, 168px" alt="" width="640" height="640" />
               </span>
               <span class="photo-cap">Juan Camilo Castaño</span>
             </button>
@@ -131,8 +141,8 @@
           <span class="tape t1" aria-hidden="true"></span><span class="tape t2" aria-hidden="true"></span>
           <div class="photo">
             <div class="photo-frame">
-              <img src="../assets/landing/profile.webp" alt="Juan Camilo Castaño, illustrated" width="640" height="640" loading="lazy" />
-              <img class="ghost" src="../assets/landing/profile.webp" alt="" width="640" height="640" loading="lazy" />
+              <img src="../assets/landing/profile.webp" srcset="../assets/landing/profile-320.webp 320w, ../assets/landing/profile.webp 640w" sizes="(max-width: 600px) 70vw, 420px" alt="Juan Camilo Castaño, illustrated" width="640" height="640" loading="lazy" />
+              <img class="ghost" src="../assets/landing/profile.webp" srcset="../assets/landing/profile-320.webp 320w, ../assets/landing/profile.webp 640w" sizes="(max-width: 600px) 70vw, 420px" alt="" width="640" height="640" loading="lazy" />
             </div>
           </div>
           <dl class="fields"><div><dt>Name</dt><dd><strong>Juan Camilo Castaño</strong></dd></div><div><dt>Alias</dt><dd>jcastanodev</dd></div><div><dt>Trade</dt><dd>Software engineer and designer</dd></div><div><dt>Experience</dt><dd>8 years in professional software</dd></div><div><dt>Record</dt><dd>Former tech lead at a payments fintech. Senior full stack for a US startup.</dd></div><div><dt>Education</dt><dd>Systems and Computer Engineer, Universidad Tecnológica de Pereira</dd></div><div><dt>Does</dt><dd>Flutter, Laravel, React, AWS, AI, UX/UI, characters and logos</dd></div><div><dt>Languages</dt><dd>Native Spanish, English B1</dd></div><div><dt>Base</dt><dd>Colombia, remote work</dd></div></dl>
@@ -179,7 +189,7 @@
       </nav>
     </div>
   </footer>
-  <script src="../js/landing.js?v=18"></script>
+  <script src="../js/landing.js?v=19"></script>
   <script src="../js/badger.js?v=18"></script>
   <script src="../js/ficha-pop.js?v=11"></script>
   <script src="../js/collage.js?v=3"></script>
