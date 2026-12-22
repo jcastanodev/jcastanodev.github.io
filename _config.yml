@@ -1,0 +1,11 @@
+# GitHub Pages builds this site with Jekyll. These paths are source files,
+# notes or templates that must not be published as pages (the Docusaurus
+# starter, for example, was being rendered as lorem ipsum posts).
+exclude:
+  - docusaurus/
+  - docs/
+  - node_modules/
+  - package.json
+  - package-lock.json
+  - README.md
+  - CLAUDE.md
