@@ -23,6 +23,73 @@
     ]
   },
   {
+    "imagen": "/assets/collage/rodando-eje-cafetero.webp",
+    "ancho": 900,
+    "alto": 946,
+    "de": "nuestro",
+    "titulo": {
+      "es": "Rodando por el Eje Cafetero",
+      "en": "Rodando por el Eje Cafetero"
+    },
+    "nota": {
+      "es": "Guía web de turismo cinematográfico: mapas, rutas y lugares donde se grabaron películas y novelas. Yo programé la web.",
+      "en": "A web guide to film tourism in Colombia's coffee region: maps, routes and places where films and soaps were shot. I built the website."
+    },
+    "credito": "La Caja Cine Club y La Falla Destino Fílmico (contenido)",
+    "enlaces": [
+      {
+        "url": "https://lafalla.co/rodandoporeleje/",
+        "texto": {
+          "es": "Visitar →",
+          "en": "Visit →"
+        }
+      }
+    ]
+  },
+  {
+    "imagen": "/assets/collage/minidiscos.webp",
+    "ancho": 900,
+    "alto": 822,
+    "de": "nuestro",
+    "titulo": {
+      "es": "MiniDiscos personalizados",
+      "en": "Custom MiniDiscs"
+    },
+    "nota": {
+      "es": "Subes tu foto, ves cómo queda en el disco y haces el pedido por WhatsApp.",
+      "en": "Upload your photo, see it on the disc and order through WhatsApp."
+    },
+    "enlaces": [
+      {
+        "url": "https://desarrollodesoftwarepereira.github.io/",
+        "texto": {
+          "es": "Visitar →",
+          "en": "Visit →"
+        }
+      }
+    ]
+  },
+  {
+    "imagen": "/assets/collage/adg-one.webp",
+    "ancho": 900,
+    "alto": 831,
+    "de": "nuestro",
+    "titulo": "A.D.G One Oficial",
+    "nota": {
+      "es": "Web de un artista de hip hop, con galería, videos e historia.",
+      "en": "Website for a hip hop artist, with gallery, videos and story."
+    },
+    "enlaces": [
+      {
+        "url": "https://adgoneoficial.github.io/",
+        "texto": {
+          "es": "Visitar →",
+          "en": "Visit →"
+        }
+      }
+    ]
+  },
+  {
     "imagen": "/assets/collage/fluidos.webp",
     "ancho": 900,
     "alto": 780,

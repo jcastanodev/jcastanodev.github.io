@@ -37,7 +37,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=JetBrains+Mono:wght@400;700&family=Permanent+Marker&family=Space+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=JetBrains+Mono:wght@400;700&family=Permanent+Marker&family=Space+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet" /></noscript>
-  <link rel="stylesheet" href="css/landing.css?v=22" />
+  <link rel="stylesheet" href="css/landing.css?v=23" />
   <script type="application/ld+json">
   {"@context":"https://schema.org","@graph":[{"@type":"Person","name":"Juan Camilo Castaño","alternateName":"jcastanodev","jobTitle":"Ingeniero de software y diseñador freelance","url":"https://jcastanodev.github.io/","image":"https://jcastanodev.github.io/assets/profile.jpg","address":{"@type":"PostalAddress","addressCountry":"CO"},"alumniOf":"Universidad Tecnológica de Pereira","knowsAbout":["Flutter","Laravel","React","AWS","UX/UI","Three.js"],"sameAs":["https://www.linkedin.com/in/jcastanodev","https://github.com/jcastanodev"],"@id":"https://jcastanodev.github.io/#person"},{"@type":"ProfessionalService","@id":"https://jcastanodev.github.io/#service","name":"jcastanodev","url":"https://jcastanodev.github.io/","description":"Diseño y desarrollo de webs, apps, plataformas, automatizaciones con IA, identidad de marca y experiencias 3D para negocios.","image":"https://jcastanodev.github.io/assets/profile.jpg","telephone":"+573234889823","email":"jcastanodev@gmail.com","areaServed":{"@type":"Country","name":"Colombia"},"address":{"@type":"PostalAddress","addressCountry":"CO"},"founder":{"@id":"https://jcastanodev.github.io/#person"},"knowsLanguage":["es","en"],"serviceType":["Diseño de páginas web","Landing pages","Apps Android e iOS","Paneles y plataformas","Agentes de IA","Tiendas y catálogos","Identidad y logos","Personajes","3D y motion"]}]}
   </script>
@@ -64,13 +64,13 @@
       <p class="sr">La página empieza como una web genérica y, al bajar, se rompe para mostrar la de verdad.</p>
       <div class="stage">
         <div class="gen" aria-hidden="true" data-nosnippet>
-          <div class="gen-nav"><span class="gen-logo">MiEmpresa</span><span class="gen-links"><span>Inicio</span><span>Servicios</span><span>Nosotros</span><span>Contacto</span></span><span class="gen-btn">Comenzar</span></div>
+          <div class="gen-nav"><span class="gen-logo">jcastanodev</span><span class="gen-links"><a href="#servicios" tabindex="-1">Servicios</a><a href="#proyectos" tabindex="-1">Proyectos</a><a href="/work/" tabindex="-1">Experiencia</a><a href="#contacto" tabindex="-1">Contacto</a></span><a class="gen-btn" href="https://wa.me/573234889823?text=Hola%20Juan%2C%20vi%20tu%20web%20y%20quiero%20hablar%20de%20mi%20proyecto" tabindex="-1" target="_blank" rel="noopener">WhatsApp</a></div>
           <div class="gen-hero">
-            <span class="gen-badge">✨ Impulsado por IA</span>
-            <p class="gen-title">Soluciones digitales <em>innovadoras</em> para impulsar tu negocio</p>
-            <p class="gen-sub">Transformamos tus ideas en experiencias digitales de alto impacto con tecnología de vanguardia.</p>
-            <div class="gen-ctas"><span class="gen-btn">Comenzar ahora</span><span class="gen-btn ghost">Saber más</span></div>
-            <div class="gen-cards"><div class="gen-card"><i></i><b>Rápido</b><span>Resultados en tiempo récord.</span></div><div class="gen-card"><i></i><b>Seguro</b><span>Tecnología confiable.</span></div><div class="gen-card"><i></i><b>Escalable</b><span>Crece con tu negocio.</span></div></div>
+            <span class="gen-badge">Juan Camilo Castaño · Pereira, Colombia</span>
+            <p class="gen-title">Landing pages, webs y apps <em>para tu negocio</em></p>
+            <p class="gen-sub">Soy ingeniero de software y diseñador. Construyo páginas, apps y plataformas que llevan a tus clientes directo a WhatsApp.</p>
+            <div class="gen-ctas"><a class="gen-btn" href="https://wa.me/573234889823?text=Hola%20Juan%2C%20vi%20tu%20web%20y%20quiero%20hablar%20de%20mi%20proyecto" tabindex="-1" target="_blank" rel="noopener">Escríbeme por WhatsApp</a><a class="gen-btn ghost" href="#proyectos" tabindex="-1">Ver proyectos</a></div>
+            <div class="gen-cards"><div class="gen-card"><i></i><b>8 años de experiencia</b><span>Fui líder técnico en una fintech de pagos.</span></div><div class="gen-card"><i></i><b>Diseño y código</b><span>Flutter, Laravel, React, AWS e IA.</span></div><div class="gen-card"><i></i><b>Precio claro</b><span>Alcance, tiempos y costo por escrito.</span></div></div>
           </div>
         </div>
 
@@ -112,7 +112,7 @@
     </section>
 
     <!-- Estilo neón 3D (Three.js, carga diferida) -->
-    <section class="build" data-3d data-src="js/landing-3d.js" aria-labelledby="build-t">
+    <section class="build" id="servicios" data-3d data-src="js/landing-3d.js" aria-labelledby="build-t">
       <div class="fallback" aria-hidden="true"><span style="left:62%;top:18%;width:90px;height:90px;--r:20deg;--d:18px"></span><span style="left:78%;top:52%;width:60px;height:60px;--r:45deg;--d:-24px"></span><span style="left:58%;top:66%;width:120px;height:120px;--r:10deg;--d:30px"></span><span style="left:86%;top:24%;width:40px;height:40px;--r:70deg;--d:-14px"></span><span style="left:70%;top:80%;width:50px;height:50px;--r:30deg;--d:20px"></span></div>
       <div class="wrap">
         <span class="kicker">Lo que podemos construir</span>
@@ -154,7 +154,7 @@
     </section>
 
     <!-- Estilo editorial -->
-    <section class="recursos" aria-labelledby="rec-t">
+    <section class="recursos" id="proyectos" aria-labelledby="rec-t">
       <div class="wrap">
         <span class="kicker">Collage</span>
         <h2 id="rec-t">Lo que hacemos y lo que vemos por ahí.</h2>
@@ -164,7 +164,7 @@
       </div>
     </section>
 
-    <section class="contact" aria-labelledby="contact-t">
+    <section class="contact" id="contacto" aria-labelledby="contact-t">
       <div class="wrap">
         <h2 id="contact-t" class="ransom"><span class="sr">¿Te animas?</span><span aria-hidden="true"><span class="w"><span class="l l2">¿TE</span></span><span class="w"><span class="l l4">ANIMAS?</span></span></span></h2>
         <p>Cuéntame qué hace tu negocio y te decimos cómo podemos ahorrarte trabajo y dinero. Sin compromiso.</p>
@@ -190,7 +190,7 @@
       </nav>
     </div>
   </footer>
-  <script src="js/landing.js?v=19"></script>
+  <script src="js/landing.js?v=20"></script>
   <script src="js/badger.js?v=18"></script>
   <script src="js/ficha-pop.js?v=11"></script>
   <script src="js/collage.js?v=3"></script>

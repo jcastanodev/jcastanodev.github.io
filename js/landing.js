@@ -88,12 +88,13 @@
     // state: 'whole' (generic page), 'play' (animating), 'broken' (surprise).
     const NEED = 320;          // how much scroll it takes to start
     const PEEK = 0.4;          // how far the glitch grows while pushing
-    const DUR = 1500;          // length of the break, in ms
+    const DUR = 1200;          // length of the break, in ms
+    const INTRO = 3000;        // from opening the page to the finished break, in ms
     let state = 'whole';
     let push = 0; let lastPush = 0; let dir = 1;
     let g = 0; let b = 0; let loop = 0;
     const hint = stage.querySelector('.hint');
-    const AUTO = 7000;         // breaks by itself: 5s growing + 2s waiting, shaking (see .hint.calling)
+    const AUTO = INTRO - DUR;  // breaks by itself, with the hint shaking until then (see .hint.calling)
     let autoTimer = 0;
     let lastWheel = 0; let movingWheel = 0; let swallow = false;
 
@@ -209,7 +210,7 @@
     if (window.scrollY > 1 || location.hash === '#sorpresa') { g = 1; b = 1; paint(); settle('broken'); }
     else { paint(); settle('whole'); }
 
-    // Left alone, the hint shakes its way to the centre and the page breaks.
+    // Left alone, the hint grows and shakes in place and the page breaks.
     // Only on the first visit to the intro, and only while the tab is visible.
     const whenVisible = (fn) => {
       if (!document.hidden) { fn(); return; }
@@ -233,6 +234,16 @@
     document.querySelectorAll('a[href="#sorpresa"]').forEach((a) => a.addEventListener('click', (e) => {
       e.preventDefault();
       if (state === 'whole') play(true);
+    }));
+
+    // Links inside the generic page that point to a section: break it first,
+    // since the page is locked until then, and jump once it is broken.
+    gen.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (state !== 'whole') return;
+      play(true);
+      const target = document.querySelector(a.hash);
+      setTimeout(() => { swallow = false; if (target) target.scrollIntoView(); }, DUR + 60);
     }));
   }
 
