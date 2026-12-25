@@ -228,6 +228,14 @@ section {
   box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
 }
 
+.gen a {
+  text-decoration: none;
+}
+
+.gen-links a:hover {
+  color: #1f2340;
+}
+
 .gen-btn.ghost {
   background: #fff;
   color: #1f2340;
@@ -794,6 +802,8 @@ section {
   font-family: var(--mono);
   font-size: 0.85rem;
   color: #1f2340;
+  width: max-content;
+  max-width: 88vw;
   background: rgba(255, 255, 255, 0.85);
   padding: 6px 12px;
   border-radius: 999px;
@@ -811,22 +821,22 @@ section {
   94% { translate: 0 0; }
 }
 
-/* On load: grows towards the centre (5s) and waits there until the page
-   breaks by itself (AUTO in js/landing.js), shaking all the way through.
-   Growing uses translate + scale and shaking uses rotate + transform, so both
-   run at once; transform sits inside the scale, so the shake grows with it. */
+/* On load: grows in place, shaking, until the page breaks by itself (AUTO in
+   js/landing.js). It stays at the bottom so it never covers the real data.
+   Growing uses scale and shaking uses rotate + transform, so both run at
+   once; transform sits inside the scale, so the shake grows with it. */
 .rift .hint.calling {
   transform: none;
   translate: -50% 0;
   animation:
-    hint-grow 5s ease-in-out forwards,
+    hint-grow 1.4s ease-in-out forwards,
     hint-shake 0.6s linear infinite;
 }
 
 @keyframes hint-grow {
   to {
-    translate: -50% calc(-50svh + 18px + 50%);
-    scale: var(--big, 1);
+    translate: -50% -10px;
+    scale: min(var(--big, 1), 1.35);
     background: #fff;
     box-shadow: 0 6px 24px rgba(31, 35, 64, 0.25);
   }
