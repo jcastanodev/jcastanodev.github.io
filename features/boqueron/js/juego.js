@@ -210,7 +210,7 @@ function paso(dt) {
     pinMejor();
   } else if (E.modo === 'juego' && E.valida && muestras) muestreaVuelta();
   if (ev.mitad != null) { E.parcial = ev.mitad; if (E.modo === 'juego') { pinMejor(); avisa(`Mitad ${fmtRes(ev.mitad)}`); } }
-  if (E.modo === 'juego') { const sv = vuelta(E.s); for (const [s, t] of [[TUNEL[0] - 25, 'Al túnel'], [LAZO[0] - 5, '¡El helicoidal!'], [ALTO - 6, 'alto'], [LARGO - 420, 'La Romelia']]) if (sv > s && sv < s + 60 && !E.visto[t]) { E.visto[t] = 1; avisa(t); } }
+  if (E.modo === 'juego') { const sv = vuelta(E.s); for (const [s, t] of [[TUNEL[0] - 25, 'Al túnel'], [LAZO[0] - 5, '¡El helicoidal!'], [ALTO - 6, 'El alto'], [LARGO - 420, 'La Romelia']]) if (sv > s && sv < s + 60 && !E.visto[t]) { E.visto[t] = 1; avisa(t); } }
 }
 let tCh = 0; function choque(t) { const n = performance.now(); if (E.modo !== 'juego' || n - tCh < 700) return; tCh = n; E.golpes++; avisa(t); }
 
