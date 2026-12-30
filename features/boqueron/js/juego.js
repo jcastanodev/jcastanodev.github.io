@@ -1,0 +1,148 @@
+import * as THREE from 'three';
+import { crearMundo, via, punto, trazo, suelo, vuelta, dist, LARGO, META, SALIDA, ALTO, LAZO, TUNEL, ANCHO } from './mundo.js';
+import { crearMoto, crearVehiculo } from './vehiculos.js';
+import { crearLuces } from './luces.js';
+import { TRAMOS, LAMPARAS } from '../tramos/index.js';
+
+const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), sua = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
+const tactil = matchMedia('(pointer:coarse)').matches, movil = tactil || innerWidth < 700;
+document.body.classList.toggle('tactil', tactil); if (tactil) $('ayuda').textContent = 'Flechas a la izquierda para girar, gas y freno a la derecha. Arrastra la pantalla para mirar alrededor.';
+let ren; try { ren = new THREE.WebGLRenderer({ canvas: $('vista'), antialias: true, powerPreference: 'high-performance' }); } catch (e) { $('inicio').querySelector('p').textContent = 'Este navegador no pudo abrir los gráficos 3D. Prueba con Chrome, Edge o Safari actualizado.'; throw e; }
+ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap; ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.02;
+let calidad = Math.min(devicePixelRatio, movil ? 1.5 : 2);
+const esc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(62, 1, .12, 9000), mundo = crearMundo(esc, movil), moto = crearMoto(); esc.add(moto.raiz);
+const talla = () => { ren.setPixelRatio(calidad); ren.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; talla(); addEventListener('resize', talla);
+
+// ---- tráfico, todo en el sentido de subida
+const COL = [0xe9e6dc, 0x27598c, 0x8c1f1a, 0x4a4d50, 0x2b6e52, 0xb9bcbe], MUL = [0xb3271e, 0x1f4f86, 0xd9a521], CLASE = ['mula', 'carro', 'bus', 'carro', 'carro', 'mula', 'carro'];
+const TR = Array.from({ length: 24 }, (_, i) => { const t = CLASE[i % 7], v = crearVehiculo(t, t === 'mula' ? MUL[i % 3] : t === 'bus' ? 0x1d7a4a : COL[i % 6]); esc.add(v.g); return { ...v, t }; });
+const ponTrafico = () => TR.forEach((v, i) => { v.s = vuelta(300 + i * (LARGO - 420) / TR.length + (i % 3) * 30); v.carril = v.t === 'carro' ? (i % 2 ? 1.9 : -1.9) : -1.9; v.d = v.carril; v.v0 = v.v = v.t === 'mula' ? 7.5 : v.t === 'bus' ? 10 : 13; v.golpe = 0; });
+function trafico(dt) { for (const v of TR) { let q = Math.min(v.v0, Math.sqrt(3.2 / (Math.abs(via(v.s + 12).k) + 1e-4))); for (const o of TR) if (o !== v && o.carril === v.carril) { const e = dist(o.s, v.s) - (o.l + v.l) / 2; if (e > -2 && e < 14) q = Math.min(q, o.v * (e < 6 ? .8 : 1)); } v.v = sua(v.v, q, 1.6, dt); } }
+
+// ---- hora del día: la del dispositivo, o la que elija el jugador
+const lamparas = []; for (const l of LAMPARAS) for (let s = l.desde; s <= l.hasta; s += l.cada) { const p = punto(s, l.lado * 6.3, 0); lamparas.push({ x: p.x, y: p.y, z: p.z, r: via(s).r, lado: l.lado }); }
+const luces = crearLuces({ escena: esc, ren, mundo, moto, trafico: TR, lamparas, movil });
+let horaFija = null; const horaReal = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; };
+const fmtHora = h => { const m = Math.floor(h * 60 + 1e-6) % 1440, H = m / 60 | 0; return `${H % 12 || 12}:${String(m % 60).padStart(2, '0')} ${H < 12 ? 'a. m.' : 'p. m.'}`; };
+function ponHora() { const h = horaFija ?? horaReal(); luces.pon(h); $('hTxt').textContent = fmtHora(h); $('hSub').textContent = horaFija === null ? 'Hora real' : 'Hora elegida'; if (horaFija === null) $('hRan').value = Math.round(h * 60); $('hRan').setAttribute('aria-valuetext', fmtHora(h)); }
+$('reloj').addEventListener('click', e => { const p = $('hPan'); p.hidden = !p.hidden; $('reloj').setAttribute('aria-expanded', !p.hidden); e.currentTarget.blur(); });
+$('hRan').addEventListener('input', e => { horaFija = e.target.value / 60; ponHora(); });
+for (const b of document.querySelectorAll('[data-h]')) b.addEventListener('click', () => { horaFija = b.dataset.h === '' ? null : +b.dataset.h; ponHora(); $('hRan').value = Math.round((horaFija ?? horaReal()) * 60); b.blur(); });
+ponHora(); setInterval(() => { if (horaFija === null) ponHora(); }, 10000);
+
+// ---- estado
+const E = { modo: 'inicio', s: SALIDA, d: -1.8, v: 0, a: 0, giro: 0, inc: 0, t: 0, golpes: 0, cam: 0, sac: 0, vu: 0, parcial: 0, ultima: 0, valida: false }; let mejor = null; try { mejor = +localStorage.getItem('boqueron-circuito-v1') || null; } catch { }
+const fmt = t => `${t / 60 | 0}:${(t % 60).toFixed(1).padStart(4, '0')}`;
+const pinMejor = () => $('mejor').textContent = [E.modo === 'juego' && E.valida ? `Vuelta ${E.vu}` : '', E.parcial ? `Subida ${fmt(E.parcial)}` : '', E.ultima ? `Última ${fmt(E.ultima)}` : '', mejor ? `Mejor ${fmt(mejor)}` : ''].filter(Boolean).join(', ');
+$('tramo').innerHTML = TRAMOS.map(t => `<option value="${t.id}">${t.nombre}</option>`).join('');
+const tramo = () => TRAMOS.find(t => t.id === $('tramo').value) || TRAMOS[0];
+function reinicia(auto) { const s0 = tramo().s; Object.assign(E, { modo: auto ? 'auto' : 'juego', s: s0, d: -1.8, v: auto ? 14 : 0, a: 0, giro: 0, inc: 0, t: 0, golpes: 0, sac: 0, vu: Math.floor((s0 - META) / LARGO) + 1, valida: false, parcial: 0, ultima: 0, corte: true, visto: {}, cam: E.cam === 3 ? 0 : E.cam }); V.yaw = V.pit = 0; V.zoom = 1; $('tF').textContent = 'Freno'; $('tG').textContent = 'Gas'; ponTrafico(); for (const v of TR) if (Math.abs(dist(v.s, s0)) < 45) v.s = vuelta(v.s + 90); $('inicio').hidden = true; $('hud').hidden = false; document.body.classList.add('jugando'); pinMejor(); if (!auto) avisa(tramo().nombre); }
+let tAviso; function avisa(t) { $('aviso').textContent = t; $('aviso').style.opacity = 1; clearTimeout(tAviso); tAviso = setTimeout(() => $('aviso').style.opacity = 0, 1500); }
+
+// ---- controles
+const T = {}; const M = { ArrowLeft: 'i', a: 'i', ArrowRight: 'd', d: 'd', ArrowUp: 'g', w: 'g', ArrowDown: 'f', s: 'f', ' ': 'f', q: 'baja', e: 'sube', Shift: 'r' };
+const tecla = (e, on) => { const k = M[e.key] || M[e.key.toLowerCase()]; if (k) { T[k] = on; if (E.modo !== 'inicio') e.preventDefault(); } };
+addEventListener('keyup', e => tecla(e, false)); addEventListener('blur', () => { for (const k in T) T[k] = false; });
+addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || /INPUT|SELECT/.test(e.target.tagName)) return; tecla(e, true); if (e.repeat || E.modo === 'inicio') return; const k = e.key.toLowerCase(); if (k === 'c') camara(); if (k === 'h') limpio(); if (k === 'r') reinicia(); });
+for (const [id, k] of [['tI', 'i'], ['tD', 'd'], ['tG', 'g'], ['tF', 'f']]) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); T[k] = true; }); for (const x of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(x, () => T[k] = false); }
+const CAMS = ['Persecución', 'Casco', 'Dron', 'Libre']; const camara = () => { E.cam = (E.cam + 1) % 4; E.corte = true; V.yaw = V.pit = 0; V.zoom = 1; if (E.cam === 3) entraLibre(); $('tF').textContent = E.cam === 3 ? 'Atrás' : 'Freno'; $('tG').textContent = E.cam === 3 ? 'Avanza' : 'Gas'; avisa(CAMS[E.cam]); }; const limpio = () => { const l = document.body.classList.toggle('limpio'); if (l) avisa('Toca la pantalla para volver'); };
+// ---- mirar alrededor: mantener presionado y arrastrar. En la cámara Libre además se vuela y el juego queda en pausa.
+const V = { baseC: new THREE.Vector3(), yaw: 0, pit: 0, zoom: 1, id: null, x: 0, y: 0, mov: 0, t: 0, base: new THREE.Vector3(), hay: false, pos: new THREE.Vector3(), ry: 0, rp: 0 }, vista = $('vista');
+function entraLibre() { V.pos.copy(cam.position); const d = cam.getWorldDirection(new THREE.Vector3()); V.ry = Math.atan2(-d.x, -d.z); V.rp = Math.asin(clamp(d.y, -1, 1)); }
+vista.addEventListener('pointerdown', e => { if (V.id !== null) return; V.id = e.pointerId; V.x = e.clientX; V.y = e.clientY; V.mov = 0; try { vista.setPointerCapture(e.pointerId); } catch { } vista.style.cursor = 'grabbing'; });
+vista.addEventListener('pointermove', e => { if (e.pointerId !== V.id || E.modo === 'inicio') return; const dx = e.clientX - V.x, dy = e.clientY - V.y; V.x = e.clientX; V.y = e.clientY; V.mov += Math.abs(dx) + Math.abs(dy); const k = 3.4 / Math.max(500, innerHeight) * V.zoom; if (E.cam === 3) { V.ry += dx * k; V.rp = clamp(V.rp + dy * k, -1.5, 1.5); } else { V.yaw -= dx * k * 1.3; V.pit = clamp(V.pit - dy * k, -1.35, 1.35); } });
+for (const x of ['pointerup', 'pointercancel', 'lostpointercapture']) vista.addEventListener(x, e => { if (e.pointerId !== V.id) return; V.id = null; V.t = 0; vista.style.cursor = 'grab'; if (x === 'pointerup' && V.mov < 7) { document.body.classList.remove('limpio'); if (E.modo !== 'inicio') $('hPan').hidden = true; } });
+vista.addEventListener('wheel', e => { if (E.modo === 'inicio') return; e.preventDefault(); V.zoom = clamp(V.zoom * Math.exp(e.deltaY * .0012), .25, 1.35); }, { passive: false });
+vista.addEventListener('dblclick', () => { V.yaw = V.pit = 0; V.zoom = 1; });
+const eY = new THREE.Vector3(0, 1, 0), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3();
+function vuela(dt) { // Libre: flechas o WASD, Q baja, E sube, Shift acelera
+  const vel = (T.r ? 45 : 11) * dt, cp = Math.cos(V.rp); v1.set(-Math.sin(V.ry) * cp, Math.sin(V.rp), -Math.cos(V.ry) * cp); v2.set(Math.cos(V.ry), 0, -Math.sin(V.ry));
+  V.pos.addScaledVector(v1, ((T.g ? 1 : 0) - (T.f ? 1 : 0)) * vel).addScaledVector(v2, ((T.d ? 1 : 0) - (T.i ? 1 : 0)) * vel); V.pos.y += ((T.sube ? 1 : 0) - (T.baja ? 1 : 0)) * vel; V.pos.y = Math.max(V.pos.y, suelo(V.pos.x, V.pos.z) + .5); cam.position.copy(V.pos); pC.copy(V.pos).add(v1);
+}
+function mira360(casco, dt) { // gira la cámara normal alrededor de la moto (o la cabeza, en casco)
+  if (V.id === null) { V.t += dt; if (V.t > .5 && E.v > 2) { V.yaw = Math.atan2(Math.sin(V.yaw), Math.cos(V.yaw)); V.yaw = sua(V.yaw, 0, 3, dt); V.pit = sua(V.pit, 0, 3, dt); } }
+  if (Math.abs(V.yaw) + Math.abs(V.pit) < .002) return; const ce = casco ? cam.position : v3.copy(moto.raiz.position).setY(moto.raiz.position.y + 1.15); v1.copy(casco ? pC : cam.position).sub(ce); const l = v1.length(), az = Math.atan2(v1.x, v1.z) + V.yaw * (casco ? 1 : 1), el = clamp(Math.asin(clamp(v1.y / l, -1, 1)) + (casco ? V.pit : -V.pit), casco ? -1.45 : -.12, 1.45);
+  v1.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(l); if (casco) pC.copy(cam.position).add(v1); else { cam.position.copy(ce).add(v1); if (E.cam === 0 && V.pit) pC.lerp(ce, Math.min(1, (Math.abs(V.yaw) + Math.abs(V.pit)) * 1.5)); else pC.lerp(ce, Math.min(1, Math.abs(V.yaw) * 1.5)); }
+}
+const suelta = e => e.currentTarget.blur(); for (const [id, f] of [['btnIr', () => { sonido(true); reinicia(); }], ['btnVer', () => reinicia(true)], ['bCam', camara], ['bLim', limpio], ['bRei', () => reinicia()], ['bTra', () => { const n = $('tramo'); n.selectedIndex = (n.selectedIndex + 1) % TRAMOS.length; reinicia(E.modo === 'auto'); }], ['rend', () => { largo = !largo; pinRend(); }], ['bSon', () => sonido(!son?.on)]]) $(id).addEventListener('click', e => { f(); suelta(e); });
+
+// ---- sonido sintetizado
+let son; function sonido(on) {
+  try {
+    if (!son) { const c = new (window.AudioContext || window.webkitAudioContext)(), sal = c.createGain(), f = c.createBiquadFilter(), gm = c.createGain(); sal.gain.value = 0; sal.connect(c.destination); f.type = 'lowpass'; f.Q.value = 2; gm.gain.value = .16; f.connect(gm).connect(sal); const o = [1, .5, 1.5].map((m, i) => { const q = c.createOscillator(), g = c.createGain(); q.type = i === 1 ? 'square' : 'sawtooth'; g.gain.value = [.6, .5, .18][i]; q.connect(g).connect(f); q.start(); return [q, m]; });
+      const b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), D = b.getChannelData(0); for (let i = 0; i < D.length; i++) D[i] = Math.random() * 2 - 1; const n = c.createBufferSource(); n.buffer = b; n.loop = true; const fv = c.createBiquadFilter(), gv = c.createGain(); fv.type = 'bandpass'; fv.frequency.value = 650; fv.Q.value = .5; gv.gain.value = 0; n.connect(fv).connect(gv).connect(sal); n.start();
+      const eco = c.createDelay(.5), ge = c.createGain(), gx = c.createGain(); eco.delayTime.value = .085; ge.gain.value = .5; gx.gain.value = 0; gm.connect(gx).connect(eco).connect(ge).connect(eco); eco.connect(sal); son = { c, sal, f, o, gv, gx }; }
+    son.on = on; son.c.resume(); son.sal.gain.setTargetAtTime(on ? .55 : 0, son.c.currentTime, .08); $('bSon').textContent = on ? 'Silenciar' : 'Sonido';
+  } catch { }
+}
+function motor(gas) { if (!son?.on) return; const n = son.c.currentTime, kmh = E.v * 3.6, m = [0, 26, 48, 74, 102, 200], i = Math.max(1, m.findIndex(x => kmh < x)), rpm = .32 + .68 * clamp((kmh - m[i - 1] * .45) / (m[i] - m[i - 1] * .45), 0, 1), hz = 48 + rpm * 118; for (const [o, k] of son.o) o.frequency.setTargetAtTime(hz * k, n, .035); son.f.frequency.setTargetAtTime(350 + rpm * 900 + (gas ? 1300 : 0), n, .05); son.gv.gain.setTargetAtTime((E.v / 40) ** 2 * .35, n, .1); son.gx.gain.setTargetAtTime(vuelta(E.s) > TUNEL[0] && vuelta(E.s) < TUNEL[1] ? .55 : 0, n, .06); }
+
+// ---- física: la moto avanza sobre el eje (s) y se mueve de lado (d)
+const AGARRE = 9.6; let gasUI = false;
+function paso(dt) {
+  const w = via(E.s), auto = E.modo === 'auto'; let gas = T.g, fre = T.f, dir = (T.i ? 1 : 0) - (T.d ? 1 : 0);
+  if (auto) {                          // piloto automático
+    let ob = -1.7; for (const v of TR) { const ds = dist(v.s, E.s); if (ds > -v.l && ds < 40 + E.v) ob = v.carril < 0 ? 1.9 : -1.9; }
+    let kM = 0; for (let q = 0; q < 60; q += 10) kM = Math.max(kM, Math.abs(via(E.s + q).k)); const obj = Math.min(25, Math.sqrt(6.2 / (kM + 1e-4)));
+    gas = E.v < obj; fre = E.v > obj + 1.5; dir = clamp((ob - E.d) * .22 - E.a * 3.2, -1, 1);
+  }
+  gasUI = gas; const acc = (gas ? 6.6 * (1 - (E.v / 38) ** 1.7) : -.9) - (fre ? 9.5 : 0) - 9.8 * w.g * .55 - .0006 * E.v * E.v; E.v = Math.max(0, E.v + acc * dt); if (!gas && !fre && E.v < .3) E.v = 0;
+  moto.freno.material.color.setHex(fre ? 0xff3a22 : 0xa3160c);
+  E.giro = sua(E.giro, dir, dir ? 5.5 : 8, dt);
+  // giro pedido: seguir parte de la curva + lo que pone el jugador, limitado por el agarre
+  const ayuda = auto ? 1 : .62, lim = Math.min(1.25, AGARRE / Math.max(E.v, 3)), pide = w.k * E.v * ayuda + E.giro * (E.v < 1 ? 0 : clamp(9 / Math.max(E.v, 6), .3, 1.1)) - (dir ? 0 : E.a * 1.6), gira = clamp(pide, -lim, lim);
+  E.a = clamp(E.a + (gira - w.k * E.v) * dt, -.7, .7); const ds = E.v * Math.cos(E.a) / Math.max(.6, 1 - E.d * w.k); E.s += ds * dt; E.d += E.v * Math.sin(E.a) * dt;
+  E.inc = sua(E.inc, Math.atan(clamp(gira * E.v, -11, 11) / 9.8) + E.giro * .06, 9, dt); E.derrapa = Math.abs(pide) > lim + .02;
+  const B = ANCHO - .15; if (Math.abs(E.d) > B) { const q = Math.sign(E.d), f = Math.abs(Math.sin(E.a)) * E.v; E.d = q * B; if (E.a * q > 0) E.a = f > 2 ? -E.a * .25 : 0; E.v -= Math.min(E.v * .5, (f > 1 ? f * .9 : 0) + (E.v > 6 ? 7 * dt : 0)); if (f > 3) { E.sac = 1; choque('¡Al muro!'); } else E.sac = Math.max(E.sac, .3); }
+  for (const v of TR) {
+    v.s = vuelta(v.s + v.v * dt); v.golpe -= dt; const ds2 = dist(v.s, E.s), dd = v.d - E.d;
+    if (Math.abs(ds2) < v.l / 2 + 1 && Math.abs(dd) < v.w / 2 + .33) { if (ds2 > v.l / 2 - 1.5 - E.v * dt) { E.v = Math.min(E.v, v.v * .55); E.s += ds2 - v.l / 2 - 1.05; } else { E.d = v.d - Math.sign(dd || 1) * (v.w / 2 + .36); E.a = 0; E.v *= .97; } if (v.golpe < 0) { v.golpe = 1.5; E.sac = 1; choque(v.t === 'mula' ? '¡La mula!' : '¡Uy, cuidado!'); } }
+  }
+  E.sac = Math.max(0, E.sac - dt * 2.4);
+  // vueltas: E.s crece sin parar y la pista da la vuelta sola
+  const nv = Math.floor((E.s - META) / LARGO) + 1, sv = vuelta(E.s);
+  if (nv > E.vu) { if (E.modo === 'juego') { if (E.valida) { const rec = !mejor || E.t < mejor; E.ultima = E.t; if (rec) { mejor = E.t; try { localStorage.setItem('boqueron-circuito-v1', E.t); } catch { } } avisa((rec ? '¡Tu mejor vuelta! ' : 'Vuelta ') + fmt(E.t)); } else avisa('¡Dale, que arrancó!'); } E.vu = nv; E.valida = true; E.t = 0; E.parcial = 0; E.visto = {}; pinMejor(); }
+  if (E.vu > 0) E.t += dt;
+  if (E.modo === 'juego') { for (const [s, t] of [[TUNEL[0] - 25, 'Al túnel'], [LAZO[0] - 5, '¡El helicoidal!'], [ALTO - 6, 'alto'], [LARGO - 420, 'La Romelia']]) if (sv > s && sv < s + 60 && !E.visto[t]) { E.visto[t] = 1; if (t === 'alto') { if (E.valida) { E.parcial = E.t; pinMejor(); avisa(`Subida ${fmt(E.t)}. ¡Ahora de bajada!`); } } else avisa(t); } }
+}
+let tCh = 0; function choque(t) { const n = performance.now(); if (E.modo !== 'juego' || n - tCh < 700) return; tCh = n; E.golpes++; avisa(t); }
+
+// ---- mapa
+const map = $('mapa'), mx = map.getContext('2d'), LX = [Math.min(...trazo.x), Math.max(...trazo.x)], LZ = [Math.min(...trazo.z), Math.max(...trazo.z)];
+function mapa() { const w = map.clientWidth, h = map.clientHeight, r = Math.min(devicePixelRatio, 2); if (map.width !== (w * r | 0)) { map.width = w * r; map.height = h * r; } mx.setTransform(r, 0, 0, r, 0, 0); mx.clearRect(0, 0, w, h); const e = Math.min((w - 20) / (LX[1] - LX[0]), (h - 20) / (LZ[1] - LZ[0])), X = i => 10 + (trazo.x[i] - LX[0]) * e, Y = i => 10 + (trazo.z[i] - LZ[0]) * e; mx.lineJoin = 'round'; for (const [c, a, b] of [['#10201a99', 7, 1e9], ['#fbfaf3', 3, 1e9], ['#ffc928', 3, vuelta(E.s)]]) { mx.strokeStyle = c; mx.lineWidth = a; mx.beginPath(); const n = Math.min(trazo.x.length - 1, b / LARGO * trazo.x.length); for (let i = 0; i <= n; i += 4) mx.lineTo(X(i), Y(i)); if (b > LARGO) mx.closePath(); mx.stroke(); } const i = Math.min(trazo.x.length - 1, vuelta(E.s) / LARGO * trazo.x.length | 0); mx.fillStyle = '#c8321f'; mx.strokeStyle = '#fbfaf3'; mx.lineWidth = 2; mx.beginPath(); mx.arc(X(i), Y(i), 5.5, 0, 7); mx.fill(); mx.stroke(); }
+
+// ---- dibujo
+const pC = new THREE.Vector3(), mira = new THREE.Vector3(), q1 = new THREE.Vector3(), q2 = new THREE.Vector3(), ojo = new THREE.Vector3(); let reloj = 0;
+let nAj = 0, nivel = 0;
+function coloca(o, s, d, a = 0) { const w = via(s); punto(s, d, 0, o.position); o.rotation.set(0, 0, 0); o.rotation.order = 'YXZ'; o.rotation.y = w.r + a - Math.PI / 2; o.rotation.x = Math.atan(w.g); o.rotation.z = w.b * .9; }
+function dibuja(dt) {
+  if (V.hay) { cam.position.copy(V.base); pC.copy(V.baseC); V.hay = false; }
+  reloj += dt; coloca(moto.raiz, E.s, E.d, E.a); moto.g.rotation.z = E.inc; moto.piloto.rotation.z = E.inc * .16; moto.piloto.position.x = -E.inc * .09; for (const r of moto.ruedas) r.rotation.x -= E.v * dt / .33; for (const v of TR) { coloca(v.g, v.s, v.d); const d = E.modo === 'inicio' ? 0 : v.g.position.distanceTo(E.cam === 3 ? V.pos : moto.raiz.position); v.g.visible = d < 900; v.g.castShadow = d < 110; }
+  mundo.holo.uniforms.t.value = reloj; mundo.holo.uniforms.moto.value.copy(moto.raiz.position);
+  const casco = E.cam === 1 && E.modo !== 'inicio'; moto.piloto.visible = !casco; let fov = 62;
+  if (E.modo === 'inicio') { const a = reloj * .045 + 2.5; ojo.set(Math.cos(a) * 205, 122, Math.sin(a) * 205); mira.set(0, 52, 0); if (innerWidth < innerHeight) ojo.multiplyScalar(1.35); fov = 48; cam.position.copy(ojo); if (innerWidth > 800) { q1.copy(mira).sub(ojo).normalize().cross(q2.set(0, 1, 0)); mira.addScaledVector(q1, -52); } else mira.y -= 50; pC.copy(mira); }
+  else if (E.cam === 3) { vuela(dt); fov = 62; }
+  else if (E.cam === 2) { const w = via(E.s), sv = vuelta(E.s), enT = sv > TUNEL[0] - 30 && sv < TUNEL[1] + 12, a = reloj * .12; if (enT) punto(E.s - 11, E.d * .5, 3.4, ojo); else { ojo.set(w.x + Math.cos(a) * 46, w.y + 34, w.z + Math.sin(a) * 46); ojo.y = Math.max(ojo.y, suelo(ojo.x, ojo.z) + 14); } if (E.dT !== enT) { E.dT = enT; E.corte = true; } cam.position.lerp(ojo, E.corte ? 1 : 1 - Math.exp(-3 * dt)); punto(E.s + 3, E.d, 1, mira); pC.lerp(mira, E.corte ? 1 : 1 - Math.exp(-9 * dt)); fov = 55; }
+  else if (casco) { moto.g.updateWorldMatrix(true, false); cam.position.copy(moto.g.localToWorld(q1.set(0, 1.4, .3))); punto(E.s + 9 + E.v * .35, E.d * .72 + E.a * 5, 1.05, pC); fov = 72 + E.v * .25; }
+  else { const at = 5.4 + E.v * .035; punto(E.s - at, E.d * .8 - Math.sin(E.a) * 2.2, 2.35, ojo); cam.position.lerp(ojo, E.corte ? 1 : 1 - Math.exp(-14 * dt)); punto(E.s + 6 + E.v * .16, E.d * .62, 1.05, mira); pC.lerp(mira, E.corte ? 1 : 1 - Math.exp(-10 * dt)); fov = 60 + E.v * .42; }
+  if (innerWidth < innerHeight) fov += 10; if (E.modo !== 'inicio') fov *= V.zoom; if (E.modo !== 'inicio') { if (Math.abs(cam.fov - fov) > .05) { cam.fov = E.corte ? fov : sua(cam.fov, fov, 5, dt); cam.updateProjectionMatrix(); } } else if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); } E.corte = false;
+  if (E.modo !== 'inicio' && E.cam !== 3) { V.base.copy(cam.position); V.baseC.copy(pC); V.hay = true; mira360(casco, dt); }
+  if (E.sac && E.cam !== 3) { cam.position.x += (Math.random() - .5) * E.sac * .22; cam.position.y += (Math.random() - .5) * E.sac * .22; }
+  cam.lookAt(pC); if (casco) cam.rotateZ(E.inc * .55); else if (E.cam === 0 && E.modo !== 'inicio') cam.rotateZ(E.inc * .13);
+  const foco = E.modo === 'inicio' ? q1.set(0, 45, 0) : E.cam === 3 ? q1.copy(V.pos).addScaledVector(v1.set(-Math.sin(V.ry), 0, -Math.cos(V.ry)), 30) : q1.copy(moto.raiz.position), R = E.modo === 'inicio' ? 150 : 85, sc = mundo.sol.shadow.camera; if (sc.right !== R) { sc.left = sc.bottom = -R; sc.right = sc.top = R; sc.updateProjectionMatrix(); } mundo.sol.target.position.copy(foco); mundo.sol.position.copy(foco).addScaledVector(luces.dir, 260); mundo.cielo.malla.position.copy(cam.position); const enT2 = vuelta(E.s) > TUNEL[0] - 8 && vuelta(E.s) < TUNEL[1] - 6; luces.cuadro(foco, enT2 && E.modo !== 'inicio'); mundo.holo.uniforms.f.value = 1 - .6 * luces.enc; mundo.holoA.uniforms.f.value = clamp((Math.abs(E.d) - 2.6) / 1.4, 0, 1) * (1 - .6 * luces.enc); if (nAj++ % 12 === 0) mundo.ajusta(cam.position, nivel > 1 ? .6 : movil ? .75 : 1, E.modo === 'inicio' || E.cam === 2); ren.render(esc, cam);
+}
+let ant = 0, acum = 0, lentos = 0, nHud = 0;
+function ciclo(t) { requestAnimationFrame(ciclo); const real = (t - ant) / 1000, dt = Math.min(.05, real || 0); ant = t; if (document.hidden) return; if (E.modo !== 'inicio' && E.cam === 3) { acum = 0; motor(false); } else if (E.modo !== 'inicio') { acum += dt; while (acum >= 1 / 120) { trafico2(); paso(1 / 120); acum -= 1 / 120; } motor(gasUI); } mide(real); dibuja(dt); if (E.modo === 'juego' || E.modo === 'auto') { $('v').textContent = Math.round(E.v * 3.6); $('t').textContent = E.modo === 'auto' ? 'Demo' : fmt(E.t); if (nHud++ % 6 === 0) { mapa(); if (nHud % 12 === 1) pinRend(); } }
+   }
+let nTr = 0; const trafico2 = () => { if (nTr++ % 6 === 0) trafico(6 / 120); };
+// ---- rendimiento: mide y, si hace falta, baja la calidad por pasos
+const CAL = ['Alta', 'Media', 'Baja', 'Mínima']; let mt = [], tR = 0;
+let largo = false, dat = [0, 0, 0, 0]; const puntoVer = () => { if (E.cam !== 3) return Math.round(vuelta(E.s)); let m = 1e12, k = 0; for (let i = 0; i < trazo.x.length; i++) { const d = (trazo.x[i] - V.pos.x) ** 2 + (trazo.z[i] - V.pos.z) ** 2; if (d < m) { m = d; k = i; } } return Math.round(k / trazo.x.length * LARGO); }; function pinRend() { const [f, p, t, c] = dat; $('rend').textContent = `Punto ${puntoVer()}, ${Math.round(f)} FPS` + (largo ? `\nCuadro más lento ${Math.round(p * 1000)} ms\n${(t / 1e6).toFixed(2)} M de triángulos, ${c} dibujos\nCalidad ${CAL[nivel].toLowerCase()}, ${ren.domElement.width} × ${ren.domElement.height}` : ''); }
+function mide(real) {
+  if (!(real > 0 && real < 1)) return; mt.push(real); tR += real; if (tR < 1) return;
+  const o = [...mt].sort((a, b) => b - a), fps = mt.length / tR, peor = o[Math.floor(o.length * .02)], f = ren.info.render;
+  dat = [fps, peor, f.triangles, f.calls]; pinRend();
+  lentos = fps < 42 ? lentos + 1 : 0; if (lentos >= 3 && nivel < 3) { lentos = 0; nivel++; if (nivel === 1) calidad = Math.max(1, calidad * .75); if (nivel === 2) { calidad = Math.max(.8, calidad * .8); mundo.sol.shadow.mapSize.setScalar(1024); mundo.sol.shadow.map?.dispose(); mundo.sol.shadow.map = null; } if (nivel === 3) { calidad = .7; mundo.sol.castShadow = false; } talla(); } mt = []; tR = 0;
+}
+ponTrafico(); requestAnimationFrame(ciclo);
+window.__juego = { E, T, paso, dibuja, reinicia, TR, ren, trafico2, cam, luces, V, camara }; // para pruebas
