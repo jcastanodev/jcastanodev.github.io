@@ -697,7 +697,7 @@ export function crearMoto() {
     id: 'xpulse', nombre: 'Hero XPulse 200', raiz, g, piloto, brazos, direccion, freno, ruedas, tab,
     faro: FARO, medio: { ancho: .33, largo: 1 },
     fis: { acel: 6.6, vmax: 38, freno: 9.5, agarre: 9.6, giro: 5.5 },
-    camara: { atras: 5.4, alto: 2.35, ojo: OJO, ladeo: .55 },
+    camara: { atras: 5.4, alto: 2.35, ojo: OJO, baja: .22, ladeo: .55 },
     anima,
     prueba: { puñoI, puñoD, manoI: brazoI.mano, manoD: brazoD.mano, estriboI, estriboD, pieI: piePI, pieD: piePD }
   };
