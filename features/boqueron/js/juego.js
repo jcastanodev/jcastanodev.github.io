@@ -380,13 +380,14 @@ function creaSombra() {
   if (fantasma) { esc.remove(fantasma.raiz); fantasma = null; }
   const f = VEHICULOS.find(v => v.id === vehId) || VEHICULOS[0];
   const v = f.crear(); // instancia nueva: nunca se comparten materiales con el vehículo real
-  // Fresnel: interior tenue y borde más claro para que se lea la silueta de día y de noche.
+  // Fresnel azul claro: interior tenue y borde más marcado para leerse de día y de noche,
+  // sin tapar la vía que se ve a través.
   const mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, depthTest: true, depthFunc: THREE.LessEqualDepth,
     uniforms: {
-      uInterior: { value: new THREE.Color(0x2f74b8) },
-      uBorde: { value: new THREE.Color(0xc8f0ff) },
-      uOpacidad: { value: .35 },
+      uInterior: { value: new THREE.Color(0x6fb7e8) },
+      uBorde: { value: new THREE.Color(0xd9f4ff) },
+      uOpacidad: { value: 1 },
     },
     vertexShader: `varying vec3 vN; varying vec3 vV;
       void main() {
@@ -399,21 +400,21 @@ function creaSombra() {
       varying vec3 vN; varying vec3 vV;
       void main() {
         float fres = pow(1.0 - clamp(abs(dot(normalize(vN), normalize(vV))), 0.0, 1.0), 2.2);
-        gl_FragColor = vec4(mix(uInterior, uBorde, fres), mix(.16, .62, fres) * uOpacidad);
+        gl_FragColor = vec4(mix(uInterior, uBorde, fres), mix(.30, .85, fres) * uOpacidad);
       }`,
   });
-  // Pre-pase de profundidad: cada pieza escribe profundidad sin color y la visible usa LEQUAL,
-  // así las capas internas no se acumulan y solo se ve la superficie más cercana.
-  const soloProf = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true });
+  // Pre-pase de profundidad: transparente y con renderOrder 10/11 para entrar después de
+  // la vía, la vegetación y los halos (si no, tapa la vía con un hueco negro). Cada pieza
+  // escribe profundidad sin color y la visible usa LEQUAL, así solo se ve la capa más cercana.
+  const soloProf = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true, transparent: true });
   const piezas = [];
   v.raiz.traverse(o => { if (o.isMesh) piezas.push(o); if (o.isLight || o.isSprite) o.visible = false; });
   for (const o of piezas) {
     if (!o.parent) continue;
-    const pre = new THREE.Mesh(o.geometry, soloProf);
-    pre.position.copy(o.position); pre.quaternion.copy(o.quaternion); pre.scale.copy(o.scale);
-    pre.renderOrder = -1; pre.castShadow = false; pre.receiveShadow = false; pre.frustumCulled = o.frustumCulled;
-    o.parent.add(pre);
-    o.material = mat; o.castShadow = false; o.receiveShadow = false; o.renderOrder = 0;
+    const pre = new THREE.Mesh(o.geometry, soloProf); // hija con transformación identidad: sigue la animación
+    pre.renderOrder = 10; pre.castShadow = false; pre.receiveShadow = false; pre.frustumCulled = o.frustumCulled;
+    o.add(pre);
+    o.material = mat; o.castShadow = false; o.receiveShadow = false; o.renderOrder = 11;
   }
   v.raiz.visible = false; esc.add(v.raiz);
   fantasma = { id: vehId, raiz: v.raiz, veh: v, mat };
@@ -440,7 +441,10 @@ function actualizaSombra(dt) {
   coloca(g.raiz, vu.meta + sr, d, a); g.raiz.position.y += brincoResalto(vu.meta + sr, v);
   estSombra.v = v; estSombra.inc = inc; estSombra.giro = giro; estSombra.a = a; estSombra.gas = v > 1; estSombra.freno = false;
   g.veh.anima(estSombra, dt);
-  const distCam = cam.position.distanceTo(g.raiz.position), op = .9 * clamp((distCam - 1.2) / 2.8, 0, 1);
+  const distCam = cam.position.distanceTo(g.raiz.position);
+  let op = clamp((distCam - 1.2) / 2.8, 0, 1);
+  // En casco o cabina la sombra queda casi encima de la cámara: bajo 6 m se aclara más.
+  if (E.cam === 1 && E.modo !== 'inicio') op *= Math.min(1, distCam / 6);
   g.mat.uniforms.uOpacidad.value = op; g.raiz.visible = op > .01;
 }
 
