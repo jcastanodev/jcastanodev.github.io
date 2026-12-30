@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vibe coding: qué es y cómo crear tu primera app con IA</title>
+  <meta name="description" content="Qué es el vibe coding, qué puedes crear sin saber programar, un método de seis pasos con instrucciones para copiar y los riesgos que debes revisar." />
+  <meta name="author" content="Juan Camilo Castaño" />
+  <meta property="og:title" content="Vibe coding: qué es y cómo crear tu primera app con IA" />
+  <meta property="og:description" content="Qué es el vibe coding, qué puedes crear sin saber programar, un método de seis pasos con instrucciones para copiar y los riesgos que debes revisar." />
+  <meta property="og:locale" content="es_CO" />
+  <meta property="og:image" content="https://jcastanodev.github.io/assets/blog/2026-12-30-vibe-coding.webp" />
+  <meta property="og:url" content="https://jcastanodev.github.io/blog/vibe-coding-que-es.html" />
+  <meta property="og:type" content="article" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Vibe coding: qué es y cómo crear tu primera app con IA" />
+  <meta name="twitter:description" content="Qué es el vibe coding, qué puedes crear sin saber programar, un método de seis pasos con instrucciones para copiar y los riesgos que debes revisar." />
+  <meta name="twitter:image" content="https://jcastanodev.github.io/assets/blog/2026-12-30-vibe-coding.webp" />
+  <link rel="canonical" href="https://jcastanodev.github.io/blog/vibe-coding-que-es.html" />
+  <meta name="theme-color" content="#141414" /><link rel="shortcut icon" href="/assets/favicon.ico" type="image/x-icon" /><link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fraunces:opsz,wght@9..144,600&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" /><link rel="stylesheet" href="/css/blog.css?v=1" />
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Vibe coding: qué es y cómo crear tu primera app con IA", "description": "Qué es el vibe coding, qué puedes crear sin saber programar, un método de seis pasos con instrucciones para copiar y los riesgos que debes revisar.", "image": "https://jcastanodev.github.io/assets/blog/2026-12-30-vibe-coding.webp", "datePublished": "2026-12-30", "dateModified": "2026-12-30", "inLanguage": "es", "mainEntityOfPage": "https://jcastanodev.github.io/blog/vibe-coding-que-es.html", "keywords": "vibe coding que es, crear app con ia, crear app con ia sin programar", "author": {"@type": "Person", "name": "Juan Camilo Castaño", "url": "https://jcastanodev.github.io/", "sameAs": ["https://www.linkedin.com/in/jcastanodev", "https://github.com/jcastanodev"]}}
+  </script>
+</head>
+
+  <body><header class="bar"><div class="wrap"><a class="stamp" href="/">jcastanodev</a><nav aria-label="Principal"><a href="/blog/">Blog</a><a class="go" href="https://wa.me/573234889823?text=Hola%20Juan%2C%20lei%20tu%20blog%20y%20quiero%20hablar%20de%20mi%20proyecto" target="_blank" rel="noopener">WhatsApp</a></nav></div></header>
+
+  <main>
+    <article class="article">
+      <div class="wrap read">
+        <a class="kicker" href="/blog/">← Todos los artículos</a>
+        <h1>Vibe coding: qué es y cómo crear tu primera app con IA</h1>
+        <p class="meta"><span>Por Juan Camilo Castaño</span><time datetime="2026-12-30">30 de diciembre de 2026</time><span>7 min de lectura</span></p>
+        <p><strong>Vibe coding es crear software conversando: tú describes lo que quieres y una IA escribe el código.</strong> Tú pruebas, dices qué está mal y repites. Sirve para hacer cosas reales sin ser programador. También sirve para meterte en problemas si lo publicas sin revisar. Aquí te muestro las dos caras.</p>
+        <figure><img src="/assets/blog/2026-12-30-vibe-coding.webp" alt="Ilustración de papel: a la izquierda una frase escrita, a la derecha la aplicación que resulta" width="1200" height="675" loading="lazy" /><figcaption>De una frase a algo que se puede tocar. En medio hay muchas pruebas.</figcaption></figure>
+        <h2>Qué se puede hacer</h2>
+        <p>Dos ejemplos míos, con los errores incluidos:</p>
+        <ul><li><strong>Un juego de motos en 3D</strong> sobre una vía real. La primera versión jugable salió en una noche, y después vinieron muchas correcciones. <a href="/blog/como-hacer-un-juego-con-claude.html">Este es el proceso completo</a>.</li><li><strong>Un calendario que funciona sin internet</strong>, hecho con una IA gratuita. <a href="/blog/offline-calendar.html">Aquí cuento qué hizo bien y qué no</a>.</li></ul>
+        <p>Para empezar te recomiendo algo más pequeño: una calculadora de precios, un formulario de pedidos, una lista de turnos o una página para un evento.</p>
+        <h2>Hazlo tú: seis pasos</h2>
+        <h3>1. Descríbelo en una frase</h3><p>«Una calculadora para que mis clientes sepan cuánto cuesta un domicilio según el barrio». Si necesitas tres frases, es demasiado para la primera vez.</p>
+        <h3>2. Pide un plan, no código</h3><p>Es el paso que más tiempo ahorra. Pega esto en la IA que prefieras:</p>
+        <div class="prompt"><pre>Quiero crear: [tu frase].
+La va a usar: [quién] desde [celular o computador].
+
+Antes de escribir código:
+1. Hazme las preguntas que necesites, una por una.
+2. Propón la versión más pequeña que sirva de verdad.
+3. Dime qué dejarías por fuera y qué puede salir mal.
+Yo no programo: explícamelo sin tecnicismos. Espera mi aprobación.</pre><button type="button" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent).then(()=>this.textContent='Copiado ✓')">Copiar</button></div>
+        <h3>3. Haz solo la primera parte</h3><p>Pide una pantalla que funcione. Que se vea bien viene después.</p>
+        <h3>4. Pruébala en tu celular, con mala intención</h3><p>Deja campos vacíos, escribe letras donde van números, toca dos veces el botón. Tus clientes lo van a hacer.</p>
+        <h3>5. Corrige en concreto</h3><p>«Está fea» no ayuda. «El botón queda tapado por el teclado en mi celular» sí. Un problema por mensaje.</p>
+        <h3>6. Guarda cada versión que funcione</h3><p>La IA puede dañar algo que ya servía al arreglar otra cosa. Ten siempre a dónde volver.</p>
+        <h2>El riesgo que casi nadie te cuenta</h2>
+        <p>Que funcione no significa que sea seguro. Veracode probó más de 100 modelos en 80 tareas de programación pensadas para medir seguridad: <strong>el 45 % de las muestras tenía fallas conocidas</strong>. En su actualización de marzo de 2026 no vio una mejora general.</p>
+        <p>Eso no quiere decir que la mitad de las apps hechas con IA sean peligrosas. Quiere decir que alguien tiene que revisar. Pega esto antes de publicar:</p>
+        <div class="prompt"><pre>Revisa este proyecto como si quisieras atacarlo.
+- ¿Hay claves o contraseñas visibles en el código?
+- ¿Puede alguien ver o cambiar datos de otra persona?
+- ¿Qué pasa si escriben código en un campo de texto?
+- ¿Qué datos personales guarda y para qué?
+Ordena los problemas por gravedad y explícame cada uno sin tecnicismos.</pre><button type="button" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent).then(()=>this.textContent='Copiado ✓')">Copiar</button></div>
+        <p class="note"><strong>Esa revisión ayuda, pero no es una garantía.</strong> Es la misma IA revisando su trabajo. Si hay dinero o datos personales, que lo mire una persona con experiencia.</p>
+        <h2>¿Lo haces tú o pides ayuda?</h2>
+        <div class="duo"><div><h3>Hazlo tú si…</h3><ul><li>Es para ti, tu equipo o una prueba.</li><li>No guarda datos de nadie.</li><li>Si se cae, no pasa nada.</li></ul></div><div><h3>Pide ayuda si…</h3><ul><li>La gente crea cuentas o paga ahí.</li><li>Tu operación depende de que funcione.</li><li>Cada arreglo daña otra cosa.</li></ul></div></div>
+        <p>Llegar con un prototipo hecho por ti no estorba, al contrario. Muestra tu idea mejor que un documento de diez páginas.</p>
+        <div class="cta-box"><h2>¿Tu prototipo ya se quedó corto?</h2><p>Mándamelo como esté. Lo reviso contigo y te digo qué se puede salvar, qué hay que cambiar y qué sigue.</p><a class="cta" href="https://wa.me/573234889823?text=Hola%20Juan%2C%20hice%20un%20prototipo%20con%20IA%20y%20quiero%20llevarlo%20m%C3%A1s%20lejos.%20Se%20trata%20de%3A%20" target="_blank" rel="noopener">Mostrar mi prototipo →</a></div>
+        <h2>Preguntas frecuentes</h2>
+        <h3>¿El vibe coding es gratuito?</h3><p>Puedes empezar gratis: varias herramientas tienen planes sin costo, con límites. Cuando el proyecto crece aparecen otros gastos, como la suscripción, el servidor o el dominio.</p>
+        <h3>¿Qué herramienta uso?</h3><p>Para algo pequeño, el chat de IA que ya conoces. Google AI Studio, Lovable, Replit y Base44 arman la app completa desde el navegador. No las he comparado a fondo, así que prueba la misma idea en dos y quédate con la que entiendas.</p>
+        <h3>¿Reemplaza a los programadores?</h3><p>Cambia el trabajo. Escribir código pesa menos, y pesa más saber qué construir, revisar y mantenerlo funcionando.</p>
+        <section class="sources" aria-labelledby="src-t"><h2 id="src-t" style="font-size:1.1rem;margin-top:0">Fuentes</h2><ol><li><a href="https://arxiv.org/pdf/2512.03262" target="_blank" rel="noopener">Is Vibe Coding Safe? Estudio sobre código generado por agentes</a></li><li><a href="https://labs.cloudsecurityalliance.org/research/csa-research-note-ai-generated-code-vulnerability-surge-2026/" target="_blank" rel="noopener">Cloud Security Alliance: vulnerabilidades en código generado por IA, con datos de Veracode (2026)</a></li></ol></section>
+        <p class="ai">Escrito con ayuda de IA.</p>
+      </div>
+    </article>
+    <nav class="related wrap read" aria-labelledby="rel-t"><h2 id="rel-t">Sigue leyendo</h2><ul><li><a href="/blog/como-hacer-un-juego-con-claude.html">Cómo hacer un juego 3D con Claude: el paso a paso de una vía real</a></li><li><a href="/blog/como-usar-ia-en-mi-negocio.html">Cómo usar IA en tu negocio: hazlo tú mismo o pide ayuda</a></li><li><a href="/blog/offline-calendar.html">¿Puede una IA gratuita crear componentes React complejos?</a></li></ul></nav>
+  </main>
+
+  <footer class="foot"><div class="wrap"><span>© 2026 Juan Camilo Castaño · jcastanodev</span><nav aria-label="Más del sitio"><a href="/">Inicio</a><a href="/work/">Experiencia</a><a href="/blog/">Blog</a></nav></div></footer>
+
+</body>
+
+</html>
