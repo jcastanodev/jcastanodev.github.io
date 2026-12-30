@@ -2,7 +2,7 @@
 // Cómo agregar una: sección "Versiones y notas" del README.
 export const VERSIONES = [
   {
-    version: '0.2.0', fecha: '2026-12-30T04:04:00-05:00', titulo: 'Notas de la versión',
+    version: '0.2.0', fecha: '2026-12-30T04:11:00-05:00', titulo: 'Notas de la versión',
     resumen: 'Ahora puedes ver qué cambió en el juego sin salir de la portada.',
     cambios: [
       { texto: 'Las notas de la versión aparecen sobre la tarjeta de inicio, con la fecha de los últimos cambios. Cada versión se despliega con su lista de cambios y sus capturas.', capturas: [{ archivo: 'notas.webp', alt: 'Portada del juego con las notas de la versión desplegadas sobre la tarjeta de inicio' }] },
