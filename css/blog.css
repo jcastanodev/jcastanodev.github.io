@@ -83,6 +83,13 @@ figure { margin: 28px 0; }
 figcaption { font-family: var(--mono); font-size: 0.8rem; color: var(--ink-2); margin-top: 8px; }
 .sources { font-size: 0.9rem; color: var(--ink-2); border-top: 2px dashed var(--ink-2); margin-top: 48px; padding-top: 16px; }
 .sources li { overflow-wrap: anywhere; }
+/* Demo incrustada y bitácora de conversación */
+.demo { width: 100%; height: 820px; border: 3px solid var(--ink); background: #000; display: block; }
+.article .chat { list-style: none; margin: 20px 0; padding: 0 18px; max-height: 560px; overflow-y: auto; background: #fff; border: 3px solid var(--ink); }
+.article .chat li { margin: 0; padding: 14px 0; border-bottom: 2px dashed #cfc7b5; }
+.article .chat li:last-child { border-bottom: 0; }
+.article .chat p { margin: 0 0 6px; font-size: 0.95rem; overflow-wrap: anywhere; }
+
 .ai { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-2); }
 
 .cta-box { background: var(--ink); color: var(--paper); padding: 28px; margin: 48px 0; box-shadow: 8px 8px 0 var(--pink); }
@@ -96,7 +103,7 @@ figcaption { font-family: var(--mono); font-size: 0.8rem; color: var(--ink-2); m
 }
 .cta:hover { background: #fff; }
 
-.related { margin: 0 0 56px; }
+.related { margin: 0 auto 56px; }
 .related h2 { font-family: var(--serif); font-weight: 600; font-size: 1.3rem; }
 
 .foot { background: var(--ink); color: #bdb6a6; font-family: var(--mono); font-size: 0.82rem; padding: 22px 0; }
