@@ -187,11 +187,13 @@ export function crearEspecies(THREE, azar) {
     hacer(rumbo); if (cruzada) hacer(rumbo + Math.PI / 2);
   }
 
+  // colores: un par [claro, oscuro] o una lista de pares; con lista, cada tarjeta toma uno al azar.
   function copa(b, centro, radios, cantidad, celda, colores, tam, cruzada = true, bajo = -1e9) {
+    const mezcla = Array.isArray(colores[0][0]);
     for (let i = 0; i < cantidad; i++) {
       const a = i * 2.39996 + entre(-.35, .35), t = -.88 + 1.76 * (i + .5) / cantidad + entre(-.1, .1), r = Math.sqrt(Math.max(0, 1 - t * t)) * Math.sqrt(.35 + R() * .65), d = [Math.cos(a), 0, Math.sin(a)];
       const p = [centro[0] + d[0] * radios[0] * r, Math.max(bajo, centro[1] + t * radios[1]), centro[2] + d[2] * radios[2] * r], afuera = norm([d[0] * .6, .8 + Math.max(0, t) * .35, d[2] * .6]), factor = entre(.76, 1.08) + t * .09;
-      const cs = [tono(colores[0], factor), tono(colores[1], factor)], tt = tam * entre(.82, 1.18), inc = i % 4 === 0 ? entre(.95, 1.35) : entre(-.5, .5);
+      const pal = mezcla ? colores[Math.floor(R() * colores.length)] : colores, cs = [tono(pal[0], factor), tono(pal[1], factor)], tt = tam * entre(.82, 1.18), inc = i % 4 === 0 ? entre(.95, 1.35) : entre(-.5, .5);
       carta(b, p, tt, tt * entre(.72, 1.05), celda, cs, a + Math.PI / 2 + entre(-.45, .45), inc, afuera, cruzada);
     }
   }
@@ -203,6 +205,17 @@ export function crearEspecies(THREE, azar) {
     }
   }
 
+  // Tira de hoja sobre el nervio eje(t), t de 0 a 1, con semiancho ancho*sen(pi t)^.62. Con doblez son dos mitades en V invertida; sin doblez, una tira plana. La textura sale de la celda del atlas (base abajo, nervio al centro, W = semiancho en píxeles).
+  function tira(b, eje, lat, ancho, doblez, seg, celda, W, colorDe, normal) {
+    const cx = (celda % 4) * 256 + 128, cy = Math.floor(celda / 4) * 256, perfil = t => Math.sin(Math.PI * t) ** .62;
+    const uv = (t, s) => [(cx + s * W * perfil(t)) / 1024, 1 - (cy + 246 - 236 * t) / 1024];
+    const pt = (t, s) => { if (!s) return eje(t); const h = doblez ? sum(mul(lat, s * Math.cos(.5)), [0, -Math.sin(.5), 0]) : mul(lat, s); return sum(eje(t), mul(h, ancho * perfil(t))); };
+    for (const [sa, sb] of doblez ? [[0, 1], [0, -1]] : [[-1, 1]]) for (let i = 0; i < seg; i++) {
+      const t0 = i / seg, t1 = (i + 1) / seg;
+      b.quad(pt(t0, sa), pt(t0, sb), pt(t1, sb), pt(t1, sa), [colorDe(t0), colorDe(t0), colorDe(t1), colorDe(t1)], normal, [uv(t0, sa), uv(t0, sb), uv(t1, sb), uv(t1, sa)]);
+    }
+  }
+
   function lamina(b, origen, angulo, largo, ancho, sube, cae, seg, colores, tendido = 1) {
     const d = [Math.cos(angulo), 0, Math.sin(angulo)], l = [-Math.sin(angulo), 0, Math.cos(angulo)], filas = [];
     for (let i = 0; i <= seg; i++) { const t = i / seg, c = sum(origen, [d[0] * largo * t * tendido, largo * (sube * t - cae * t * t), d[2] * largo * t * tendido]), w = Math.max(.009, ancho * Math.sin(Math.PI * t) ** .65 / 2), color = mez(colores[0], colores[1], .2 + .8 * t); filas.push({ iz: sum(c, mul(l, -w)), de: sum(c, mul(l, w)), color }); }
@@ -210,6 +223,8 @@ export function crearEspecies(THREE, azar) {
   }
 
   const corteza = [.15, .115, .072], clara = [.4, .41, .34], verde = [[.05, .1, .02], [.22, .34, .08]], claro = [[.075, .14, .025], [.25, .37, .095]], oscuro = [[.035, .075, .016], [.14, .25, .055]];
+  // Sotobosque: verde medio (menos amarillo, ~25 % menos brillo) y oliva oscuro para mezclar.
+  const medio = [[.06, .12, .03], [.15, .25, .065]], oliva = [[.03, .05, .015], [.1, .14, .035]];
   const ficha = (ver, sombra, radio, rellena) => { const c = new Malla(), l = new Malla(); rellena(c, l); return { cerca: c.fin(), lejos: l.fin(), ver, sombra, radio }; }, E = {};
 
   E.yarumo = ficha(1500, true, 3.5, (c, l) => {
@@ -239,32 +254,47 @@ export function crearEspecies(THREE, azar) {
     const canas = [];
     for (let i = 0; i < 16; i++) { const a = i * 2.39996, br = .25 + Math.sqrt(i / 16) * 1.35, base = [Math.cos(a) * br, 0, Math.sin(a) * br], h = entre(14, 18), inc = entre(1.5, 3.1), dir = a + entre(-.45, .45), p = t => [base[0] + Math.cos(dir) * inc * t ** 3, h * t, base[2] + Math.sin(dir) * inc * t ** 3]; canas.push({ p, dir }); tubo(c, [0, .4, .75, 1].map(p), [.095, .08, .055, .025], 3, [.16, .28, .055]); }
     canas.forEach(q => { for (const t of [.4, .6, .79, 1]) for (let k = 0; k < 2; k++) { const p = q.p(Math.min(1, t + k * .035)), a = q.dir + k * 1.4; carta(c, p, entre(2.5, 3.3), entre(2.1, 3), C.guadua, claro, a + Math.PI / 2, entre(-.2, .55), norm([Math.cos(a) * .35, 1, Math.sin(a) * .35]), true); } });
-    for (let i = 0; i < 15; i++) { const a = i * 2.39996, h = 14 + (i % 4) * 1.2; rama(l, [Math.cos(a), 0, Math.sin(a)], [Math.cos(a) * 3.3, h, Math.sin(a) * 3.3], .085, .025, 2, [.18, .3, .06]); }
-    copa(l, [0, 11.2, 0], [4.1, 5.2, 4], 10, C.guadua, claro, 5.3, true);
+    for (let i = 0; i < 8; i++) { const a = i * 2.39996, h = 14 + (i % 4) * 1.2; rama(l, [Math.cos(a), 0, Math.sin(a)], [Math.cos(a) * 3.3, h, Math.sin(a) * 3.3], .085, .025, 2, [.18, .3, .06]); }
+    copa(l, [0, 11.2, 0], [4.1, 5.2, 4], 20, C.guadua, claro, 5.3, true);
   });
 
   E.palma = ficha(1400, true, 4.4, (c, l) => {
-    const H = 10.4, tronco = []; for (let i = 0; i <= 6; i++) { const t = i / 6; tronco.push([.28 * t * t, H * t, .1 * Math.sin(t * 2)]); } tubo(c, tronco, [.25, .235, .22, .205, .19, .18, .17], 5, [.38, .39, .35]); rama(l, [0, 0, 0], [.28, H, 0], .24, .17, 7, [.38, .39, .35]);
-    for (let i = 0; i < 9; i++) { const a = i * TAU / 9 + entre(-.12, .12), d = [Math.cos(a), 0, Math.sin(a)], L = entre(3.2, 3.9), o = [.28, H, 0], p = t => sum(o, [d[0] * L * t, L * (1.1 * t - 1.25 * t * t), d[2] * L * t]); tubo(c, [p(0), p(.5), p(1)], [.045, .027, .007], 3, [.17, .27, .055]); c.tri(o, sum(o, [-Math.sin(a) * .12, 0, Math.cos(a) * .12]), p(.18), verde[0]); carta(c, p(.46), 2.35, L * 1.13, C.palma, verde, a - Math.PI / 2, 1.0, [0, 1, 0], true); carta(l, p(.46), 2.6, L * 1.18, C.palma, verde, a - Math.PI / 2, 1.0, [0, 1, 0], true); }
-    for (let i = 0; i < 6; i++) { const a = i * TAU / 6; carta(c, [.28, H + .65, 0], 1.35, 2.1, C.palma, claro, a - Math.PI / 2, .42, [0, 1, 0]); }
+    const H = 10.4, o = [.28, H, 0], tronco = []; for (let i = 0; i <= 4; i++) { const t = i / 4; tronco.push([.28 * t * t, H * t, .1 * Math.sin(t * 2)]); } tubo(c, tronco, [.25, .22, .2, .185, .17], 5, [.38, .39, .35]); rama(l, [0, 0, 0], [.28, H, 0], .24, .17, 7, [.38, .39, .35]);
+    // Frondas individuales de unos 3 m que salen de la corona y caen en todas las direcciones.
+    const frondas = (b, cant, doblez, seg, ancho) => {
+      for (let i = 0; i < cant; i++) {
+        const a = i * TAU / cant + entre(-.15, .15), d = [Math.cos(a), 0, Math.sin(a)], L = entre(2.8, 3.3), s = entre(.3, .7), f = entre(.85, 1.05);
+        const eje = t => sum(o, [d[0] * L * .9 * t, L * (s * t - (s + .9) * t * t) + .25 * t, d[2] * L * .9 * t]);
+        if (doblez) tubo(b, [eje(0), eje(.5), eje(1)], [.04, .03, .01], 3, [.17, .27, .055]);
+        tira(b, eje, [-d[2], 0, d[0]], ancho, doblez, seg, C.palma, 102, t => tono(mez(verde[0], verde[1], t), f), [0, 1, 0]);
+      }
+    };
+    frondas(c, 9, true, 3, .95); frondas(l, 8, false, 2, .95);
   });
 
   E.platano = ficha(550, true, 2.4, (c, l) => {
-    const H = 2.05; tubo(c, [[0, 0, 0], [.04, 1.1, 0], [0, H, 0]], [.19, .155, .11], 6, [.24, .29, .095]); rama(l, [0, 0, 0], [0, H, 0], .18, .1, 6, [.24, .29, .095]);
-    for (let i = 0; i < 8; i++) { const a = i * 2.399 + .2, base = [Math.cos(a) * .32, H + .18 + (i % 3) * .12, Math.sin(a) * .32], L = entre(1.8, 2.3), vertical = i === 7; rama(c, [0, H - .25 + (i % 3) * .12, 0], base, .035, .018, 3, [.21, .29, .07]); for (let k = 0; k < 2; k++) carta(c, base, entre(.8, 1.05), L, C.platano, claro, a - Math.PI / 2 + k * .28, vertical ? .3 : entre(.75, 1.05), [0, 1, 0], true); if (i < 7) carta(l, base, 1.05, L * 1.1, C.platano, claro, a - Math.PI / 2, vertical ? .3 : .85, [0, 1, 0], true); }
+    const H = 2.05, tallo = [.24, .29, .095];
+    // Hoja individual: nervio que sube desde el ápice, se arquea afuera y abajo; doblez en V invertida en lo cercano.
+    const hoja = (b, a, base, L, ancho, doblez, seg) => {
+      const d = [Math.cos(a), 0, Math.sin(a)], f = entre(.85, 1.05);
+      tira(b, t => sum(base, [d[0] * L * .9 * t, L * (.7 * t - .74 * t * t), d[2] * L * .9 * t]), [-d[2], 0, d[0]], ancho, doblez, seg, C.platano, 89, t => tono(mez(claro[0], claro[1], .2 + .8 * t), f), norm([d[0] * .35, 1, d[2] * .35]));
+    };
+    tubo(c, [[0, 0, 0], [.04, 1.1, 0], [0, H, 0]], [.19, .155, .11], 6, tallo); rama(l, [0, 0, 0], [0, H, 0], .18, .1, 6, tallo);
+    for (let i = 0; i < 8; i++) { const a = i * 2.399 + .2 + entre(-.12, .12), base = [Math.cos(a) * .3, H + .1 + entre(0, .12), Math.sin(a) * .3]; rama(c, [0, H - .3, 0], base, .05, .03, 3, tallo); hoja(c, a, base, entre(2.1, 2.6), .42, true, 3); }
+    for (let i = 0; i < 6; i++) { const a = i * 1.047 + .5, base = [Math.cos(a) * .3, H + .15, Math.sin(a) * .3]; hoja(l, a, base, entre(1.9, 2.3), .4, false, 2); }
   });
 
   E.cafe = ficha(340, false, .9, (c, l) => { rama(c, [0, 0, 0], [0, 1.55, 0], .055, .015, 4, corteza); conica(c, 6, 3, C.cafe, oscuro, 1.05); rama(l, [0, 0, 0], [0, 1.55, 0], .05, .015, 3, corteza); [[.4, 1.45], [.78, 1.15], [1.13, .82], [1.45, .5]].forEach(([y, tt], i) => carta(l, [0, y, 0], tt, tt * .85, C.cafe, oscuro, i * .7, i % 2 ? .3 : 1.0, [0, 1, 0], true)); });
 
   E.arbusto = ficha(450, false, 1.15, (c, l) => {
     for (let i = 0; i < 3; i++) { const a = i * TAU / 3; rama(c, [0, .04, 0], [Math.cos(a) * .5, .85, Math.sin(a) * .5], .05, .012, 3, corteza); }
-    copa(c, [0, .62, 0], [1.0, .62, .95], 20, C.ancha, verde, .95, true, .3); rama(l, [0, 0, 0], [0, .65, 0], .05, .015, 3, corteza); copa(l, [0, .6, 0], [.95, .6, .9], 4, C.ancha, verde, 1.35, true, .28);
+    copa(c, [0, .62, 0], [1.0, .62, .95], 20, C.ancha, [medio, oliva], .95, true, .3); rama(l, [0, 0, 0], [0, .65, 0], .05, .015, 3, corteza); copa(l, [0, .6, 0], [.95, .6, .9], 4, C.ancha, [medio, oliva], 1.35, true, .28);
   });
 
   E.pastoAlto = ficha(230, false, 1.65, (c, l) => {
-    carta(c, [0, 1.05, 0], 2.5, 2.25, C.pasto, claro, 0, 0, [0, 1, 0], true);
-    for (let i = 0; i < 14; i++) { const a = i * 2.399, o = [Math.cos(a) * .15, 0, Math.sin(a) * .15], L = entre(1.8, 2.45); lamina(c, o, a, L, entre(.13, .2), 1.6, .7, 2, i % 7 ? claro : [[.18, .22, .055], [.34, .35, .11]], entre(.48, .7)); if (i < 6) lamina(l, o, a, L, .18, 1.6, .7, 1, claro, .58); }
-    carta(l, [0, 1.05, 0], 2.5, 2.25, C.pasto, claro, .5, 0, [0, 1, 0], true);
+    carta(c, [0, 1.05, 0], 2.5, 2.25, C.pasto, medio, 0, 0, [0, 1, 0], true);
+    for (let i = 0; i < 14; i++) { const a = i * 2.399, o = [Math.cos(a) * .15, 0, Math.sin(a) * .15], L = entre(1.8, 2.45); lamina(c, o, a, L, entre(.13, .2), 1.6, .7, 2, i % 3 ? medio : oliva, entre(.48, .7)); if (i < 6) lamina(l, o, a, L, .18, 1.6, .7, 1, medio, .58); }
+    carta(l, [0, 1.05, 0], 2.5, 2.25, C.pasto, medio, .5, 0, [0, 1, 0], true);
   });
 
   E.helecho = ficha(180, false, .9, (c, l) => {
@@ -281,7 +311,7 @@ export function crearEspecies(THREE, azar) {
 
   E.araucaria = ficha(1500, true, 3.1, (c, l) => {
     tubo(c, [[0, 0, 0], [.08, 4.5, 0], [-.04, 9, .05], [0, 13.6, 0]], [.28, .22, .14, .035], 5, corteza); rama(l, [0, 0, 0], [0, 13.6, 0], .25, .035, 5, corteza);
-    for (let j = 0; j < 6; j++) { const y = 4.6 + j * 1.45, r = 2.65 - j * .36; for (let i = 0; i < 5; i++) { const a = i * TAU / 5 + j * .48, d = [Math.cos(a), 0, Math.sin(a)], lado = [-Math.sin(a), 0, Math.cos(a)], p0 = [0, y, 0], p1 = [d[0] * r, y + .28, d[2] * r]; c.tri(sum(p0, mul(lado, .055)), res(p0, mul(lado, .055)), p1, corteza); c.tri(p0, sum(p1, [0, .055, 0]), p1, corteza); carta(c, punto(p0, p1, .68), .85, r * .8, C.araucaria, oscuro, a - Math.PI / 2, 1.25, [0, 1, 0], true); } }
+    for (let j = 0; j < 6; j++) { const y = 4.6 + j * 1.45, r = 2.65 - j * .36; for (let i = 0; i < 5; i++) { const a = i * TAU / 5 + j * .48, d = [Math.cos(a), 0, Math.sin(a)], lado = [-Math.sin(a), 0, Math.cos(a)], p0 = [0, y, 0], p1 = [d[0] * r, y + .28, d[2] * r]; c.tri(sum(p0, mul(lado, .055)), res(p0, mul(lado, .055)), p1, corteza); carta(c, punto(p0, p1, .5), 1.5, r * 1.05, C.araucaria, oscuro, a - Math.PI / 2 + .3, 1.1, [0, 1, 0], true); carta(c, punto(p0, p1, .85), 1.2, r * .85, C.araucaria, oscuro, a - Math.PI / 2 - .3, 1.3, [0, 1, 0]); } }
     copa(c, [0, 13.1, 0], [.75, .85, .75], 10, C.araucaria, oscuro, 1.25, true); for (let i = 0; i < 5; i++) { const a = i * TAU / 5; carta(c, [0, 13.55, 0], .5, 1.1, C.araucaria, oscuro, a, .35, [0, 1, 0]); }
     copa(l, [0, 8.6, 0], [2.25, 5.0, 2.2], 10, C.araucaria, oscuro, 3.2, true);
   });
@@ -305,8 +335,9 @@ export function crearEspecies(THREE, azar) {
   });
 
   E.enredadera = ficha(500, false, 2.8, (c, l) => {
-    for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) { const x = -1.9 + i * .76 + entre(-.22, .22), z = entre(-.7, .7), f = .68 + j * .1 + R() * .18, ancho = entre(1.05, 1.65), alto = entre(1.05, 1.6), y = Math.max(alto / 2, .55 + j * .983 + entre(-.26, .26)); carta(c, [x, y, z], ancho, alto, (i + j) % 3 ? C.ancha : C.fina, [tono(verde[0], f), tono(verde[1], f)], entre(-.65, .65), entre(-.45, .45), norm([x * .08, .75, 1]), false); }
-    for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) { const x = -1.45 + i * 1.45 + entre(-.18, .18), ancho = entre(1.8, 2.35), alto = entre(1.9, 2.35), y = Math.max(alto / 2, 1.02 + j * 1.98 + entre(-.15, .15)); carta(l, [x, y, entre(-.3, .3)], ancho, alto, C.ancha, verde, entre(-.5, .5), entre(-.25, .25), [0, 1, 0]); }
+    // 6 x 5 celdas con mucho desfase: sin filas visibles y con tarjetas que se pisan para cerrar huecos.
+    for (let j = 0; j < 6; j++) for (let i = 0; i < 5; i++) { const x = -2.5 + i + .5 + entre(-.45, .45), ancho = entre(1.45, 2), alto = entre(1.3, 1.9), y = Math.max(alto / 2, (j + .5) * 4 / 6 + entre(-.25, .25)), z = entre(-.75, .75), f = .66 + j * .07 + R() * .15, p = R() < .5 ? medio : oliva; carta(c, [x, y, z], ancho, alto, (i + j) % 3 ? C.ancha : C.fina, [tono(p[0], f), tono(p[1], f)], entre(-.65, .65), entre(-.45, .45), norm([x * .08, .75, 1]), false); }
+    for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) { const x = -1.45 + i * 1.45 + entre(-.25, .25), ancho = entre(1.8, 2.35), alto = entre(1.9, 2.35), y = Math.max(alto / 2, 1.02 + j * 1.98 + entre(-.25, .25)); carta(l, [x, y, entre(-.45, .45)], ancho, alto, C.ancha, R() < .5 ? medio : oliva, entre(-.5, .5), entre(-.25, .25), [0, 1, 0]); }
   });
 
   return E;
