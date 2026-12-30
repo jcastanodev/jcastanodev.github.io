@@ -61,7 +61,14 @@ export function crearMundo(escena, movil) {
   // --- terreno cercano, con huecos en las bocas del túnel
   const tPasto = lienzo(256, 256, (g, w, h) => grano(g, w, h, '214,214,206', .5, 9000));
   const matT = std(0xffffff, { vertexColors: true, map: tPasto, roughness: 1, side: THREE.FrontSide });
-  const color = (x, y, z, pend, c) => { const r = ruido(x, z); if (pend > 1.15) c.setRGB(.33 + r * .05, .2 + r * .03, .1); else { c.setRGB(.13 + r * .05, .235 + r * .055, .05 + r * .01); if (r > .35) c.lerp(new THREE.Color(.27, .3, .07), .5); c.lerp(new THREE.Color(.3, .2, .1), clamp((pend - .75) * 1.6, 0, .7)); } };
+  // pasto oliva-amarillento, poco saturado; los taludes empinados son pasto con manchas de tierra
+  const OLIVA = new THREE.Color(.22, .23, .09), TIERRA = new THREE.Color(.3, .2, .1);
+  const color = (x, y, z, pend, c) => {
+    const r = ruido(x, z), mancha = ruido(x * .11 + 5, z * .13 - 2);
+    c.setRGB(.14 + r * .04, .2 + r * .04, .07 + r * .012); if (r > .35) c.lerp(OLIVA, .45);
+    if (pend > .75) c.lerp(TIERRA, clamp((pend - .75) * .5, 0, .35) * clamp((mancha - .2) * 3, 0, 1));
+    if (pend > 1.15) c.lerp(TIERRA, clamp((mancha - .25) * 2.5, 0, .7));
+  };
   {
     const pos = [], col = [], uv = [], idx = [], c = new THREE.Color(), h = (i, j) => TD[clamp(j, 0, T.ny - 1) * T.nx + clamp(i, 0, T.nx - 1)] / 20;
     for (let j = 0; j < T.ny; j++) for (let i = 0; i < T.nx; i++) { const x = T.x0 + i * T.paso - OX, z = -(T.y0 + j * T.paso - OY), y = h(i, j); pos.push(x, y, z); uv.push(x / 9, z / 9); color(x, y, z, Math.hypot(h(i + 1, j) - h(i - 1, j), h(i, j + 1) - h(i, j - 1)) / (2 * T.paso), c); col.push(c.r, c.g, c.b); }
@@ -123,9 +130,31 @@ export function crearMundo(escena, movil) {
   // --- túnel
   {
     const [a0, b0] = TUNEL, a = a0 - 6, b = b0 + 6, R = 5.5, arco = [[R, -.3], [R, 3]]; for (let i = 1; i <= 10; i++) { const q = Math.PI * i / 10; arco.push([Math.cos(q) * R, 3 + Math.sin(q) * 3.6]); } arco.push([-R, -.3]);
-    const mT = std(0x8d8a82, { map: tCon, emissive: 0x6b4a22, emissiveIntensity: .75 }); G.add(cinta(a, b, arco, mT, { cada: 3, sombra: true }));
-    G.add(cinta(a, b, [[R, .1], [A, .1], [A, 0]], con), cinta(a, b, [[-A, 0], [-A, .1], [-R, .1]], con));
-    const luz = new THREE.MeshBasicMaterial({ color: 0xffd9a0, side: THREE.DoubleSide }); for (let s = a + 5; s < b - 3; s += 9) for (const d of [-3, 3]) G.add(cinta(s, s + 2, [[d - .16, 5.75], [d + .16, 5.75]], luz, { cada: 2 }));
+    // roca lanzada gris oscura, sin tinte: bóveda y muros
+    const tRoca = lienzo(256, 256, (g, w, h) => grano(g, w, h, '74,73,70', .6, 9000)), mT = std(0x6c6b67, { map: tRoca, roughness: 1, emissive: 0x2e2d2a });
+    G.add(cinta(a, b, arco, mT, { cada: 3, sombra: true }));
+    // calzada de concreto claro con juntas cada 6 m, bordillos amarillos y rejilla de desagüe a la derecha
+    const pavimento = std(0xd3d0c6, { map: tCon, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), junta = std(0x4f4d48, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    G.add(cinta(a0, b0, [[A, .006], [-A, .006]], pavimento, { cada: 4, uv: 6 }));
+    for (let s = Math.ceil(a0 / 6) * 6; s < b0; s += 6) G.add(cinta(s, s + .06, [[A, .009], [-A, .009]], junta, { cada: 1 }));
+    const amarillo = std(0xdcae2c, { map: tCon });
+    G.add(cinta(a, b, [[R, .1], [A, .1], [A, 0]], amarillo), cinta(a, b, [[-A, 0], [-A, .1], [-R, .1]], amarillo));
+    const rejilla = std(0x3d3e3c, { map: lienzo(64, 64, (g, w, h) => { g.fillStyle = '#50524f'; g.fillRect(0, 0, w, h); g.fillStyle = '#1b1c1b'; for (let x = 4; x < w; x += 12) g.fillRect(x, 0, 4, h); }), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    G.add(cinta(a0, b0, [[-A + .35, .012], [-A + .95, .012]], rejilla, { cada: 3, uv: 1.2 }));
+    // dos filas de luminarias blancas en la bóveda y un charco de luz bajo cada una
+    const luz = new THREE.MeshBasicMaterial({ color: 0xeef4ff, side: THREE.DoubleSide }), halo = new THREE.MeshBasicMaterial({ map: lienzo(64, 64, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }, false), color: 0x9fb4c8, transparent: true, opacity: .6, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+    for (let s = a + 5; s < b - 3; s += 9) {
+      for (const d of [-3, 3]) G.add(cinta(s, s + 2, [[d - .16, 5.75], [d + .16, 5.75]], luz, { cada: 2 }));
+      const q = cinta(s - 3.5, s + 3.5, [[-2.8, .015], [2.8, .015]], halo, { cada: 1 }), u = q.geometry.attributes.uv, n = u.count / 2 - 1;
+      for (let i = 0; i < u.count; i++) u.setXY(i, i % 2, Math.floor(i / 2) / n);
+      G.add(q);
+    }
+    // reflectores blancos en triángulo sobre los muros, cada 12 m
+    const trian = new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-.14, -.12), new THREE.Vector2(.14, -.12), new THREE.Vector2(0, .14)])), refl = std(0xf4f4ee, { side: THREE.DoubleSide, emissive: 0x33332e, emissiveIntensity: .5 });
+    for (let s = a0 + 6; s < b0; s += 12) for (const dd of [R - .06, -(R - .06)]) {
+      const p = punto(s, dd, 1.3), lat = punto(s, 1, 0).sub(punto(s, 0, 0)).normalize(), tg = punto(s + 1, 0, 0).sub(punto(s, 0, 0)).normalize(), zz = lat.clone().multiplyScalar(-Math.sign(dd)), yy = zz.clone().cross(tg).normalize(), xx = yy.clone().cross(zz).normalize();
+      const m = new THREE.Mesh(trian, refl); m.position.copy(p); m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xx, yy, zz)); G.add(m);
+    }
     for (const s of [a, b]) {                                            // portal
       const f = new THREE.Shape(); f.moveTo(-15, -3); f.lineTo(-15, 7); f.lineTo(-9, 10.6); f.lineTo(9, 10.6); f.lineTo(15, 7); f.lineTo(15, -3); f.closePath();
       const o = new THREE.Path(); o.moveTo(-R, -.3); o.lineTo(-R, 3); for (let i = 9; i >= 0; i--) { const q = Math.PI * i / 10; o.lineTo(Math.cos(q) * R, 3 + Math.sin(q) * 3.6); } o.lineTo(R, -.3); o.closePath(); f.holes.push(o);

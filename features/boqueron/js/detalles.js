@@ -111,7 +111,8 @@ export function crearDetalles(G, base) {
   // Una placa de piso conserva la curva y el peralte; sus UV recorren la marca al avanzar.
   const placa = (a, b, d0, d1, material, h = .014) => {
     const q = cinta(a, b, [[d0, h], [d1, h]], material, { cada: 1, uv: 1 }), u = q.geometry.attributes.uv, n = u.count / 2 - 1;
-    for (let i = 0; i < u.count; i++) u.setXY(i, i % 2, Math.floor(i / 2) / n);
+    // u = 0 en el borde izquierdo de la vía (d mayor): así la lectura de la marca no sale en espejo
+    for (let i = 0; i < u.count; i++) u.setXY(i, 1 - i % 2, Math.floor(i / 2) / n);
     lote.agregar(q.geometry, material, (a + b) / 2); q.geometry.dispose();
   };
   const marcasCache = new Map();
@@ -130,7 +131,12 @@ export function crearDetalles(G, base) {
       else if (tipo === 'flechaVuelta') { g.lineWidth = w * .13; g.beginPath(); g.moveTo(w * .65, h * .84); g.lineTo(w * .65, h * .36); g.bezierCurveTo(w * .65, h * .07, w * .25, h * .07, w * .25, h * .38); g.lineTo(w * .25, h * .65); g.stroke(); g.beginPath(); g.moveTo(w * .25, h * .79); g.lineTo(w * .08, h * .52); g.lineTo(w * .43, h * .52); g.closePath(); g.fill(); }
       else if (tipo === 'escolar') { g.beginPath(); g.moveTo(w / 2, h * .08); g.lineTo(w * .9, h / 2); g.lineTo(w / 2, h * .92); g.lineTo(w * .1, h / 2); g.closePath(); g.fill(); g.strokeStyle = '#252515'; g.lineWidth = 20; g.stroke(); }
       else if (tipo === 'achurado') { g.lineWidth = 28; for (let y = -w; y < h + w; y += 130) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y - w); g.stroke(); } g.lineWidth = 22; g.strokeRect(12, 12, w - 24, h - 24); }
-      else if (tipo === 'texto') { g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 240px "Arial Narrow","Barlow Condensed",sans-serif'; g.fillText(String(texto), w / 2, h / 2, w * .94); }
+      else if (tipo === 'texto') {
+        // Letras de pie a lo ancho del carril y estiradas en el sentido de la marcha (alto ~3,5 veces el ancho de cada letra)
+        const txt = String(texto), F = 240; g.font = `900 ${F}px "Arial Narrow","Barlow Condensed",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        const W0 = g.measureText(txt).width, avance = W0 / [...txt].length, sx = w * .9 / W0, sy = Math.min(3.5 * avance * sx / (.72 * F), h * .86 / (.72 * F));
+        g.translate(w / 2, h / 2); g.scale(sx, sy); g.fillText(txt, 0, 0);
+      }
     }, false);
     const m = std(0xffffff, { map: t, transparent: true, alphaTest: .12, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, roughness: .9 }); marcasCache.set(k, m); return m;
   };
@@ -147,8 +153,8 @@ export function crearDetalles(G, base) {
     for (let i = 0; i <= ns; i++) { const t = i / ns; for (let j = 0; j <= nd; j++) { const p = punto(q.s - L / 2 + t * L, -A + 2 * A * j / nd, altura(t)); pos.push(p.x, p.y, p.z); uv.push(j / nd, t); if (i < ns && j < nd) { const k = i * (nd + 1) + j; ix.push(k, k + nd + 1, k + 1, k + 1, k + nd + 1, k + nd + 2); } } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); lote.agregar(g, solidaAmarilla, q.s); g.dispose();
     for (const d of [-3.25, -1.1, 1.1, 3.25]) {
-      // La punta mira al conductor que se acerca, como en el resalto real de 3750.
-      const P = [], U = [], centro = [q.s, d], vertices = [[q.s + L * .35, d - .52], [q.s + L * .35, d + .52], [q.s - L * .35, d]];
+      // La base queda del lado que llega el conductor y la punta apunta en el sentido de la marcha, como en el resalto real de 3750.
+      const P = [], U = [], centro = [q.s, d], vertices = [[q.s - L * .35, d - .52], [q.s - L * .35, d + .52], [q.s + L * .35, d]];
       for (const v of [vertices[0], vertices[1], centro, vertices[1], vertices[2], centro, vertices[2], vertices[0], centro]) { const t = (v[0] - q.s + L / 2) / L, p = punto(v[0], v[1], altura(Math.max(0, Math.min(1, t))) + .006); P.push(p.x, p.y, p.z); U.push(0, 0); }
       const t = new THREE.BufferGeometry(); t.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); t.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); t.computeVertexNormals(); lote.agregar(t, solidaBlanca, q.s); t.dispose();
     }
@@ -168,8 +174,8 @@ export function crearDetalles(G, base) {
   const clases = [
     ['bosque', 3400, 13, [.7, 1.35]], ['yarumo', 1000, 12, [.75, 1.25]], ['saman', 550, 15, [.75, 1.2]],
     ['eucalipto', 1250, 13, [.75, 1.3]], ['guadual', 850, 13, [.8, 1.25]], ['platano', 3000, 9.5, [.8, 1.3]],
-    ['cafe', 14000, 8.5, [.7, 1.2]], ['arbusto', 9500, 7.5, [.65, 1.35], 40], ['pastoAlto', 8500, 7.5, [.7, 1.3], 40],
-    ['bosque', 2600, 8, [.35, .65], 40]
+    ['cafe', 14000, 8.5, [.7, 1.2]], ['arbusto', 12000, 7.5, [.65, 1.35], 40], ['pastoAlto', 11000, 7.5, [.7, 1.3], 40],
+    ['bosque', 3800, 8, [.35, .65], 40]
   ];
   const celdas = new Map(), TT = 150, bx = base.bx, bz = base.bz, aX = base.aX, aZ = base.aZ, radioEspecie = new Map();
   const radio = nombre => {
@@ -203,13 +209,13 @@ export function crearDetalles(G, base) {
       const s = q.s + azar() * (q.largo || 0), e = (q.escala || 1) * mix(.88, 1.12, azar()), min = bajo ? 7.5 : Math.max(8.5, A + radio(nombre) * e + 2.2);
       let d = Math.max(min, (q.d ?? 12) + (azar() - .5) * 6); if (limpio(s, lado, d)) continue;
       const p = punto(s, lado * d, 0); if (base.cerca(p.x, p.z) < min || reservado(p.x, p.z, 1.5)) continue;
-      agregarArbol(nombre, p.x, suelo(p.x, p.z) - .12, p.z, e, azar() * Math.PI * 2, mix(.85, 1.15, azar()));
+      agregarArbol(nombre, p.x, suelo(p.x, p.z) - .12, p.z, e, azar() * Math.PI * 2, mix(.85, 1.15, azar()), s, lado);
     }
   }
   const parcelas = [], T = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Vector3(), pos = new THREE.Vector3(), eY = new THREE.Vector3(0, 1, 0), color = new THREE.Color();
   for (const { nombre, lista } of celdas.values()) {
     if (!lista.length) continue; const e = disponible(nombre), im = new THREE.InstancedMesh(e.cerca, matV, lista.length); if (profundidadV) im.customDepthMaterial = profundidadV;
-    lista.forEach(([x, y, z, esc, giro, tono], i) => { im.setMatrixAt(i, T.compose(pos.set(x, y, z), Q.setFromAxisAngle(eY, giro), E.set(esc, esc, esc))); im.setColorAt(i, color.setRGB(tono * 1.04, tono, tono * .9)); });
+    lista.forEach(([x, y, z, esc, giro, tono], i) => { im.setMatrixAt(i, T.compose(pos.set(x, y, z), Q.setFromAxisAngle(eY, giro), E.set(esc, esc, esc))); im.setColorAt(i, color.setRGB(tono * 1.02, tono * .93, tono * .8)); });
     im.receiveShadow = true; im.computeBoundingSphere(); G.add(im);
     const c = { g: [e.cerca, e.lejos], ver: e.ver || 500, cerca: Math.min(170, (e.ver || 500) * .24), sombra: e.sombra !== false };
     parcelas.push({ im, c, o: im.boundingSphere.center.clone() });
