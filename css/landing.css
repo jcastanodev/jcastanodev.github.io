@@ -4,6 +4,7 @@
       (fanzine punk, suizo, neón 3D, suave orgánico, editorial).
    CSS propio, sin build. */
 :root {
+  --redes: 34px; /* height of the social strip above the top bar */
   --paper: #efe8d8;
   --ink: #141414;
   --ink-2: #3a3833;
@@ -31,7 +32,7 @@
 }
 
 html {
-  scroll-padding-top: 70px;
+  scroll-padding-top: calc(70px + var(--redes));
 }
 
 body {
@@ -93,10 +94,78 @@ section {
   position: relative;
 }
 
+/* ---------- Social strip: always visible, above the top bar ---------- */
+.redes {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 61;
+  height: var(--redes);
+  background: var(--ink);
+  color: var(--paper);
+  font: 700 0.78rem/1 var(--mono);
+}
+
+.redes .wrap {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+}
+
+.redes span {
+  align-self: center;
+  margin-right: auto;
+  font-weight: 400;
+}
+
+.redes a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px;
+  text-decoration: none;
+}
+
+.redes a:last-child {
+  margin-right: -14px;
+}
+
+.redes svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.redes a:hover {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.redes a:focus-visible {
+  outline-offset: -3px;
+}
+
+@media (max-width: 560px) {
+  .redes .wrap {
+    padding: 0;
+  }
+
+  .redes span {
+    display: none;
+  }
+
+  .redes a,
+  .redes a:last-child {
+    flex: 1;
+    justify-content: center;
+    margin: 0;
+    padding: 0 6px;
+  }
+}
+
 /* ---------- Top bar (shows once the generic intro is gone) ---------- */
 .bar {
   position: fixed;
-  inset: 0 0 auto;
+  inset: var(--redes) 0 auto;
   z-index: 60;
   pointer-events: none;
   transition: transform 0.3s steps(3, end), opacity 0.3s;
@@ -190,7 +259,7 @@ section {
   max-width: 1160px;
   width: 100%;
   margin: 0 auto;
-  padding: 22px 20px;
+  padding: calc(22px + var(--redes)) 20px 22px;
   gap: 12px;
 }
 
@@ -2205,7 +2274,7 @@ section {
 .bq-card {
   position: fixed;
   z-index: 62;
-  top: 76px;
+  top: calc(76px + var(--redes));
   right: 18px;
   width: min(340px, calc(100vw - 32px));
   background: var(--paper);
@@ -2331,7 +2400,7 @@ section {
 .bq-tab {
   position: fixed;
   z-index: 62;
-  top: 84px;
+  top: calc(84px + var(--redes));
   right: 0;
   width: 44px;
   padding: 14px 0;
