@@ -2063,8 +2063,9 @@ section {
     grid-area: 1 / 1;
     align-self: end;
     justify-self: start;
-    margin-left: -12px;
-    width: clamp(110px, min(40vw, 22svh), 200px);
+    --mw: clamp(110px, min(40vw, 22svh), 200px);
+    width: var(--mw);
+    margin-left: calc(var(--mw) * -0.11); /* the drawing has its own blank side */
   }
 
   .badger {
@@ -2084,6 +2085,7 @@ section {
     position: relative;
     top: auto;
     right: auto;
+    margin-right: 10px; /* the name tag sticks out past the photo */
     grid-area: 1 / 2;
     align-self: center;
     width: clamp(84px, 22vw, 120px);
