@@ -5,6 +5,7 @@
    CSS propio, sin build. */
 :root {
   --redes: 34px; /* height of the social strip above the top bar */
+  --under: var(--redes); /* where the top bar starts: 0 once the strip hides */
   --paper: #efe8d8;
   --ink: #141414;
   --ink-2: #3a3833;
@@ -32,7 +33,7 @@
 }
 
 html {
-  scroll-padding-top: calc(70px + var(--redes));
+  scroll-padding-top: 70px;
 }
 
 body {
@@ -94,7 +95,11 @@ section {
   position: relative;
 }
 
-/* ---------- Social strip: always visible, above the top bar ---------- */
+/* ---------- Social strip: above the top bar, only at the top of the page ---------- */
+.scrolled {
+  --under: 0px;
+}
+
 .redes {
   position: fixed;
   inset: 0 0 auto;
@@ -103,6 +108,17 @@ section {
   background: var(--ink);
   color: var(--paper);
   font: 700 0.78rem/1 var(--mono);
+  transition: transform 0.25s ease-out;
+}
+
+.scrolled .redes:not(:focus-within) {
+  transform: translateY(-100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .redes {
+    transition: none;
+  }
 }
 
 .redes .wrap {
@@ -165,10 +181,10 @@ section {
 /* ---------- Top bar (shows once the generic intro is gone) ---------- */
 .bar {
   position: fixed;
-  inset: var(--redes) 0 auto;
+  inset: var(--under) 0 auto;
   z-index: 60;
   pointer-events: none;
-  transition: transform 0.3s steps(3, end), opacity 0.3s;
+  transition: transform 0.3s steps(3, end), opacity 0.3s, top 0.25s ease-out;
 }
 
 .in-intro .bar {
@@ -2274,7 +2290,8 @@ section {
 .bq-card {
   position: fixed;
   z-index: 62;
-  top: calc(76px + var(--redes));
+  top: calc(76px + var(--under));
+  transition: top 0.25s ease-out;
   right: 18px;
   width: min(340px, calc(100vw - 32px));
   background: var(--paper);
@@ -2400,7 +2417,7 @@ section {
 .bq-tab {
   position: fixed;
   z-index: 62;
-  top: calc(84px + var(--redes));
+  top: calc(84px + var(--under));
   right: 0;
   width: 44px;
   padding: 14px 0;

@@ -25,6 +25,11 @@
     root.classList.add('bars');
   }
 
+  // The social strip shows only at the top; the bars move up when it hides.
+  const strip = () => root.classList.toggle('scrolled', window.scrollY > 4);
+  window.addEventListener('scroll', strip, { passive: true });
+  strip();
+
   /* ---------- 1. Generic page that breaks with the scroll ---------- */
   const intro = document.querySelector('[data-intro]');
   if (intro && !reduce) {
