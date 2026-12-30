@@ -9,6 +9,7 @@ const COLOR_XPULSE = new THREE.Color(0x5c6848);
 const ETIQ_ANCHO = 512, ETIQ_ALTO = 128;
 const TAM_ETIQUETA = .05;
 const DIST_ETIQUETA = 90;
+const HISTERESIS_ETIQUETA = .02;
 const ALTO_ETIQUETA = { xpulse: 2.25, e36: 1.95 };
 const SEMILLA_SEGMENTOS = typeof Intl !== 'undefined' && Intl.Segmenter
   ? new Intl.Segmenter('es', { granularity: 'grapheme' }) : null;
@@ -213,6 +214,13 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
   const escalaUno = new THREE.Vector3(1, 1, 1);
   const matriz = new THREE.Matrix4(), matrizLocal = new THREE.Matrix4(), matrizEscala = new THREE.Matrix4();
   const colorTmp = new THREE.Color();
+  const derCamara = new THREE.Vector3(), arribaCamara = new THREE.Vector3();
+  const vProy = new THREE.Vector3(), vCentro = new THREE.Vector3();
+  const candidatosEtiqueta = [], aceptadasEtiqueta = [];
+  const elegidos = [];
+  const contadores = { xpulse: 0, e36: 0 };
+  const porPrioridadEtiqueta = (a, b) => (b.prioFoco - a.prioFoco) || (a.prioDist - b.prioDist);
+  const porClaveModelo = (a, b) => a.clave - b.clave;
 
   function resolverFabrica(id) {
     return listaFabricas.find(f => f.id === id) || listaFabricas[0] || null;
@@ -368,6 +376,7 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
     const sprite = new THREE.Sprite(material);
     sprite.renderOrder = 20;
     sprite.visible = false;
+    sprite.userData.corredorId = id;
     if (escena && escena.add) escena.add(sprite);
     return {
       id, pos: new THREE.Vector3(), arriba: new THREE.Vector3(), quat: new THREE.Quaternion(),
@@ -376,6 +385,9 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
       foto: null, fotoCargada: false, fotoImg: null, fotoToken: 0,
       foco: false, s: 0, d: 0, a: 0, v: 0, inc: 0, giro: 0, turbo: 0,
       lienzo, ctx, textura, material, sprite, firma: null, vivo: true,
+      anchoPx: 256, altoEtiqueta: 0, anchoEtiqueta: 0,
+      etiquetaVisible: false, prioFoco: 0, prioDist: 0,
+      rectMinX: 0, rectMaxX: 0, rectMinY: 0, rectMaxY: 0,
     };
   }
 
@@ -420,8 +432,21 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
     if (firma === e.firma) return;
     e.firma = firma;
 
+    // se mide primero para que la pastilla use el ancho real del texto
+    const x0 = 120, y = 66;
+    ctx.font = '700 44px "Barlow Condensed","Arial Narrow",sans-serif';
+    const textoPuesto = `${e.puesto}.`;
+    const anchoPuesto = ctx.measureText(textoPuesto).width;
+    const xNombre = x0 + anchoPuesto + 10;
+    const maxNombre = Math.max(24, ETIQ_ANCHO - 22 - xNombre);
+    ctx.font = '600 42px "Barlow Condensed","Arial Narrow",sans-serif';
+    const nombreCorto = recortarTexto(ctx, nombre, maxNombre);
+    const anchoNombre = ctx.measureText(nombreCorto).width;
+    const anchoPx = clamp(Math.round(xNombre + anchoNombre + 22), 160, ETIQ_ANCHO);
+    e.anchoPx = anchoPx;
+
     ctx.clearRect(0, 0, ETIQ_ANCHO, ETIQ_ALTO);
-    caminoRedondeado(ctx, 4, 4, ETIQ_ANCHO - 8, ETIQ_ALTO - 8, 28);
+    caminoRedondeado(ctx, 4, 4, anchoPx - 8, ETIQ_ALTO - 8, 28);
     ctx.fillStyle = foco ? '#ffc928' : 'rgba(16,32,26,.90)';
     ctx.fill();
     ctx.lineWidth = 4;
@@ -476,17 +501,16 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
     // puesto y nombre
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    const x0 = 120, y = 66;
     ctx.font = '700 44px "Barlow Condensed","Arial Narrow",sans-serif';
-    const textoPuesto = `${e.puesto}.`;
     ctx.fillStyle = foco ? '#10201a' : '#ffc928';
     ctx.fillText(textoPuesto, x0, y);
-    const anchoPuesto = ctx.measureText(textoPuesto).width;
     ctx.font = '600 42px "Barlow Condensed","Arial Narrow",sans-serif';
-    const xNombre = x0 + anchoPuesto + 10;
-    const maxAncho = Math.max(20, ETIQ_ANCHO - 20 - xNombre);
     ctx.fillStyle = foco ? '#10201a' : '#fbfaf3';
-    ctx.fillText(recortarTexto(ctx, nombre, maxAncho), xNombre, y);
+    ctx.fillText(nombreCorto, xNombre, y);
+    // la textura solo muestrea la parte izquierda del lienzo ocupada por la pastilla
+    e.textura.repeat.set(anchoPx / ETIQ_ANCHO, 1);
+    e.textura.offset.set(0, 0);
+    e.textura.updateMatrix();
     e.textura.needsUpdate = true;
   }
 
@@ -516,6 +540,7 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
     const focoId = idFoco == null ? null : String(idFoco);
     let focoEntrada = null;
     generacion++;
+    candidatosEtiqueta.length = 0;
 
     for (let i = 0; i < lista.length; i++) {
       const c = lista[i];
@@ -526,6 +551,7 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
         e = crearEntrada(id);
         entradas.set(id, e);
       }
+      const yaEnLista = e.visto === generacion;
       e.visto = generacion;
       e.corredor = c;
       e.completo = false;
@@ -550,21 +576,83 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
       if (esFoco) focoEntrada = e;
       e.foco = esFoco;
 
+      pintarEtiqueta(e);
+      const alto = clamp(e.dist * TAM_ETIQUETA, 5 * TAM_ETIQUETA, 60 * TAM_ETIQUETA);
+      e.altoEtiqueta = alto;
+      e.anchoEtiqueta = alto * (e.anchoPx / ETIQ_ALTO);
       const sprite = e.sprite;
       if (sprite) {
         sprite.position.copy(e.arriba);
-        sprite.visible = e.dist <= DIST_ETIQUETA;
-        const alto = clamp(e.dist * TAM_ETIQUETA, 5 * TAM_ETIQUETA, 60 * TAM_ETIQUETA);
-        sprite.scale.set(alto * (ETIQ_ANCHO / ETIQ_ALTO), alto, 1);
+        sprite.scale.set(e.anchoEtiqueta, alto, 1);
+        sprite.visible = false;
       }
-      pintarEtiqueta(e);
+      if (!yaEnLista) candidatosEtiqueta.push(e);
     }
 
     // quien ya no está en la pista sale y libera su textura
-    for (const [id, e] of entradas) {
+    for (const e of entradas.values()) {
       if (e.visto !== generacion) {
         soltarEntrada(e);
-        entradas.delete(id);
+        entradas.delete(e.id);
+      }
+    }
+
+    // Etiquetas: se proyecta cada una a pantalla y se oculta la de menor prioridad
+    // si se traslapa. Prioridad: el enfocado primero y luego la cercanía, con
+    // histéresis para que las etiquetas no parpadeen al separarse o acercarse.
+    if (camara && camara.isCamera) {
+      camara.updateMatrixWorld();
+      derCamara.setFromMatrixColumn(camara.matrixWorld, 0);
+      arribaCamara.setFromMatrixColumn(camara.matrixWorld, 1);
+      const proj = camara.projectionMatrix && camara.projectionMatrix.elements;
+      const aspecto = proj && proj[0] ? Math.abs(proj[5] / proj[0])
+        : (Number.isFinite(camara.aspect) ? camara.aspect : 1);
+      for (let i = 0; i < candidatosEtiqueta.length; i++) {
+        const e = candidatosEtiqueta[i];
+        e.prioFoco = e.foco ? 1 : 0;
+        e.prioDist = e.dist * (e.etiquetaVisible ? .8 : 1);
+      }
+      candidatosEtiqueta.sort(porPrioridadEtiqueta);
+      aceptadasEtiqueta.length = 0;
+      for (let i = 0; i < candidatosEtiqueta.length; i++) {
+        const e = candidatosEtiqueta[i];
+        let mostrar = false;
+        if (e.dist <= DIST_ETIQUETA) {
+          vCentro.copy(e.arriba).applyMatrix4(camara.matrixWorldInverse);
+          if (vCentro.z < -.15) {
+            const mitadAncho = e.anchoEtiqueta * .5, mitadAlto = e.altoEtiqueta * .5;
+            let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+            for (let c = 0; c < 4; c++) {
+              const sx = (c & 1) ? 1 : -1, sy = (c & 2) ? 1 : -1;
+              vProy.copy(e.arriba)
+                .addScaledVector(derCamara, sx * mitadAncho)
+                .addScaledVector(arribaCamara, sy * mitadAlto)
+                .project(camara);
+              const px = vProy.x * aspecto, py = vProy.y;
+              if (px < minX) minX = px;
+              if (px > maxX) maxX = px;
+              if (py < minY) minY = py;
+              if (py > maxY) maxY = py;
+            }
+            e.rectMinX = minX; e.rectMaxX = maxX; e.rectMinY = minY; e.rectMaxY = maxY;
+            const margen = e.etiquetaVisible ? 0 : HISTERESIS_ETIQUETA;
+            let choca = false;
+            for (let j = 0; j < aceptadasEtiqueta.length; j++) {
+              const a = aceptadasEtiqueta[j];
+              if (e.rectMinX < a.rectMaxX + margen && e.rectMaxX > a.rectMinX - margen &&
+                e.rectMinY < a.rectMaxY + margen && e.rectMaxY > a.rectMinY - margen) {
+                choca = true;
+                break;
+              }
+            }
+            if (!choca) {
+              mostrar = true;
+              aceptadasEtiqueta.push(e);
+            }
+          }
+        }
+        e.etiquetaVisible = mostrar;
+        if (e.sprite) e.sprite.visible = mostrar;
       }
     }
 
@@ -575,8 +663,8 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
       e.clave = e.dist * (e.modelo ? .78 : 1);
       orden.push(e);
     }
-    orden.sort((a, b) => a.clave - b.clave);
-    const elegidos = [];
+    orden.sort(porClaveModelo);
+    elegidos.length = 0;
     const cupo = Math.min(cupoCompleto, orden.length);
     for (let i = 0; i < cupo; i++) {
       const e = orden[i];
@@ -617,7 +705,7 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
     for (const e of entradas.values()) if (e.visto === generacion && !e.completo) nSimples++;
     if (nSimples > 0) {
       if (!mallasSimples || nSimples > capacidad) asegurarSimples(nSimples);
-      const contadores = { xpulse: 0, e36: 0 };
+      contadores.xpulse = 0; contadores.e36 = 0;
       for (const e of entradas.values()) {
         if (e.visto !== generacion || e.completo) continue;
         const tipo = e.vehiculo === 'e36' ? 'e36' : 'xpulse';
@@ -687,6 +775,23 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
     return e && e.modelo ? e.modelo.raiz : null;
   }
 
+  /** Crea por adelantado la reserva máxima de cada vehículo: cupo + 1 (el enfocado). */
+  function prepara() {
+    const ahora = () => (typeof performance !== 'undefined' && typeof performance.now === 'function')
+      ? performance.now() : Date.now();
+    const inicio = ahora();
+    const cantidad = cupoCompleto + 1;
+    const vistas = new Set();
+    for (const fabrica of listaFabricas) {
+      if (!fabrica || !fabrica.id || vistas.has(fabrica.id)) continue;
+      vistas.add(fabrica.id);
+      let lista = reserva.get(fabrica.id);
+      if (!lista) { lista = []; reserva.set(fabrica.id, lista); }
+      while (lista.length < cantidad) lista.push(crearWrapper(fabrica));
+    }
+    return ahora() - inicio;
+  }
+
   function limpia() {
     for (const e of entradas.values()) soltarEntrada(e);
     entradas.clear();
@@ -724,5 +829,5 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
     generacion = 0;
   }
 
-  return { cuadro, objeto, limpia };
+  return { cuadro, objeto, prepara, limpia };
 }

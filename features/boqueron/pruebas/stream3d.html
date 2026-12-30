@@ -112,6 +112,11 @@ function correrPruebas(THREE, crearCorredores, VEHICULOS, presupuesto, escenaPri
     return { esc, cam, c };
   };
   const esSprite = o => !!(o && o.isSprite);
+  const spriteDe = (esc, id) => {
+    let s = null;
+    esc.traverse(o => { if (esSprite(o) && o.userData && o.userData.corredorId === id) s = o; });
+    return s;
+  };
 
   prueba('60 corredores con etiqueta y foco visible', () => {
     let sprites = 0;
@@ -230,8 +235,11 @@ function correrPruebas(THREE, crearCorredores, VEHICULOS, presupuesto, escenaPri
       const p = [corredorBase({ id: 'a', s: 10, vehiculo: 'xpulse', color: 0xff0000 })];
       const sprite = () => { let s = null; esc.traverse(o => { if (esSprite(o)) s = o; }); return s; };
       const pixel = () => {
-        const img = sprite().material.map.image;
-        return Array.from(img.getContext('2d').getImageData(480, 64, 1, 1).data);
+        const s = sprite();
+        const ancho = Math.round((s.material.map.repeat.x || 1) * 512);
+        const x = Math.max(8, Math.min(503, Math.round(ancho * .75)));
+        const img = s.material.map.image;
+        return Array.from(img.getContext('2d').getImageData(x, 16, 1, 1).data);
       };
       c.cuadro(p, 1 / 60, cam, null);
       const oscuro = pixel();
@@ -245,6 +253,78 @@ function correrPruebas(THREE, crearCorredores, VEHICULOS, presupuesto, escenaPri
         c.objeto('a') === null && objB && objB.isObject3D;
       return { ok, detalle: `fondo ${oscuro.slice(0, 3).join(',')} → ${ambar.slice(0, 3).join(',')}` };
     } finally { c.limpia(); }
+  });
+
+  prueba('la pastilla se ajusta al ancho real del texto y queda centrada', () => {
+    const { esc, cam, c } = escenaDePrueba();
+    try {
+      cam.position.set(0, 0, 0);
+      const p = [corredorBase({ id: 'a', s: 10, nombre: 'Ana' })];
+      c.cuadro(p, 1 / 60, cam, null);
+      const corto = spriteDe(esc, 'a');
+      const ratioCorto = corto.scale.x / corto.scale.y;
+      const repCorto = corto.material.map.repeat.x;
+      const centrada = corto.center.x === .5 && corto.center.y === .5;
+      const cohereCorto = Math.abs(ratioCorto - repCorto * 4) < .001;
+      p[0].nombre = 'María Fernanda de los Ángeles de Santa Rosa 😀😀😀';
+      c.cuadro(p, 1 / 60, cam, null);
+      const largo = spriteDe(esc, 'a');
+      const ratioLargo = largo.scale.x / largo.scale.y;
+      const repLargo = largo.material.map.repeat.x;
+      const cohereLargo = Math.abs(ratioLargo - repLargo * 4) < .001;
+      const ok = ratioCorto < 2.5 && repCorto < .7 && ratioLargo > ratioCorto * 1.5 &&
+        repLargo > repCorto && cohereCorto && cohereLargo && centrada;
+      return {
+        ok,
+        detalle: `corto ${ratioCorto.toFixed(2)} (${Math.round(repCorto * 512)} px), largo ${ratioLargo.toFixed(2)} (${Math.round(repLargo * 512)} px)`,
+      };
+    } finally { c.limpia(); }
+  });
+
+  prueba('etiquetas traslapadas: gana el enfocado y luego el más cercano, con histéresis', () => {
+    const nueva = () => {
+      const esc = new THREE.Scene();
+      const cam = new THREE.PerspectiveCamera(55, 1, .1, 500);
+      cam.position.set(0, 2.25, 0);
+      cam.lookAt(0, 2.25, -10);
+      const c = crearCorredores({ escena: esc, fabricas: VEHICULOS, coloca: colocaRecta, movil: false });
+      return { esc, cam, c };
+    };
+    const a = nueva(), b = nueva();
+    try {
+      const p = [
+        corredorBase({ id: 'A', nombre: 'Ana', s: 10, d: 0, puesto: 1 }),
+        corredorBase({ id: 'B', nombre: 'Ana', s: 11, d: 0, puesto: 2 }),
+      ];
+      a.c.cuadro(p, 1 / 60, a.cam, null);
+      const aCerca = spriteDe(a.esc, 'A').visible, bTapado = !spriteDe(a.esc, 'B').visible;
+      // el enfocado gana aunque esté detrás en la misma línea visual
+      p[0].s = 10; p[1].s = 14;
+      a.c.cuadro(p, 1 / 60, a.cam, null);
+      const aVisible = spriteDe(a.esc, 'A').visible, bOculto = !spriteDe(a.esc, 'B').visible;
+      a.c.cuadro(p, 1 / 60, a.cam, 'B');
+      const focoB = spriteDe(a.esc, 'B').visible, tapadoA = !spriteDe(a.esc, 'A').visible;
+      // el que estaba oculto necesita holgura para reaparecer
+      const p2 = [
+        corredorBase({ id: 'A', nombre: 'Ana', s: 10, d: 0, puesto: 1 }),
+        corredorBase({ id: 'B', nombre: 'Ana', s: 10.01, d: 0, puesto: 2 }),
+      ];
+      b.c.cuadro(p2, 1 / 60, b.cam, null);
+      const ocultoAlInicio = !spriteDe(b.esc, 'B').visible;
+      const anchoMundo = spriteDe(b.esc, 'A').scale.x;
+      p2[1].d = anchoMundo + .05;
+      b.c.cuadro(p2, 1 / 60, b.cam, null);
+      const sigueOculto = !spriteDe(b.esc, 'B').visible;
+      p2[1].d = anchoMundo + .5;
+      b.c.cuadro(p2, 1 / 60, b.cam, null);
+      const aparece = spriteDe(b.esc, 'B').visible && spriteDe(b.esc, 'A').visible;
+      const ok = aCerca && bTapado && aVisible && bOculto && focoB && tapadoA &&
+        ocultoAlInicio && sigueOculto && aparece;
+      return {
+        ok,
+        detalle: `cerca:${aCerca}/${bTapado} lejos:${aVisible}/${bOculto} foco:${focoB}/${tapadoA} hist:${ocultoAlInicio}/${sigueOculto}/${aparece}`,
+      };
+    } finally { a.c.limpia(); b.c.limpia(); }
   });
 
   prueba('el color se nota en el modelo completo y en el instanciado', () => {
@@ -372,6 +452,36 @@ function correrPruebas(THREE, crearCorredores, VEHICULOS, presupuesto, escenaPri
     } finally { THREE.Texture.prototype.dispose = original; }
   });
 
+  prueba('prepara crea la reserva máxima de cada vehículo sin modelos nuevos después', () => {
+    const probar = (movil, cantidadEsperada) => {
+      let creados = 0;
+      const espia = VEHICULOS.map(f => ({
+        id: f.id, nombre: f.nombre,
+        crear: () => { creados++; return f.crear(); },
+      }));
+      const esc = new THREE.Scene();
+      const cam = new THREE.PerspectiveCamera(55, 1, .1, 500);
+      cam.position.set(0, 0, 0);
+      const c = crearCorredores({ escena: esc, fabricas: espia, coloca: colocaRecta, movil });
+      try {
+        const ms = c.prepara();
+        const trasPrepara = creados;
+        const p = Array.from({ length: 20 }, (_, i) => corredorBase({
+          id: (movil ? 'm' : 'd') + i, s: 10 + i * 4, d: 0,
+          vehiculo: movil ? 'e36' : 'xpulse', puesto: i + 1,
+        }));
+        c.cuadro(p, 1 / 60, cam, p[p.length - 1].id);
+        const trasCuadro = creados;
+        const ok = trasPrepara === cantidadEsperada && trasCuadro === cantidadEsperada &&
+          typeof ms === 'number' && Number.isFinite(ms) && ms >= 0;
+        return { ok, detalle: `${trasPrepara}/${trasCuadro} de ${cantidadEsperada}, ${ms.toFixed(1)} ms` };
+      } finally { c.limpia(); }
+    };
+    const escritorio = probar(false, VEHICULOS.length * 5);
+    const movil = probar(true, VEHICULOS.length * 3);
+    return { ok: escritorio.ok && movil.ok, detalle: `escritorio ${escritorio.detalle}; móvil ${movil.detalle}` };
+  });
+
   prueba('presupuesto: menos de 150 dibujos y 250 000 triángulos', () => ({
     ok: presupuesto.dibujos < 150 && presupuesto.triangulos < 250000,
     detalle: `${presupuesto.dibujos} dibujos, ${presupuesto.triangulos} triángulos`,
@@ -453,6 +563,7 @@ async function principal() {
 
   const corredores = crearCorredores({ escena, fabricas: VEHICULOS, coloca: colocaRecta, movil: false });
   const idFoco = pista[0].id;
+  const preparaMs = corredores.prepara();
 
   function ajustaTalla() {
     const w = innerWidth, h = innerHeight;
@@ -475,7 +586,7 @@ async function principal() {
   for (const r of resultados) console.log(`${r.ok ? 'OK' : 'FALLA'} ${r.nombre}${r.detalle ? ' — ' + r.detalle : ''}`);
 
   window.__stream3d = {
-    THREE, renderer, escena, camara, pista, corredores, idFoco, coloca: colocaRecta, resultados, presupuesto,
+    THREE, renderer, escena, camara, pista, corredores, idFoco, coloca: colocaRecta, resultados, presupuesto, preparaMs,
     info: () => ({ dibujos: renderer.info.render.calls, triangulos: renderer.info.render.triangles }),
   };
 
@@ -491,6 +602,7 @@ async function principal() {
       const r = renderer.info.render;
       $('info').textContent =
         `renderer.info: ${r.calls} dibujos · ${Math.round(r.triangles).toLocaleString('es-CO')} triángulos\n` +
+        `prepara(): ${preparaMs.toFixed(1)} ms · reserva máxima por vehículo\n` +
         `Meta: ${r.calls} / 150 dibujos · ${Math.round(r.triangles).toLocaleString('es-CO')} / 250 000 triángulos\n` +
         `60 corredores en recta · día · foco ${idFoco} · turbo`;
     }
