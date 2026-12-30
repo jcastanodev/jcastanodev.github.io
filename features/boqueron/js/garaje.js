@@ -3,6 +3,6 @@ import { crearMoto } from './vehiculos.js';
 import { crearE36 } from './e36.js';
 
 export const VEHICULOS = [
-  { id: 'xpulse', nombre: 'X-Pulse', crear: crearMoto },
-  { id: 'e36', nombre: 'E36', crear: crearE36 },
+  { id: 'xpulse', nombre: 'Hero XPulse 200', crear: crearMoto },
+  { id: 'e36', nombre: 'BMW E36', crear: crearE36 },
 ];
