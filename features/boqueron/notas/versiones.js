@@ -2,7 +2,7 @@
 // Cómo agregar una: sección "Versiones y notas" del README.
 export const VERSIONES = [
   {
-    version: '0.3.0', fecha: '2026-12-30T06:38:55-05:00', titulo: 'La vía como es',
+    version: '0.3.0', fecha: '2026-12-30T07:44:18-05:00', titulo: 'La vía como es',
     resumen: 'Todo el circuito tiene ahora los detalles de la vía real: barreras, señales, muros, casas y vegetación en su sitio.',
     cambios: [
       { texto: 'El alto de Boquerón y el mirador: resalto y paso peatonal, letrero de Retorno Boquerón, bienvenida al Tambo El Privilegio y el mirador sobre la loma.', capturas: [{ archivo: 'retorno.webp', alt: 'La moto pasa el paso peatonal con el letrero de Retorno Boquerón al fondo y el mirador sobre la loma' }, { archivo: 'mirador.webp', alt: 'Curva del alto con doble línea amarilla, bordillo amarillo y casas de techo rojo junto al valle' }] },
