@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import { crearMundo, via, punto, trazo, suelo, vuelta, dist, LARGO, META, SALIDA, ALTO, LAZO, TUNEL, ANCHO } from './mundo.js';
-import { crearMoto, crearVehiculo } from './vehiculos.js';
+import { crearVehiculo } from './vehiculos.js';
 import { crearLuces } from './luces.js';
+import { crearVueltas, metaDe, avance } from './vueltas.js';
+import { VEHICULOS } from './garaje.js';
+import * as records from './records.js';
 import { TRAMOS, LAMPARAS, RESALTOS } from '../tramos/index.js';
 
 const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), sua = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
@@ -10,7 +13,17 @@ document.body.classList.toggle('tactil', tactil); if (tactil) $('ayuda').textCon
 let ren; try { ren = new THREE.WebGLRenderer({ canvas: $('vista'), antialias: true, powerPreference: 'high-performance' }); } catch (e) { $('inicio').querySelector('p').textContent = 'Este navegador no pudo abrir los gráficos 3D. Prueba con Chrome, Edge o Safari actualizado.'; throw e; }
 ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap; ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.02;
 let calidad = Math.min(devicePixelRatio, movil ? 1.5 : 2);
-const esc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(62, 1, .12, 9000), mundo = crearMundo(esc, movil), moto = crearMoto(); esc.add(moto.raiz);
+const esc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(62, 1, .12, 9000), mundo = crearMundo(esc, movil);
+const almacen = { lee(k) { try { return localStorage.getItem(k); } catch { return null; } }, pon(k, v) { try { localStorage.setItem(k, v); } catch { } } };
+const hechos = new Map();
+let vehId = almacen.lee('boqueron-vehiculo') || VEHICULOS[0].id;
+if (!VEHICULOS.some(v => v.id === vehId)) vehId = VEHICULOS[0].id;
+function creaVehiculo(id) {
+  const f = VEHICULOS.find(v => v.id === id) || VEHICULOS[0];
+  if (!hechos.has(f.id)) hechos.set(f.id, f.crear());
+  return hechos.get(f.id);
+}
+let veh = creaVehiculo(vehId); esc.add(veh.raiz);
 const talla = () => { ren.setPixelRatio(calidad); ren.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; talla(); addEventListener('resize', talla);
 
 // ---- tráfico, todo en el sentido de subida
@@ -21,7 +34,7 @@ function trafico(dt) { for (const v of TR) { let q = Math.min(v.v0, Math.sqrt(3.
 
 // ---- hora del día: la del dispositivo, o la que elija el jugador
 const lamparas = []; for (const l of LAMPARAS) for (let s = l.desde; s <= l.hasta; s += l.cada) { const p = punto(s, l.lado * 6.3, 0); lamparas.push({ x: p.x, y: p.y, z: p.z, r: via(s).r, lado: l.lado }); }
-const luces = crearLuces({ escena: esc, ren, mundo, moto, trafico: TR, lamparas, movil });
+const luces = crearLuces({ escena: esc, ren, mundo, moto: veh, trafico: TR, lamparas, movil });
 let horaFija = null; const horaReal = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; };
 const fmtHora = h => { const m = Math.floor(h * 60 + 1e-6) % 1440, H = m / 60 | 0; return `${H % 12 || 12}:${String(m % 60).padStart(2, '0')} ${H < 12 ? 'a. m.' : 'p. m.'}`; };
 function ponHora() { const h = horaFija ?? horaReal(); luces.pon(h); $('hTxt').textContent = fmtHora(h); $('hSub').textContent = horaFija === null ? 'Hora real' : 'Hora elegida'; if (horaFija === null) $('hRan').value = Math.round(h * 60); $('hRan').setAttribute('aria-valuetext', fmtHora(h)); }
@@ -31,12 +44,57 @@ for (const b of document.querySelectorAll('[data-h]')) b.addEventListener('click
 ponHora(); setInterval(() => { if (horaFija === null) ponHora(); }, 10000);
 
 // ---- estado
-const E = { modo: 'inicio', s: SALIDA, d: -1.8, v: 0, a: 0, giro: 0, inc: 0, t: 0, golpes: 0, cam: 0, sac: 0, vu: 0, parcial: 0, ultima: 0, valida: false }; let mejor = null; try { mejor = +localStorage.getItem('boqueron-circuito-v1') || null; } catch { }
-const fmt = t => `${t / 60 | 0}:${(t % 60).toFixed(1).padStart(4, '0')}`;
-const pinMejor = () => $('mejor').textContent = [E.modo === 'juego' && E.valida ? `Vuelta ${E.vu}` : '', E.parcial ? `Subida ${fmt(E.parcial)}` : '', E.ultima ? `Última ${fmt(E.ultima)}` : '', mejor ? `Mejor ${fmt(mejor)}` : ''].filter(Boolean).join(', ');
+const E = { modo: 'inicio', s: SALIDA, d: -1.8, v: 0, a: 0, giro: 0, inc: 0, t: 0, golpes: 0, cam: 0, sac: 0, vu: 0, parcial: 0, ultima: 0, valida: false, fre: false, vmax: 0 };
+const correrChk = $('correr');
+correrChk.checked = almacen.lee('boqueron-sombra') !== '0';
+let rec = null, recVuelta = null, refSombra = null, refVuelta = null, muestras = null, idxMuestra = 0, fantasma = null;
+const memoria = new Map(), estSombra = { v: 0, inc: 0, giro: 0, a: 0, gas: false, freno: false };
+// El reloj muestra décimas; los resultados y récords, centésimas. Todo en milisegundos.
+const fmt = ms => { const ds = Math.floor(ms / 100), m = Math.floor(ds / 600), s = Math.floor(ds / 10) % 60; return `${m}:${String(s).padStart(2, '0')}.${ds % 10}`; };
+const fmtRes = ms => { const cs = Math.round(ms / 10), m = Math.floor(cs / 6000), s = Math.floor(cs / 100) % 60, c = cs % 100; return `${m}:${String(s).padStart(2, '0')},${String(c).padStart(2, '0')}`; };
+const pinMejor = () => $('mejor').textContent = [E.modo === 'juego' && E.valida ? `Vuelta ${E.vu}` : '', E.parcial ? `Mitad ${fmtRes(E.parcial)}` : '', E.ultima ? `Última ${fmtRes(E.ultima)}` : '', rec ? `Mejor ${fmtRes(rec.t)}` : ''].filter(Boolean).join(', ');
 $('tramo').innerHTML = TRAMOS.map(t => `<option value="${t.id}">${t.nombre}</option>`).join('');
+$('vehiculo').innerHTML = VEHICULOS.map(v => `<option value="${v.id}">${v.nombre}</option>`).join('');
+$('vehiculo').value = vehId;
 const tramo = () => TRAMOS.find(t => t.id === $('tramo').value) || TRAMOS[0];
-function reinicia(auto) { const s0 = tramo().s; Object.assign(E, { modo: auto ? 'auto' : 'juego', s: s0, d: -1.8, v: auto ? 14 : 0, a: 0, giro: 0, inc: 0, t: 0, golpes: 0, sac: 0, vu: Math.floor((s0 - META) / LARGO) + 1, valida: false, parcial: 0, ultima: 0, corte: true, visto: {}, cam: E.cam === 3 ? 0 : E.cam }); V.yaw = V.pit = 0; V.zoom = 1; $('tF').textContent = 'Freno'; $('tG').textContent = 'Gas'; ponTrafico(); for (const v of TR) if (Math.abs(dist(v.s, s0)) < 45) v.s = vuelta(v.s + 90); $('inicio').hidden = true; $('hud').hidden = false; document.body.classList.add('jugando'); pinMejor(); if (!auto) avisa(tramo().nombre); }
+const claveMemoria = () => vehId + '|' + tramo().id;
+function pintaRecord() { $('recuerdo').textContent = rec ? `Tu mejor vuelta aquí: ${fmtRes(rec.t)}` : 'Aún no tienes vuelta aquí'; }
+function cargaRecord() {
+  const guardado = records.lee(vehId, tramo().id), sesion = memoria.get(claveMemoria());
+  rec = guardado && sesion ? (sesion.t < guardado.t ? sesion : guardado) : (guardado || sesion || null);
+  refSombra = rec && rec.sombra ? records.decodificaSombra(rec.sombra) : null;
+  if (refSombra && refSombra.length < 2) refSombra = null;
+  recVuelta = rec; refVuelta = null;
+  pintaRecord(); pinMejor();
+}
+function ocultaSombra() { if (fantasma) { fantasma.raiz.visible = false; } $('delta').textContent = ''; }
+let vu = crearVueltas(tramo().s); mundo.ponMeta(vu.meta); cargaRecord();
+correrChk.addEventListener('change', () => {
+  almacen.pon('boqueron-sombra', correrChk.checked ? '1' : '0');
+  if (!correrChk.checked) ocultaSombra();
+});
+function reinicia(auto) {
+  const s0 = tramo().s; vu = crearVueltas(s0); mundo.ponMeta(vu.meta);
+  Object.assign(E, { modo: auto ? 'auto' : 'juego', s: s0, d: -1.8, v: auto ? 14 : 0, a: 0, giro: 0, inc: 0, t: 0, golpes: 0, sac: 0, vu: 0, valida: false, parcial: 0, ultima: 0, corte: true, visto: {}, cam: E.cam === 3 ? 0 : E.cam, fre: false, vmax: 0 });
+  muestras = null; idxMuestra = 0; recVuelta = null; refVuelta = null; ocultaSombra();
+  V.yaw = V.pit = 0; V.zoom = 1; $('tF').textContent = 'Freno'; $('tG').textContent = 'Gas'; ponTrafico(); for (const v of TR) if (Math.abs(dist(v.s, s0)) < 45) v.s = vuelta(v.s + 90); $('inicio').hidden = true; $('hud').hidden = false; document.body.classList.add('jugando'); cargaRecord(); if (!auto) avisa(tramo().nombre);
+}
+function cambiaTramo() {
+  const t = tramo();
+  if (E.modo !== 'inicio') reinicia(E.modo === 'auto');
+  else { vu = crearVueltas(t.s); mundo.ponMeta(vu.meta); muestras = null; recVuelta = null; refVuelta = null; ocultaSombra(); cargaRecord(); }
+}
+function cambiaVehiculo(id) {
+  if (id === vehId && VEHICULOS.some(v => v.id === id)) return;
+  const f = VEHICULOS.find(v => v.id === id) || VEHICULOS[0];
+  vehId = f.id; almacen.pon('boqueron-vehiculo', vehId);
+  if (veh.raiz.parent) veh.raiz.parent.remove(veh.raiz);
+  if (fantasma) { esc.remove(fantasma.raiz); fantasma = null; }
+  veh = creaVehiculo(vehId); esc.add(veh.raiz); luces.monta(veh);
+  muestras = null; recVuelta = null; refVuelta = null; ocultaSombra();
+  if (E.modo !== 'inicio') reinicia(E.modo === 'auto');
+  else { vu = crearVueltas(tramo().s); mundo.ponMeta(vu.meta); cargaRecord(); }
+}
 let tAviso; function avisa(t) { $('aviso').textContent = t; $('aviso').style.opacity = 1; clearTimeout(tAviso); tAviso = setTimeout(() => $('aviso').style.opacity = 0, 1500); }
 
 // ---- controles
@@ -45,7 +103,8 @@ const tecla = (e, on) => { const k = M[e.key] || M[e.key.toLowerCase()]; if (k) 
 addEventListener('keyup', e => tecla(e, false)); addEventListener('blur', () => { for (const k in T) T[k] = false; });
 addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || /INPUT|SELECT/.test(e.target.tagName)) return; tecla(e, true); if (e.repeat || E.modo === 'inicio') return; const k = e.key.toLowerCase(); if (k === 'c') camara(); if (k === 'h') limpio(); if (k === 'r') reinicia(); });
 for (const [id, k] of [['tI', 'i'], ['tD', 'd'], ['tG', 'g'], ['tF', 'f']]) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); T[k] = true; }); for (const x of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(x, () => T[k] = false); }
-const CAMS = ['Persecución', 'Casco', 'Dron', 'Libre']; const camara = () => { E.cam = (E.cam + 1) % 4; E.corte = true; V.yaw = V.pit = 0; V.zoom = 1; if (E.cam === 3) entraLibre(); $('tF').textContent = E.cam === 3 ? 'Atrás' : 'Freno'; $('tG').textContent = E.cam === 3 ? 'Avanza' : 'Gas'; avisa(CAMS[E.cam]); }; const limpio = () => { const l = document.body.classList.toggle('limpio'); if (l) avisa('Toca la pantalla para volver'); };
+const CAMS = ['Persecución', 'Casco', 'Dron', 'Libre'], nomCam = i => i === 1 && vehId === 'e36' ? 'Cabina' : CAMS[i];
+const camara = () => { E.cam = (E.cam + 1) % 4; E.corte = true; V.yaw = V.pit = 0; V.zoom = 1; if (E.cam === 3) entraLibre(); $('tF').textContent = E.cam === 3 ? 'Atrás' : 'Freno'; $('tG').textContent = E.cam === 3 ? 'Avanza' : 'Gas'; avisa(nomCam(E.cam)); }; const limpio = () => { const l = document.body.classList.toggle('limpio'); if (l) avisa('Toca la pantalla para volver'); };
 // ---- mirar alrededor: mantener presionado y arrastrar. En la cámara Libre además se vuela y el juego queda en pausa.
 const V = { baseC: new THREE.Vector3(), yaw: 0, pit: 0, zoom: 1, id: null, x: 0, y: 0, mov: 0, t: 0, base: new THREE.Vector3(), hay: false, pos: new THREE.Vector3(), ry: 0, rp: 0 }, vista = $('vista');
 function entraLibre() { V.pos.copy(cam.position); const d = cam.getWorldDirection(new THREE.Vector3()); V.ry = Math.atan2(-d.x, -d.z); V.rp = Math.asin(clamp(d.y, -1, 1)); }
@@ -61,76 +120,237 @@ function vuela(dt) { // Libre: flechas o WASD, Q baja, E sube, Shift acelera
 }
 function mira360(casco, dt) { // gira la cámara normal alrededor de la moto (o la cabeza, en casco)
   if (V.id === null) { V.t += dt; if (V.t > .5 && E.v > 2) { V.yaw = Math.atan2(Math.sin(V.yaw), Math.cos(V.yaw)); V.yaw = sua(V.yaw, 0, 3, dt); V.pit = sua(V.pit, 0, 3, dt); } }
-  if (Math.abs(V.yaw) + Math.abs(V.pit) < .002) return; const ce = casco ? cam.position : v3.copy(moto.raiz.position).setY(moto.raiz.position.y + 1.15); v1.copy(casco ? pC : cam.position).sub(ce); const l = v1.length(), az = Math.atan2(v1.x, v1.z) + V.yaw * (casco ? 1 : 1), el = clamp(Math.asin(clamp(v1.y / l, -1, 1)) + (casco ? V.pit : -V.pit), casco ? -1.45 : -.12, 1.45);
+  if (Math.abs(V.yaw) + Math.abs(V.pit) < .002) return; const ce = casco ? cam.position : v3.copy(veh.raiz.position).setY(veh.raiz.position.y + 1.15); v1.copy(casco ? pC : cam.position).sub(ce); const l = v1.length(), az = Math.atan2(v1.x, v1.z) + V.yaw * (casco ? 1 : 1), el = clamp(Math.asin(clamp(v1.y / l, -1, 1)) + (casco ? V.pit : -V.pit), casco ? -1.45 : -.12, 1.45);
   v1.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(l); if (casco) pC.copy(cam.position).add(v1); else { cam.position.copy(ce).add(v1); if (E.cam === 0 && V.pit) pC.lerp(ce, Math.min(1, (Math.abs(V.yaw) + Math.abs(V.pit)) * 1.5)); else pC.lerp(ce, Math.min(1, Math.abs(V.yaw) * 1.5)); }
 }
-const suelta = e => e.currentTarget.blur(); for (const [id, f] of [['btnIr', () => { sonido(true); reinicia(); }], ['btnVer', () => reinicia(true)], ['bCam', camara], ['bLim', limpio], ['bRei', () => reinicia()], ['bTra', () => { const n = $('tramo'); n.selectedIndex = (n.selectedIndex + 1) % TRAMOS.length; reinicia(E.modo === 'auto'); }], ['rend', () => { largo = !largo; pinRend(); }], ['bSon', () => sonido(!son?.on)]]) $(id).addEventListener('click', e => { f(); suelta(e); });
+const suelta = e => e.currentTarget.blur(); for (const [id, f] of [['btnIr', () => { sonido(true); reinicia(); }], ['btnVer', () => reinicia(true)], ['bCam', camara], ['bLim', limpio], ['bRei', () => reinicia()], ['bTra', () => { const n = $('tramo'); n.selectedIndex = (n.selectedIndex + 1) % TRAMOS.length; cambiaTramo(); }], ['rend', () => { largo = !largo; pinRend(); }], ['bSon', () => sonido(!son?.on)]]) $(id).addEventListener('click', e => { f(); suelta(e); });
+$('tramo').addEventListener('change', e => { cambiaTramo(); e.target.blur(); });
+$('vehiculo').addEventListener('change', e => { cambiaVehiculo(e.target.value); e.target.blur(); });
 
-// ---- sonido sintetizado
+// ---- sonido sintetizado: una tabla de motor por vehículo
+const MOTORES = {
+  xpulse: {
+    ondas: [['sawtooth', 1, .6], ['square', .5, .5], ['sawtooth', 1.5, .18]],
+    marchas: [0, 26, 48, 74, 102, 200],
+    hz: rpm => 48 + rpm * 118,
+    filtro: (rpm, gas) => 350 + rpm * 900 + (gas ? 1300 : 0),
+    ruido: v => (v / 40) ** 2 * .35,
+  },
+  e36: { // seis cilindros en línea: armónicos más ricos y seis marchas
+    ondas: [['sawtooth', .5, .34], ['sawtooth', 1, .42], ['square', 1.5, .26], ['sawtooth', 2, .18], ['square', 2.5, .11], ['sawtooth', 3, .08]],
+    marchas: [0, 35, 60, 88, 122, 160, 260],
+    hz: rpm => 38 + rpm * 148,
+    filtro: (rpm, gas) => 260 + rpm * 1050 + (gas ? 1500 : 0),
+    ruido: v => (v / 55) ** 2 * .45,
+  },
+};
 let son; function sonido(on) {
   try {
-    if (!son) { const c = new (window.AudioContext || window.webkitAudioContext)(), sal = c.createGain(), f = c.createBiquadFilter(), gm = c.createGain(); sal.gain.value = 0; sal.connect(c.destination); f.type = 'lowpass'; f.Q.value = 2; gm.gain.value = .16; f.connect(gm).connect(sal); const o = [1, .5, 1.5].map((m, i) => { const q = c.createOscillator(), g = c.createGain(); q.type = i === 1 ? 'square' : 'sawtooth'; g.gain.value = [.6, .5, .18][i]; q.connect(g).connect(f); q.start(); return [q, m]; });
+    if (!son) { const c = new (window.AudioContext || window.webkitAudioContext)(), sal = c.createGain(), f = c.createBiquadFilter(), gm = c.createGain(); sal.gain.value = 0; sal.connect(c.destination); f.type = 'lowpass'; f.Q.value = 2; gm.gain.value = .16; f.connect(gm).connect(sal); const o = Array.from({ length: 6 }, () => { const q = c.createOscillator(), g = c.createGain(); g.gain.value = 0; q.connect(g).connect(f); q.start(); return [q, g]; });
       const b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), D = b.getChannelData(0); for (let i = 0; i < D.length; i++) D[i] = Math.random() * 2 - 1; const n = c.createBufferSource(); n.buffer = b; n.loop = true; const fv = c.createBiquadFilter(), gv = c.createGain(); fv.type = 'bandpass'; fv.frequency.value = 650; fv.Q.value = .5; gv.gain.value = 0; n.connect(fv).connect(gv).connect(sal); n.start();
       const eco = c.createDelay(.5), ge = c.createGain(), gx = c.createGain(); eco.delayTime.value = .085; ge.gain.value = .5; gx.gain.value = 0; gm.connect(gx).connect(eco).connect(ge).connect(eco); eco.connect(sal); son = { c, sal, f, o, gv, gx }; }
     son.on = on; son.c.resume(); son.sal.gain.setTargetAtTime(on ? .55 : 0, son.c.currentTime, .08); $('bSon').textContent = on ? 'Silenciar' : 'Sonido';
   } catch { }
 }
-function motor(gas) { if (!son?.on) return; const n = son.c.currentTime, kmh = E.v * 3.6, m = [0, 26, 48, 74, 102, 200], i = Math.max(1, m.findIndex(x => kmh < x)), rpm = .32 + .68 * clamp((kmh - m[i - 1] * .45) / (m[i] - m[i - 1] * .45), 0, 1), hz = 48 + rpm * 118; for (const [o, k] of son.o) o.frequency.setTargetAtTime(hz * k, n, .035); son.f.frequency.setTargetAtTime(350 + rpm * 900 + (gas ? 1300 : 0), n, .05); son.gv.gain.setTargetAtTime((E.v / 40) ** 2 * .35, n, .1); son.gx.gain.setTargetAtTime(vuelta(E.s) > TUNEL[0] && vuelta(E.s) < TUNEL[1] ? .55 : 0, n, .06); }
+function motor(gas) {
+  if (!son?.on) return;
+  const n = son.c.currentTime, kmh = E.v * 3.6, perfil = MOTORES[vehId] || MOTORES.xpulse, m = perfil.marchas;
+  const j = m.findIndex(x => kmh < x), i = j < 1 ? m.length - 1 : j;
+  const rpm = .32 + .68 * clamp((kmh - m[i - 1] * .45) / (m[i] - m[i - 1] * .45), 0, 1), hz = perfil.hz(rpm);
+  for (let k = 0; k < son.o.length; k++) {
+    const [q, g] = son.o[k], onda = perfil.ondas[k];
+    if (onda) { if (q.type !== onda[0]) q.type = onda[0]; q.frequency.setTargetAtTime(hz * onda[1], n, .035); g.gain.setTargetAtTime(onda[2], n, .03); }
+    else g.gain.setTargetAtTime(0, n, .03);
+  }
+  son.f.frequency.setTargetAtTime(perfil.filtro(rpm, gas), n, .05);
+  son.gv.gain.setTargetAtTime(perfil.ruido(E.v), n, .1);
+  son.gx.gain.setTargetAtTime(vuelta(E.s) > TUNEL[0] && vuelta(E.s) < TUNEL[1] ? .55 : 0, n, .06);
+}
 
-// ---- física: la moto avanza sobre el eje (s) y se mueve de lado (d)
-const AGARRE = 9.6; let gasUI = false;
+// ---- física: avanza sobre el eje (s) y se mueve de lado (d), con los datos del vehículo activo
+let gasUI = false;
 function paso(dt) {
-  const w = via(E.s), auto = E.modo === 'auto'; let gas = T.g, fre = T.f, dir = (T.i ? 1 : 0) - (T.d ? 1 : 0);
+  const w = via(E.s), auto = E.modo === 'auto', fis = veh.fis, med = veh.medio; let gas = T.g, fre = T.f, dir = (T.i ? 1 : 0) - (T.d ? 1 : 0);
   if (auto) {                          // piloto automático
     let ob = -1.7; for (const v of TR) { const ds = dist(v.s, E.s); if (ds > -v.l && ds < 40 + E.v) ob = v.carril < 0 ? 1.9 : -1.9; }
     let kM = 0; for (let q = 0; q < 60; q += 10) kM = Math.max(kM, Math.abs(via(E.s + q).k)); const obj = Math.min(25, Math.sqrt(6.2 / (kM + 1e-4)));
     gas = E.v < obj; fre = E.v > obj + 1.5; dir = clamp((ob - E.d) * .22 - E.a * 3.2, -1, 1);
   }
-  gasUI = gas; const acc = (gas ? 6.6 * (1 - (E.v / 38) ** 1.7) : -.9) - (fre ? 9.5 : 0) - 9.8 * w.g * .55 - .0006 * E.v * E.v; E.v = Math.max(0, E.v + acc * dt); if (!gas && !fre && E.v < .3) E.v = 0;
-  moto.freno.material.color.setHex(fre ? 0xff3a22 : 0xa3160c);
-  E.giro = sua(E.giro, dir, dir ? 5.5 : 8, dt);
+  gasUI = gas; E.fre = fre;
+  const acc = (gas ? fis.acel * (1 - (E.v / fis.vmax) ** 1.7) : -.9) - (fre ? fis.freno : 0) - 9.8 * w.g * .55 - .0006 * E.v * E.v;
+  E.v = Math.max(0, E.v + acc * dt); if (!gas && !fre && E.v < .3) E.v = 0;
+  if (veh.freno) veh.freno.material.color.setHex(fre ? 0xff3a22 : 0xa3160c);
+  E.giro = sua(E.giro, dir, dir ? fis.giro : fis.giro + 2.5, dt);
   // giro pedido: seguir parte de la curva + lo que pone el jugador, limitado por el agarre
-  const ayuda = auto ? 1 : .62, lim = Math.min(1.25, AGARRE / Math.max(E.v, 3)), pide = w.k * E.v * ayuda + E.giro * (E.v < 1 ? 0 : clamp(9 / Math.max(E.v, 6), .3, 1.1)) - (dir ? 0 : E.a * 1.6), gira = clamp(pide, -lim, lim);
+  const ayuda = auto ? 1 : .62, lim = Math.min(1.25, fis.agarre / Math.max(E.v, 3)), pide = w.k * E.v * ayuda + E.giro * (E.v < 1 ? 0 : clamp(9 / Math.max(E.v, 6), .3, 1.1)) - (dir ? 0 : E.a * 1.6), gira = clamp(pide, -lim, lim);
   E.a = clamp(E.a + (gira - w.k * E.v) * dt, -.7, .7); const ds = E.v * Math.cos(E.a) / Math.max(.6, 1 - E.d * w.k); E.s += ds * dt; E.d += E.v * Math.sin(E.a) * dt;
   E.inc = sua(E.inc, Math.atan(clamp(gira * E.v, -11, 11) / 9.8) + E.giro * .06, 9, dt); E.derrapa = Math.abs(pide) > lim + .02;
-  const B = ANCHO - .15; if (Math.abs(E.d) > B) { const q = Math.sign(E.d), f = Math.abs(Math.sin(E.a)) * E.v; E.d = q * B; if (E.a * q > 0) E.a = f > 2 ? -E.a * .25 : 0; E.v -= Math.min(E.v * .5, (f > 1 ? f * .9 : 0) + (E.v > 6 ? 7 * dt : 0)); if (f > 3) { E.sac = 1; choque('¡Al muro!'); } else E.sac = Math.max(E.sac, .3); }
+  const B = veh.id === 'xpulse' ? ANCHO - .15 : ANCHO - med.ancho + .1;
+  if (Math.abs(E.d) > B) { const q = Math.sign(E.d), f = Math.abs(Math.sin(E.a)) * E.v; E.d = q * B; if (E.a * q > 0) E.a = f > 2 ? -E.a * .25 : 0; E.v -= Math.min(E.v * .5, (f > 1 ? f * .9 : 0) + (E.v > 6 ? 7 * dt : 0)); if (f > 3) { E.sac = 1; choque('¡Al muro!'); } else E.sac = Math.max(E.sac, .3); }
   for (const v of TR) {
     v.s = vuelta(v.s + v.v * dt); v.golpe -= dt; const ds2 = dist(v.s, E.s), dd = v.d - E.d;
-    if (Math.abs(ds2) < v.l / 2 + 1 && Math.abs(dd) < v.w / 2 + .33) { if (ds2 > v.l / 2 - 1.5 - E.v * dt) { E.v = Math.min(E.v, v.v * .55); E.s += ds2 - v.l / 2 - 1.05; } else { E.d = v.d - Math.sign(dd || 1) * (v.w / 2 + .36); E.a = 0; E.v *= .97; } if (v.golpe < 0) { v.golpe = 1.5; E.sac = 1; choque(v.t === 'mula' ? '¡La mula!' : '¡Uy, cuidado!'); } }
+    if (Math.abs(ds2) < v.l / 2 + med.largo && Math.abs(dd) < v.w / 2 + med.ancho) {
+      if (ds2 > v.l / 2 - (med.largo + .5) - E.v * dt) { E.v = Math.min(E.v, v.v * .55); E.s += ds2 - v.l / 2 - med.largo - .05; }
+      else { E.d = v.d - Math.sign(dd || 1) * (v.w / 2 + med.ancho + .03); E.a = 0; E.v *= .97; }
+      if (v.golpe < 0) { v.golpe = 1.5; E.sac = 1; choque(v.t === 'mula' ? '¡La mula!' : '¡Uy, cuidado!'); }
+    }
   }
   E.sac = Math.max(0, E.sac - dt * 2.4);
-  // vueltas: E.s crece sin parar y la pista da la vuelta sola
-  const nv = Math.floor((E.s - META) / LARGO) + 1, sv = vuelta(E.s);
-  if (nv > E.vu) { if (E.modo === 'juego') { if (E.valida) { const rec = !mejor || E.t < mejor; E.ultima = E.t; if (rec) { mejor = E.t; try { localStorage.setItem('boqueron-circuito-v1', E.t); } catch { } } avisa((rec ? '¡Tu mejor vuelta! ' : 'Vuelta ') + fmt(E.t)); } else avisa('¡Dale, que arrancó!'); } E.vu = nv; E.valida = true; E.t = 0; E.parcial = 0; E.visto = {}; pinMejor(); }
-  if (E.vu > 0) E.t += dt;
-  if (E.modo === 'juego') { for (const [s, t] of [[TUNEL[0] - 25, 'Al túnel'], [LAZO[0] - 5, '¡El helicoidal!'], [ALTO - 6, 'alto'], [LARGO - 420, 'La Romelia']]) if (sv > s && sv < s + 60 && !E.visto[t]) { E.visto[t] = 1; if (t === 'alto') { if (E.valida) { E.parcial = E.t; pinMejor(); avisa(`Subida ${fmt(E.t)}. ¡Ahora de bajada!`); } } else avisa(t); } }
+  // vueltas: meta del tramo elegido, con cruce interpolado dentro del paso
+  const ev = vu.paso(E.s, dt);
+  E.vu = vu.vu; E.valida = vu.valida; E.t = vu.t; E.parcial = vu.parcial;
+  if (ev.vuelta) {
+    if (E.modo === 'juego') cierraVuelta(ev);
+    E.parcial = 0; E.valida = true; E.golpes = 0; E.visto = {};
+    if (E.modo === 'juego') iniciaGrabacion(); else { muestras = null; ocultaSombra(); }
+    pinMejor();
+  } else if (ev.inicio) {
+    E.parcial = 0; E.golpes = 0; E.visto = {};
+    if (E.modo === 'juego') { iniciaGrabacion(); avisa('¡Dale, que arrancó!'); } else { muestras = null; ocultaSombra(); }
+    pinMejor();
+  } else if (E.modo === 'juego' && E.valida && muestras) muestreaVuelta();
+  if (ev.mitad != null) { E.parcial = ev.mitad; if (E.modo === 'juego') { pinMejor(); avisa(`Mitad ${fmtRes(ev.mitad)}`); } }
+  if (E.modo === 'juego') { const sv = vuelta(E.s); for (const [s, t] of [[TUNEL[0] - 25, 'Al túnel'], [LAZO[0] - 5, '¡El helicoidal!'], [ALTO - 6, 'alto'], [LARGO - 420, 'La Romelia']]) if (sv > s && sv < s + 60 && !E.visto[t]) { E.visto[t] = 1; avisa(t); } }
 }
 let tCh = 0; function choque(t) { const n = performance.now(); if (E.modo !== 'juego' || n - tCh < 700) return; tCh = n; E.golpes++; avisa(t); }
 
+// ---- grabación de la vuelta y sombra del mejor tiempo
+function iniciaGrabacion() {
+  muestras = [[0, E.d, E.a, E.inc, E.giro, E.v]];
+  idxMuestra = 0; E.vmax = E.v;
+  recVuelta = rec; refVuelta = rec && rec.sombra && refSombra && refSombra.length > 1 ? refSombra : null;
+}
+function muestreaVuelta() {
+  if (E.v > E.vmax) E.vmax = E.v;
+  const idx = Math.floor(vu.t / 100);
+  if (idx <= idxMuestra) return;
+  const sRel = Math.max(0, Math.min(LARGO, vu.sRel));
+  for (let k = idxMuestra + 1; k <= idx; k++) muestras.push([sRel, E.d, E.a, E.inc, E.giro, E.v]);
+  idxMuestra = idx;
+}
+function cierraVuelta(ev) {
+  const lapMs = ev.vuelta.t;
+  if (muestras) muestras.push([LARGO, E.d, E.a, E.inc, E.giro, E.v]);
+  const sombra = muestras ? records.codificaSombra(muestras) : null;
+  const datos = {
+    t: Math.round(lapMs), fecha: new Date().toISOString(),
+    vmax: +E.vmax.toFixed(2), vmed: +(LARGO / (lapMs / 1000)).toFixed(2),
+    golpes: E.golpes, mitad: ev.vuelta.mitad != null ? Math.round(ev.vuelta.mitad) : 0, sombra,
+  };
+  E.ultima = datos.t;
+  if (!rec || datos.t < rec.t) {
+    records.guarda(vehId, tramo().id, datos);
+    rec = datos; memoria.set(claveMemoria(), datos);
+    refSombra = datos.sombra ? records.decodificaSombra(datos.sombra) : null;
+    if (refSombra && refSombra.length < 2) refSombra = null;
+    avisa('¡Tu mejor vuelta! ' + fmtRes(datos.t));
+  } else avisa('Vuelta ' + fmtRes(datos.t));
+  pintaRecord(); pinMejor();
+}
+function tiempoSombra(ms, s, dur) {
+  const n = ms.length;
+  if (s <= ms[0][0]) return 0;
+  if (s >= ms[n - 1][0]) return dur;
+  let lo = 0, hi = n - 1;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (ms[mid][0] <= s) lo = mid; else hi = mid; }
+  const ds = ms[hi][0] - ms[lo][0], f = ds > 1e-6 ? clamp((s - ms[lo][0]) / ds, 0, 1) : 0;
+  const t0 = lo === n - 1 ? dur : lo * 100, t1 = hi === n - 1 ? dur : hi * 100;
+  return t0 + (t1 - t0) * f;
+}
+function creaSombra() {
+  if (fantasma && fantasma.id === vehId) return fantasma;
+  if (fantasma) { esc.remove(fantasma.raiz); fantasma = null; }
+  const f = VEHICULOS.find(v => v.id === vehId) || VEHICULOS[0];
+  const v = f.crear(); // instancia nueva: nunca se comparten materiales con el vehículo real
+  const mat = new THREE.MeshBasicMaterial({ color: 0x4f9fd8, transparent: true, opacity: .35, depthWrite: false });
+  v.raiz.traverse(o => {
+    if (o.isMesh) { o.material = mat; o.castShadow = false; o.receiveShadow = false; }
+    if (o.isLight || o.isSprite) o.visible = false;
+  });
+  v.raiz.visible = false; esc.add(v.raiz);
+  fantasma = { id: vehId, raiz: v.raiz, veh: v, mat };
+  return fantasma;
+}
+function actualizaSombra(dt) {
+  const dEl = $('delta'), activa = correrChk.checked && E.modo === 'juego' && E.valida && recVuelta && refVuelta && refVuelta.length > 1;
+  if (!activa) { if (dEl.textContent) dEl.textContent = ''; if (fantasma) fantasma.raiz.visible = false; return; }
+  const t = vu.t, dur = recVuelta.t, s = clamp(vu.sRel, 0, LARGO);
+  const dtMs = t - tiempoSombra(refVuelta, s, dur);
+  dEl.textContent = (dtMs < 0 ? '−' : '+') + (Math.abs(dtMs) / 1000).toFixed(2).replace('.', ',');
+  dEl.style.color = dtMs < 0 ? '#7dffa0' : '#ffc928';
+  if (t > dur + 1e-6) { if (fantasma) fantasma.raiz.visible = false; return; }
+  const g = creaSombra(), ms = refVuelta, n = ms.length;
+  let i0, i1, f;
+  if (t >= dur) { i0 = i1 = n - 1; f = 0; }
+  else {
+    const tUlt = (n - 2) * 100;
+    if (t <= tUlt) { const idx = t / 100; i0 = Math.floor(idx); i1 = Math.min(n - 2, i0 + 1); f = clamp(idx - i0, 0, 1); }
+    else { i0 = n - 2; i1 = n - 1; f = (t - tUlt) / Math.max(1e-6, dur - tUlt); }
+  }
+  const m0 = ms[i0], m1 = ms[i1], lerp = c => m0[c] + (m1[c] - m0[c]) * f;
+  const sr = lerp(0), d = lerp(1), a = lerp(2), inc = lerp(3), giro = lerp(4), v = lerp(5);
+  coloca(g.raiz, vu.meta + sr, d, a); g.raiz.position.y += brincoResalto(vu.meta + sr, v);
+  estSombra.v = v; estSombra.inc = inc; estSombra.giro = giro; estSombra.a = a; estSombra.gas = v > 1; estSombra.freno = false;
+  g.veh.anima(estSombra, dt);
+  const distCam = cam.position.distanceTo(g.raiz.position), op = .35 * clamp((distCam - 1.2) / 2.8, 0, 1);
+  g.mat.opacity = op; g.raiz.visible = op > .01;
+}
+
 // ---- mapa
 const map = $('mapa'), mx = map.getContext('2d'), LX = [Math.min(...trazo.x), Math.max(...trazo.x)], LZ = [Math.min(...trazo.z), Math.max(...trazo.z)];
-function mapa() { const w = map.clientWidth, h = map.clientHeight, r = Math.min(devicePixelRatio, 2); if (map.width !== (w * r | 0)) { map.width = w * r; map.height = h * r; } mx.setTransform(r, 0, 0, r, 0, 0); mx.clearRect(0, 0, w, h); const e = Math.min((w - 20) / (LX[1] - LX[0]), (h - 20) / (LZ[1] - LZ[0])), X = i => 10 + (trazo.x[i] - LX[0]) * e, Y = i => 10 + (trazo.z[i] - LZ[0]) * e; mx.lineJoin = 'round'; for (const [c, a, b] of [['#10201a99', 7, 1e9], ['#fbfaf3', 3, 1e9], ['#ffc928', 3, vuelta(E.s)]]) { mx.strokeStyle = c; mx.lineWidth = a; mx.beginPath(); const n = Math.min(trazo.x.length - 1, b / LARGO * trazo.x.length); for (let i = 0; i <= n; i += 4) mx.lineTo(X(i), Y(i)); if (b > LARGO) mx.closePath(); mx.stroke(); } const i = Math.min(trazo.x.length - 1, vuelta(E.s) / LARGO * trazo.x.length | 0); mx.fillStyle = '#c8321f'; mx.strokeStyle = '#fbfaf3'; mx.lineWidth = 2; mx.beginPath(); mx.arc(X(i), Y(i), 5.5, 0, 7); mx.fill(); mx.stroke(); }
+function mapa() {
+  const w = map.clientWidth, h = map.clientHeight, r = Math.min(devicePixelRatio, 2);
+  if (map.width !== (w * r | 0)) { map.width = w * r; map.height = h * r; }
+  mx.setTransform(r, 0, 0, r, 0, 0); mx.clearRect(0, 0, w, h);
+  const e = Math.min((w - 20) / (LX[1] - LX[0]), (h - 20) / (LZ[1] - LZ[0]));
+  const X = i => 10 + (trazo.x[i] - LX[0]) * e, Y = i => 10 + (trazo.z[i] - LZ[0]) * e, N = trazo.x.length;
+  const puntoEn = u => { const f = (((u % 1) + 1) % 1) * N, i = Math.floor(f) % N, j = (i + 1) % N, t = f - Math.floor(f); return [X(i) + (X(j) - X(i)) * t, Y(i) + (Y(j) - Y(i)) * t]; };
+  mx.lineJoin = 'round';
+  for (const [c, a] of [['#10201a99', 7], ['#fbfaf3', 3]]) {
+    mx.strokeStyle = c; mx.lineWidth = a; mx.beginPath();
+    for (let i = 0; i <= N; i += 4) mx.lineTo(X(i % N), Y(i % N));
+    mx.closePath(); mx.stroke();
+  }
+  const metaU = vu.meta / LARGO, av = avance(E.s, vu.meta) / LARGO;
+  if (av > 0) {
+    mx.strokeStyle = '#ffc928'; mx.lineWidth = 3; mx.beginPath();
+    const pasos = Math.max(2, Math.ceil(av * 96)), p0 = puntoEn(metaU);
+    mx.moveTo(p0[0], p0[1]);
+    for (let k = 1; k <= pasos; k++) { const p = puntoEn(metaU + av * k / pasos); mx.lineTo(p[0], p[1]); }
+    mx.stroke();
+  }
+  // meta a cuadros
+  const pm = puntoEn(metaU), q = 4;
+  mx.fillStyle = '#fbfaf3'; mx.fillRect(pm[0] - q, pm[1] - q, 2 * q, 2 * q);
+  mx.fillStyle = '#10201a'; mx.fillRect(pm[0], pm[1] - q, q, q); mx.fillRect(pm[0] - q, pm[1], q, q);
+  const p = puntoEn(vuelta(E.s) / LARGO);
+  mx.fillStyle = '#c8321f'; mx.strokeStyle = '#fbfaf3'; mx.lineWidth = 2; mx.beginPath(); mx.arc(p[0], p[1], 5.5, 0, 7); mx.fill(); mx.stroke();
+}
 
 // ---- dibujo
 const pC = new THREE.Vector3(), mira = new THREE.Vector3(), q1 = new THREE.Vector3(), q2 = new THREE.Vector3(), ojo = new THREE.Vector3(); let reloj = 0;
+const estVeh = { v: 0, inc: 0, giro: 0, a: 0, gas: false, freno: false };
 let nAj = 0, nivel = 0;
 function coloca(o, s, d, a = 0) { const w = via(s); punto(s, d, 0, o.position); o.rotation.set(0, 0, 0); o.rotation.order = 'YXZ'; o.rotation.y = w.r + a - Math.PI / 2; o.rotation.x = Math.atan(w.g); o.rotation.z = w.b * .9; }
 const brincoResalto = (s, v) => { for (const q of RESALTOS) { const L = q.largo || 4, x = dist(s, q.s); if (Math.abs(x) < L / 2) return Math.sin(Math.PI * (x / L + .5)) ** 2 * (.07 + .05 * clamp(v / 15, 0, 1)); } return 0; };
 function dibuja(dt) {
   if (V.hay) { cam.position.copy(V.base); pC.copy(V.baseC); V.hay = false; }
-  reloj += dt; coloca(moto.raiz, E.s, E.d, E.a); moto.raiz.position.y += brincoResalto(E.s, E.v); moto.g.rotation.z = E.inc; moto.piloto.rotation.z = E.inc * .16; moto.piloto.position.x = -E.inc * .09; for (const r of moto.ruedas) r.rotation.x -= E.v * dt / .33; for (const v of TR) { coloca(v.g, v.s, v.d); const d = E.modo === 'inicio' ? 0 : v.g.position.distanceTo(E.cam === 3 ? V.pos : moto.raiz.position); v.g.visible = d < 900; v.g.castShadow = d < 110; }
-  mundo.holo.uniforms.t.value = reloj; mundo.holo.uniforms.moto.value.copy(moto.raiz.position);
-  const casco = E.cam === 1 && E.modo !== 'inicio'; moto.piloto.visible = !casco; let fov = 62;
+  reloj += dt; coloca(veh.raiz, E.s, E.d, E.a); veh.raiz.position.y += brincoResalto(E.s, E.v);
+  estVeh.v = E.v; estVeh.inc = E.inc; estVeh.giro = E.giro; estVeh.a = E.a; estVeh.gas = gasUI; estVeh.freno = E.fre;
+  veh.anima(estVeh, dt);
+  for (const v of TR) { coloca(v.g, v.s, v.d); const d = E.modo === 'inicio' ? 0 : v.g.position.distanceTo(E.cam === 3 ? V.pos : veh.raiz.position); v.g.visible = d < 900; v.g.castShadow = d < 110; }
+  mundo.holo.uniforms.t.value = reloj; mundo.holo.uniforms.moto.value.copy(veh.raiz.position);
+  const casco = E.cam === 1 && E.modo !== 'inicio', cm = veh.camara; veh.piloto.visible = !casco; let fov = 62;
   if (E.modo === 'inicio') { const a = reloj * .045 + 2.5; ojo.set(Math.cos(a) * 205, 122, Math.sin(a) * 205); mira.set(0, 52, 0); if (innerWidth < innerHeight) ojo.multiplyScalar(1.35); fov = 48; cam.position.copy(ojo); if (innerWidth > 800) { q1.copy(mira).sub(ojo).normalize().cross(q2.set(0, 1, 0)); mira.addScaledVector(q1, -52); } else mira.y -= 50; pC.copy(mira); }
   else if (E.cam === 3) { vuela(dt); fov = 62; }
   else if (E.cam === 2) { const w = via(E.s), sv = vuelta(E.s), enT = sv > TUNEL[0] - 30 && sv < TUNEL[1] + 12, a = reloj * .12; if (enT) punto(E.s - 11, E.d * .5, 3.4, ojo); else { ojo.set(w.x + Math.cos(a) * 46, w.y + 34, w.z + Math.sin(a) * 46); ojo.y = Math.max(ojo.y, suelo(ojo.x, ojo.z) + 14); } if (E.dT !== enT) { E.dT = enT; E.corte = true; } cam.position.lerp(ojo, E.corte ? 1 : 1 - Math.exp(-3 * dt)); punto(E.s + 3, E.d, 1, mira); pC.lerp(mira, E.corte ? 1 : 1 - Math.exp(-9 * dt)); fov = 55; }
-  else if (casco) { moto.g.updateWorldMatrix(true, false); cam.position.copy(moto.g.localToWorld(q1.set(0, 1.4, .3))); punto(E.s + 9 + E.v * .35, E.d * .72 + E.a * 5, 1.05, pC); fov = 72 + E.v * .25; }
-  else { const at = 5.4 + E.v * .035; punto(E.s - at, E.d * .8 - Math.sin(E.a) * 2.2, 2.35, ojo); cam.position.lerp(ojo, E.corte ? 1 : 1 - Math.exp(-14 * dt)); punto(E.s + 6 + E.v * .16, E.d * .62, 1.05, mira); pC.lerp(mira, E.corte ? 1 : 1 - Math.exp(-10 * dt)); fov = 60 + E.v * .42; }
+  else if (casco) { veh.g.updateWorldMatrix(true, false); cam.position.copy(veh.g.localToWorld(q1.set(cm.ojo[0], cm.ojo[1], cm.ojo[2]))); punto(E.s + 9 + E.v * .35, E.d * .72 + E.a * 5, 1.05, pC); fov = 72 + E.v * .25; }
+  else { const at = cm.atras + E.v * .035; punto(E.s - at, E.d * .8 - Math.sin(E.a) * 2.2, cm.alto, ojo); cam.position.lerp(ojo, E.corte ? 1 : 1 - Math.exp(-14 * dt)); punto(E.s + 6 + E.v * .16, E.d * .62, 1.05, mira); pC.lerp(mira, E.corte ? 1 : 1 - Math.exp(-10 * dt)); fov = 60 + E.v * .42; }
   if (innerWidth < innerHeight) fov += 10; if (E.modo !== 'inicio') fov *= V.zoom; if (E.modo !== 'inicio') { if (Math.abs(cam.fov - fov) > .05) { cam.fov = E.corte ? fov : sua(cam.fov, fov, 5, dt); cam.updateProjectionMatrix(); } } else if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); } E.corte = false;
   if (E.modo !== 'inicio' && E.cam !== 3) { V.base.copy(cam.position); V.baseC.copy(pC); V.hay = true; mira360(casco, dt); }
   if (E.sac && E.cam !== 3) { cam.position.x += (Math.random() - .5) * E.sac * .22; cam.position.y += (Math.random() - .5) * E.sac * .22; }
-  cam.lookAt(pC); if (casco) cam.rotateZ(E.inc * .55); else if (E.cam === 0 && E.modo !== 'inicio') cam.rotateZ(E.inc * .13);
-  const foco = E.modo === 'inicio' ? q1.set(0, 45, 0) : E.cam === 3 ? q1.copy(V.pos).addScaledVector(v1.set(-Math.sin(V.ry), 0, -Math.cos(V.ry)), 30) : q1.copy(moto.raiz.position), R = E.modo === 'inicio' ? 150 : 85, sc = mundo.sol.shadow.camera; if (sc.right !== R) { sc.left = sc.bottom = -R; sc.right = sc.top = R; sc.updateProjectionMatrix(); } mundo.sol.target.position.copy(foco); mundo.sol.position.copy(foco).addScaledVector(luces.dir, 260); mundo.cielo.malla.position.copy(cam.position); const enT2 = vuelta(E.s) > TUNEL[0] - 8 && vuelta(E.s) < TUNEL[1] - 6; luces.cuadro(foco, enT2 && E.modo !== 'inicio'); mundo.holo.uniforms.f.value = 1 - .6 * luces.enc; mundo.holoA.uniforms.f.value = clamp((Math.abs(E.d) - 2.6) / 1.4, 0, 1) * (1 - .6 * luces.enc); if (nAj++ % 12 === 0) mundo.ajusta(cam.position, nivel > 1 ? .6 : movil ? .75 : 1, E.modo === 'inicio' || E.cam === 2); ren.render(esc, cam);
+  cam.lookAt(pC); if (casco) cam.rotateZ(E.inc * cm.ladeo); else if (E.cam === 0 && E.modo !== 'inicio') cam.rotateZ(E.inc * .13);
+  const foco = E.modo === 'inicio' ? q1.set(0, 45, 0) : E.cam === 3 ? q1.copy(V.pos).addScaledVector(v1.set(-Math.sin(V.ry), 0, -Math.cos(V.ry)), 30) : q1.copy(veh.raiz.position), R = E.modo === 'inicio' ? 150 : 85, sc = mundo.sol.shadow.camera; if (sc.right !== R) { sc.left = sc.bottom = -R; sc.right = sc.top = R; sc.updateProjectionMatrix(); } mundo.sol.target.position.copy(foco); mundo.sol.position.copy(foco).addScaledVector(luces.dir, 260); mundo.cielo.malla.position.copy(cam.position); const enT2 = vuelta(E.s) > TUNEL[0] - 8 && vuelta(E.s) < TUNEL[1] - 6; luces.cuadro(foco, enT2 && E.modo !== 'inicio'); mundo.holo.uniforms.f.value = 1 - .6 * luces.enc; mundo.holoA.uniforms.f.value = clamp((Math.abs(E.d) - 2.6) / 1.4, 0, 1) * (1 - .6 * luces.enc); if (nAj++ % 12 === 0) mundo.ajusta(cam.position, nivel > 1 ? .6 : movil ? .75 : 1, E.modo === 'inicio' || E.cam === 2); actualizaSombra(dt); ren.render(esc, cam);
 }
 let ant = 0, acum = 0, lentos = 0, nHud = 0;
 function ciclo(t) { requestAnimationFrame(ciclo); const real = (t - ant) / 1000, dt = Math.min(.05, real || 0); ant = t; if (document.hidden) return; if (E.modo !== 'inicio' && E.cam === 3) { acum = 0; motor(false); } else if (E.modo !== 'inicio') { acum += dt; while (acum >= 1 / 120) { trafico2(); paso(1 / 120); acum -= 1 / 120; } motor(gasUI); } mide(real); dibuja(dt); if (E.modo === 'juego' || E.modo === 'auto') { $('v').textContent = Math.round(E.v * 3.6); $('t').textContent = E.modo === 'auto' ? 'Demo' : fmt(E.t); if (nHud++ % 6 === 0) { mapa(); if (nHud % 12 === 1) pinRend(); } }
@@ -146,4 +366,8 @@ function mide(real) {
   lentos = fps < 42 ? lentos + 1 : 0; if (lentos >= 3 && nivel < 3) { lentos = 0; nivel++; if (nivel === 1) calidad = Math.max(1, calidad * .75); if (nivel === 2) { calidad = Math.max(.8, calidad * .8); mundo.sol.shadow.mapSize.setScalar(1024); mundo.sol.shadow.map?.dispose(); mundo.sol.shadow.map = null; } if (nivel === 3) { calidad = .7; mundo.sol.castShadow = false; } talla(); } mt = []; tR = 0;
 }
 ponTrafico(); requestAnimationFrame(ciclo);
-window.__juego = { E, T, paso, dibuja, reinicia, TR, ren, trafico2, cam, luces, V, camara }; // para pruebas
+window.__juego = {
+  E, T, paso, dibuja, reinicia, TR, ren, trafico2, cam, luces, V, camara, records,
+  estadisticas: () => rec || records.lee(vehId, tramo().id),
+  get veh() { return veh; }, get sombra() { return fantasma; },
+}; // para pruebas
