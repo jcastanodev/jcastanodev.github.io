@@ -28,6 +28,9 @@ class AlmacenBloqueado {
   setItem() { throw new Error('bloqueado'); }
   removeItem() { throw new Error('bloqueado'); }
 }
+class AlmacenSinBorrado extends AlmacenFalso {
+  removeItem() { throw new Error('no se puede borrar'); }
+}
 const usa = a => { globalThis.localStorage = a; return a; };
 const CLAVE_LEGACY = 'boqueron-circuito-v1';
 
@@ -55,10 +58,13 @@ const CLAVE_LEGACY = 'boqueron-circuito-v1';
   ok(records.todos().length === 2, 'todos lista las dos');
   ok(records.todos().every(x => x.veh && x.tramo && x.t > 0), 'todos con veh y tramo');
   // borrar
+  records.guarda('e36', 'subida', { ...r1, t: 210000, vuelta: 2 });
   ok(records.borra('xpulse', 'romelia') === true, 'borra existente');
   ok(records.lee('xpulse', 'romelia') === null, 'borrado');
   ok(records.borra('xpulse', 'romelia') === false, 'borrar de nuevo');
   ok(records.lee('xpulse', 'tambo').t === 300000, 'borrar no toca otras');
+  ok(records.lee('e36', 'subida').t === 210000, 'borrar no toca las demás combinaciones');
+  ok(records.todos().length === 2 && !records.todos().some(x => x.veh === 'xpulse' && x.tramo === 'romelia'), 'todos ya no lista la borrada');
 }
 
 // 2. JSON dañado y datos incompletos.
@@ -85,6 +91,12 @@ const CLAVE_LEGACY = 'boqueron-circuito-v1';
   ok(records.guarda('xpulse', 'romelia', { t: 123000 }) === true, 'bloqueado es récord');
   ok(records.borra('xpulse', 'romelia') === false, 'bloqueado borra false');
   ok(Array.isArray(records.todos()) && records.todos().length === 0, 'bloqueado todos []');
+  // Lectura bien pero borrado prohibido: false y el récord sigue intacto.
+  const sinBorrar = usa(new AlmacenSinBorrado());
+  ok(records.guarda('xpulse', 'subida', { t: 150000, vuelta: 2 }) === true, 'guarda antes de fallar');
+  ok(records.borra('xpulse', 'subida') === false, 'falla de borrado devuelve false');
+  ok(sinBorrar.getItem('boqueron-record-v1:xpulse:subida') != null, 'la clave sigue ahí');
+  ok(records.lee('xpulse', 'subida').t === 150000, 'el récord sigue legible');
   // getter localStorage que lanza
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, get() { throw new Error('SecurityError'); } });
   ok(records.lee('xpulse', 'romelia') === null, 'getter lanza lee null');
@@ -117,9 +129,21 @@ const CLAVE_LEGACY = 'boqueron-circuito-v1';
   ok(a.getItem(CLAVE_LEGACY) === '272.18', 'no borra la clave vieja');
   ok(records.lee('e36', 'romelia') === null, 'solo migra a xpulse/romelia');
   // si se borra el récord migrado, no vuelve a migrar (fue una sola vez)
-  records.borra('xpulse', 'romelia');
+  ok(records.borra('xpulse', 'romelia') === true, 'borra migrado');
   ok(records.lee('xpulse', 'romelia') === null, 'no remigra');
+  ok(a.getItem('boqueron-migracion-v1') === '1', 'marca de migración puesta');
   ok(a.getItem(CLAVE_LEGACY) === '272.18', 'legacy intacta');
+  ok(records.todos().length === 0, 'todos vacío tras borrar migrado');
+  // aunque se recorra otra vez el almacén, no hay rastro del récord migrado
+  for (let i = 0; i < 3; i++) records.lee('xpulse', 'romelia');
+  ok(a.getItem('boqueron-record-v1:xpulse:romelia') === null, 'sigue sin existir tras leer');
+  // la migración no deja el récord creado si no cabe la marca (si no, reaparecería al borrarlo)
+  const justo = new AlmacenFalso(140); // el récord (133) cabe, la marca (22 más) no
+  usa(justo);
+  justo.setItem(CLAVE_LEGACY, '272.18');
+  ok(records.lee('xpulse', 'romelia') === null, 'sin espacio para la marca no migra');
+  ok(justo.getItem('boqueron-record-v1:xpulse:romelia') === null, 'no queda récord a medias');
+  ok(justo.getItem(CLAVE_LEGACY) === '272.18', 'legacy sigue intacta tras intento fallido');
   // JSON dañado en legacy no rompe ni migra
   const b = usa(new AlmacenFalso());
   b.setItem(CLAVE_LEGACY, 'no-es-numero');

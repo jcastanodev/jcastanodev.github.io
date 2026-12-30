@@ -64,6 +64,7 @@ function pintaRecord() {
   $('recuerdo').textContent = rec ? `Tu mejor vuelta aquí: ${fmtRes(rec.t)}` : 'Aún no tienes vuelta aquí';
   $('recuerdoVuelta').textContent = rec ? mayus(records.textoVuelta(rec.vuelta)) : '';
   $('bCompartir').hidden = !rec;
+  $('bBorrar').hidden = !rec;
 }
 function cargaRecord() {
   const guardado = records.lee(vehId, tramo().id), sesion = memoria.get(claveMemoria());
@@ -134,7 +135,7 @@ const T = {}; const M = { ArrowLeft: 'i', a: 'i', ArrowRight: 'd', d: 'd', Arrow
 const tecla = (e, on) => { const k = M[e.key] || M[e.key.toLowerCase()]; if (k) { T[k] = on; if (E.modo !== 'inicio') e.preventDefault(); } };
 addEventListener('keyup', e => tecla(e, false)); addEventListener('blur', () => { for (const k in T) T[k] = false; });
 addEventListener('keydown', e => {
-  if ($('dCompartir')?.open) return; // el diálogo de compartir maneja sus propias teclas
+  if ($('dCompartir')?.open || $('dBorrar')?.open) return; // esos diálogos manejan sus propias teclas
   if (e.key === 'Escape') {
     if ($('dPausa').open) { e.preventDefault(); reanudar(); return; }
     if (!$('hPan').hidden) { e.preventDefault(); $('hPan').hidden = true; $('reloj').setAttribute('aria-expanded', 'false'); $('reloj').focus(); return; }
@@ -191,6 +192,7 @@ function llenaPausa() {
   $('pMejorVuelta').textContent = rec ? mayus(records.textoVuelta(rec.vuelta)) : '';
   $('pSon').textContent = son?.on ? 'Silenciar' : 'Sonido';
   $('pComp').disabled = !rec;
+  $('pBorrar').hidden = !rec;
   $('pCompNota').hidden = !!rec;
   $('pCompNota').textContent = rec ? '' : 'Aún no tienes un récord que compartir.';
 }
@@ -250,6 +252,56 @@ $('bHudComp').addEventListener('click', () => {
   if (!yaPausa) pausar(false);
   compartirActual({ alCerrar: () => { if (!yaPausa) reanudar(); } });
 });
+// ---- borrar la mejor vuelta de la combinación activa (vehículo + inicio)
+let origenBorrar = null;
+function textoBorrar() {
+  if (!rec) return '';
+  const f = VEHICULOS.find(v => v.id === vehId) || VEHICULOS[0];
+  const vuelta = records.textoVuelta(rec.vuelta);
+  const cierre = rec.sombra
+    ? 'También se borra su sombra y no se puede deshacer.'
+    : 'No se puede deshacer.';
+  return `${fmtRes(rec.t)} con ${f.nombre} desde ${tramo().nombre}${vuelta ? `, ${vuelta}` : ''}. ${cierre}`;
+}
+function abreBorrar(origen) {
+  if (!rec) return;
+  origenBorrar = origen;
+  $('borrarTexto').textContent = textoBorrar();
+  $('borrarError').textContent = ''; $('borrarError').hidden = true;
+  $('bConfirmar').disabled = false;
+  const d = $('dBorrar');
+  if (!d.open) d.showModal();
+  $('bCancelar').focus();
+}
+function cierraBorrar(borrado) {
+  const origen = origenBorrar; origenBorrar = null;
+  const d = $('dBorrar'); if (d.open) d.close();
+  if (origen === 'pausa') {
+    llenaPausa();
+    if ($('dPausa').open) (borrado || $('pBorrar').hidden ? $('pSeguir') : $('pBorrar')).focus();
+  } else if (borrado || $('bBorrar').hidden) $('btnIr').focus();
+  else $('bBorrar').focus();
+}
+function borraRecord() {
+  if (!rec) { cierraBorrar(false); return; }
+  const habia = !!records.lee(vehId, tramo().id);
+  if (habia && !records.borra(vehId, tramo().id)) {
+    // El navegador no dejó borrar: se dice en el diálogo y no se toca el récord.
+    $('borrarError').textContent = 'No se pudo borrar: el almacenamiento del navegador falló. Tu vuelta sigue guardada.';
+    $('borrarError').hidden = false;
+    return;
+  }
+  memoria.delete(claveMemoria());
+  rec = null; recVuelta = null; refSombra = null; refVuelta = null;
+  ocultaSombra(); ocultaCompHud(); pintaRecord(); pinMejor();
+  cierraBorrar(true);
+}
+$('bBorrar').addEventListener('click', e => { if (rec) abreBorrar('portada'); suelta(e); });
+$('pBorrar').addEventListener('click', () => { if (rec) abreBorrar('pausa'); });
+$('bCancelar').addEventListener('click', () => cierraBorrar(false));
+$('bConfirmar').addEventListener('click', borraRecord);
+$('dBorrar').addEventListener('cancel', e => { e.preventDefault(); cierraBorrar(false); });
+$('dBorrar').addEventListener('click', e => { if (e.target === $('dBorrar')) cierraBorrar(false); });
 $('dPausa').addEventListener('cancel', e => { e.preventDefault(); reanudar(); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && (E.modo === 'juego' || E.modo === 'auto') && !E.pausa) pausar();

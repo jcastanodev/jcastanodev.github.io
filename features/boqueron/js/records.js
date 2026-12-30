@@ -53,6 +53,12 @@ function migra() {
             vmax: 0, vmed: 0, golpes: 0, mitad: 0, sombra: null,
           };
           if (!pon(alm, k, JSON.stringify(rec))) return; // sin espacio: se reintentará
+          // Sin la marca, borrar el récord migrado lo haría reaparecer: se deshace si no cabe.
+          if (!pon(alm, MARCA_MIGRACION, '1')) {
+            try { alm.removeItem(k); } catch { /* nada más que hacer */ }
+            return;
+          }
+          return;
         }
       }
     }
@@ -124,6 +130,8 @@ export function borra(veh, tramo) {
   try {
     const k = clave(veh, tramo), habia = alm.getItem(k) != null;
     alm.removeItem(k);
+    // Si venía de la migración, la marca evita que la clave vieja lo vuelva a crear.
+    if (habia) pon(alm, MARCA_MIGRACION, '1');
     return habia;
   } catch { return false; }
 }
