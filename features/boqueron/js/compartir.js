@@ -173,35 +173,36 @@ export async function dibujaTarjeta(datos) {
   poneTexto(g, `Circuito · ${km} km`, 1004, 116, `600 34px ${FUENTE_C}`, AMBAR, 'right');
   const fecha = fmtFecha(r.fecha);
   if (fecha) poneTexto(g, fecha, 1004, 164, `500 31px ${FUENTE}`, CLARO, 'right');
-  g.fillStyle = AMBAR; g.fillRect(76, 204, 928, 4);
+  // 14 px más de aire bajo la cola de la "q" de Boquerón.
+  g.fillStyle = AMBAR; g.fillRect(76, 218, 928, 4);
 
   // Vehículo e inicio
-  poneTexto(g, datos.vehNombre, 76, 282, `600 62px ${FUENTE_C}`, BLANCO);
-  poneTexto(g, `Inicio: ${datos.tramoNombre}`, 76, 334, `500 36px ${FUENTE}`, CLARO);
+  poneTexto(g, datos.vehNombre, 76, 296, `600 62px ${FUENTE_C}`, BLANCO);
+  poneTexto(g, `Inicio: ${datos.tramoNombre}`, 76, 348, `500 36px ${FUENTE}`, CLARO);
 
-  // Tiempo grande con centésimas
+  // Tiempo grande con centésimas (24 px más de aire respecto a "Inicio").
   const txt = fmtRes(r.t), coma = txt.indexOf(',');
   const entero = coma >= 0 ? txt.slice(0, coma) : txt, frac = coma >= 0 ? txt.slice(coma) : '';
   let pxE = 218, pxF = 128;
   const fE = () => `700 ${pxE}px ${FUENTE_C}`, fF = () => `700 ${pxF}px ${FUENTE_C}`;
   const total = anchoTexto(g, entero, fE()) + anchoTexto(g, frac, fF());
   if (total > 928) { const k = 928 / total; pxE = Math.floor(pxE * k); pxF = Math.floor(pxF * k); }
-  poneTexto(g, entero, 76, 510, fE(), BLANCO);
-  if (frac) poneTexto(g, frac, 76 + anchoTexto(g, entero, fE()), 510, fF(), AMBAR);
+  poneTexto(g, entero, 76, 548, fE(), BLANCO);
+  if (frac) poneTexto(g, frac, 76 + anchoTexto(g, entero, fE()), 548, fF(), AMBAR);
 
   // Datos: los que falten no se inventan.
   const filas = filasEstadisticas(r);
-  let yMapa = 590;
+  let yMapa = 628;
   if (filas.length) {
-    g.fillStyle = 'rgba(255,255,255,.09)'; rectRedondeado(g, 76, 548, 928, 128, 16); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.09)'; rectRedondeado(g, 76, 586, 928, 128, 16); g.fill();
     const colW = 928 / filas.length;
     filas.forEach(([rot, val], i) => {
       const cx = 76 + i * colW + 28;
-      if (i) { g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(76 + i * colW, 572, 2, 82); }
-      poneTexto(g, rot.toUpperCase(), cx, 590, `600 25px ${FUENTE}`, '#bcd6c8');
-      poneTexto(g, val, cx, 654, `600 58px ${FUENTE_C}`, BLANCO);
+      if (i) { g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(76 + i * colW, 610, 2, 82); }
+      poneTexto(g, rot.toUpperCase(), cx, 628, `600 25px ${FUENTE}`, '#bcd6c8');
+      poneTexto(g, val, cx, 692, `600 58px ${FUENTE_C}`, BLANCO);
     });
-    yMapa = 716;
+    yMapa = 754;
   }
   dibujaCircuito(g, datos, 100, yMapa, 880, 1126 - yMapa);
 
