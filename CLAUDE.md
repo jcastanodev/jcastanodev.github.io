@@ -10,6 +10,8 @@
 
 ## Boquerón (`features/boqueron/`)
 
+- Las capturas se toman con `features/boqueron/herramientas/captura.mjs`, todas las vistas en una sola llamada (sección "Capturas" del README).
+
 - Todo cambio en esta feature se agrega a las notas de la versión (`features/boqueron/notas/versiones.js`), con capturas de lo que se ve.
 - La versión cambia en cada publicación a `master`. Antes de publicar (merge o push a `master`), comprobar que la versión es mayor que la publicada y que `fecha` es la de esta publicación.
 - Los pasos están en "Versiones y notas" de `features/boqueron/README.md`. Leerlos antes de tocar la feature.
