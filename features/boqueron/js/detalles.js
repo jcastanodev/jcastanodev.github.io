@@ -207,7 +207,7 @@ export function crearDetalles(G, base) {
     const nombre = q.especie || 'bosque'; if (!disponible(nombre)) continue; const lado = q.lado || 1, n = Math.max(1, Math.round((q.n || 1) * (movil ? .5 : 1))), bajo = ['arbusto', 'pastoAlto', 'helecho', 'heliconia'].includes(nombre);
     for (let i = 0; i < n; i++) {
       const s = q.s + azar() * (q.largo || 0), e = (q.escala || 1) * mix(.88, 1.12, azar()), min = bajo ? 7.5 : Math.max(8.5, A + radio(nombre) * e + 2.2);
-      let d = Math.max(min, (q.d ?? 12) + (azar() - .5) * 6); if (limpio(s, lado, d)) continue;
+      let d = Math.max(min, (q.d ?? 12) + (azar() - .5) * 6);
       const p = punto(s, lado * d, 0); if (base.cerca(p.x, p.z) < min || reservado(p.x, p.z, 1.5)) continue;
       agregarArbol(nombre, p.x, suelo(p.x, p.z) - .12, p.z, e, azar() * Math.PI * 2, mix(.85, 1.15, azar()), s, lado);
     }

@@ -120,10 +120,11 @@ export function crearObjetos(ctx) {
     if (!['cerca', 'malla', 'baranda', 'anden'].includes(q.tipo)) continue; const lado = q.lado || 1, d = q.d ?? 7;
     paraRangos(q, (a, b) => {
       if (q.tipo === 'anden') { const an = q.ancho || 1.5; cintaLote(a, b, [[lado * d, .02], [lado * d, .14], [lado * (d + an), .14], [lado * (d + an), .02]], M.con, { cada: 3, uv: 5 }); return; }
+      const sobre = (s, h) => { const p = punto(s, lado * d, h); if (q.base === 'suelo') p.y = suelo(p.x, p.z) + h; return p; };
       const alto = q.tipo === 'baranda' ? 1.1 : q.tipo === 'malla' ? 1.8 : 1.35, material = q.tipo === 'cerca' ? madera : metal;
-      for (let s = a; s <= b; s += 3) { const p0 = punto(s, lado * d, -.15), p1 = punto(s, lado * d, alto); cilindro(p0, p1, q.tipo === 'cerca' ? .07 : .045, material, s, 6, true); }
+      for (let s = a; s <= b; s += 3) { const p0 = sobre(s, -.15), p1 = sobre(s, alto); cilindro(p0, p1, q.tipo === 'cerca' ? .07 : .045, material, s, 6, true); }
       if (q.tipo === 'malla') cintaLote(a, b, [[lado * d, .05], [lado * d, alto]], mMalla, { cada: 3, uv: 1.8 });
-      else { const hs = q.tipo === 'cerca' ? [.45, .85, 1.25] : [.55, 1.08]; for (const h of hs) for (let s = a; s < b; s += 4) { const e = Math.min(s + 4, b); cilindro(punto(s, lado * d, h), punto(e, lado * d, h), q.tipo === 'cerca' ? .012 : .035, material, (s + e) / 2, q.tipo === 'cerca' ? 4 : 6, true); } }
+      else { const hs = q.tipo === 'cerca' ? [.45, .85, 1.25] : [.55, 1.08]; for (const h of hs) for (let s = a; s < b; s += 4) { const e = Math.min(s + 4, b); cilindro(sobre(s, h), sobre(e, h), q.tipo === 'cerca' ? .012 : .035, material, (s + e) / 2, q.tipo === 'cerca' ? 4 : 6, true); } }
     });
   }
 

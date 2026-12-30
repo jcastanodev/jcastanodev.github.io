@@ -12,7 +12,7 @@ export function crearBordes(ctx) {
     if (pintura) for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(80,72,48,${.08 + azar() * .2})`; g.fillRect(azar() * w, azar() * h, 1 + azar() * 6, 1 + azar() * 3); }
     g.strokeStyle = '#58554d55'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 2); g.lineTo(w, 2); g.moveTo(0, h * .52); g.lineTo(w, h * .52); g.stroke();
   });
-  const mJersey = std(0xffffff, { map: texturaConcreto('#c8bda5', true) }), mJerseyA = std(0xffffff, { map: texturaConcreto('#d8aa32', true) }), mJerseyG = std(0xffffff, { map: texturaConcreto('#aaa9a1', false) });
+  const mJersey = std(0xffffff, { map: texturaConcreto('#c4a878', true) }), mJerseyA = std(0xffffff, { map: texturaConcreto('#d8aa32', true) }), mJerseyG = std(0xffffff, { map: texturaConcreto('#aaa9a1', false) });
   const mOcre = std(0xffffff, { map: texturaConcreto('#b9a275', true) }), mBordilloA = std(0xffffff, { map: texturaConcreto('#d9a829', true) });
   const gPoste = new THREE.BoxGeometry(.12, 1, .12), gParal = new THREE.CylinderGeometry(.055, .065, 1, 7), gParalPuente = new THREE.BoxGeometry(.25, .83, .25);
   const tuboVia = (a, b, lado, d, h, r, material) => {
@@ -53,7 +53,7 @@ export function crearBordes(ctx) {
   }
 
   // --- concreto, piedra y dos composiciones originales de mural
-  const mConcreto = std(0xffffff, { map: texturaConcreto('#b5b4aa', false) });
+  const mConcreto = std(0xffffff, { map: texturaConcreto('#8f897c', true) });
   const tPiedra = lienzo(512, 512, (g, w, h) => {
     g.fillStyle = '#77796c'; g.fillRect(0, 0, w, h);
     for (let y = 0, fila = 0; y < h; y += 64, fila++) for (let x = -80; x < w; x += 110) { const xx = x + (fila % 2) * 55, v = 105 + azar() * 45 | 0; g.fillStyle = `rgb(${v},${v + 3},${v - 5})`; g.fillRect(xx + 3, y + 3, 103, 57); g.fillStyle = '#3d513355'; g.fillRect(xx + 3, y + 49, 103, 11); }

@@ -13,7 +13,7 @@ export function crearSenales(ctx) {
       const s = new THREE.Shape(), p = [];
       if (forma === 'rombo') p.push([0, h / 2], [w / 2, 0], [0, -h / 2], [-w / 2, 0]);
       else if (forma === 'octagono') { const r = .4142; p.push([-w / 2 * r, h / 2], [w / 2 * r, h / 2], [w / 2, h / 2 * r], [w / 2, -h / 2 * r], [w / 2 * r, -h / 2], [-w / 2 * r, -h / 2], [-w / 2, -h / 2 * r], [-w / 2, h / 2 * r]); }
-      else if (forma === 'pentagono') p.push([-w / 2, h * .12], [-w * .36, h / 2], [w * .36, h / 2], [w / 2, h * .12], [0, -h / 2]);
+      else if (forma === 'pentagono') p.push([0, h / 2], [w / 2, h * .08], [w * .42, -h / 2], [-w * .42, -h / 2], [-w / 2, h * .08]);
       else if (forma === 'triangulo') p.push([0, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]);
       p.forEach(([x, y], i) => i ? s.lineTo(x, y) : s.moveTo(x, y)); s.closePath(); g = new THREE.ShapeGeometry(s);
     }
@@ -54,7 +54,7 @@ export function crearSenales(ctx) {
         else { for (const [x, col] of [[.34, '#171914'], [.65, '#c92d27']]) { g.fillStyle = col; g.fillRect(cw * (x - .1), ch * .39, cw * .2, ch * .24); g.fillRect(cw * (x - .07), ch * .31, cw * .14, ch * .12); g.beginPath(); g.arc(cw * (x - .06), ch * .66, cw * .035, 0, 7); g.arc(cw * (x + .06), ch * .66, cw * .035, 0, 7); g.fill(); } }
       } else if (tipo === 'pare') { g.strokeStyle = '#f8f3e9'; g.lineWidth = 10; g.strokeRect(22, 22, cw - 44, ch - 44); textoCentro('PARE', cw / 2, ch * .52, ch * .31, '#f8f3e9', cw * .85); }
       else if (tipo === 'cedaPaso') { g.fillStyle = '#f5f2e9'; g.beginPath(); g.moveTo(cw * .5, ch * .77); g.lineTo(cw * .82, ch * .25); g.lineTo(cw * .18, ch * .25); g.closePath(); g.fill(); }
-      else if (tipo === 'chevronIzq' || tipo === 'chevronDer') { g.save(); if (tipo === 'chevronIzq') { g.translate(cw, 0); g.scale(-1, 1); } g.strokeStyle = '#171914'; g.lineWidth = cw * .17; g.lineJoin = 'miter'; g.beginPath(); g.moveTo(cw * .31, ch * .13); g.lineTo(cw * .7, ch * .5); g.lineTo(cw * .31, ch * .87); g.stroke(); g.restore(); }
+      else if (tipo === 'chevronIzq' || tipo === 'chevronDer') { g.save(); if (tipo === 'chevronIzq') { g.translate(cw, 0); g.scale(-1, 1); } g.strokeStyle = '#171914'; g.lineWidth = cw * .25; g.lineJoin = 'miter'; g.beginPath(); g.moveTo(cw * .31, ch * .13); g.lineTo(cw * .7, ch * .5); g.lineTo(cw * .31, ch * .87); g.stroke(); g.restore(); }
       else if (tipo === 'ledVelocidad') { textoCentro('SU VELOCIDAD', cw / 2, ch * .18, ch * .12, '#e7e9dc'); g.shadowColor = '#ff2d20'; g.shadowBlur = 18; textoCentro(String(texto || '50'), cw / 2, ch * .58, ch * .52, '#ff392c'); g.shadowBlur = 0; for (let x = 30; x < cw; x += 28) for (let y = 30; y < ch; y += 28) { g.fillStyle = '#ff392c22'; g.fillRect(x, y, 3, 3); } }
     }, false);
     const m = std(0xffffff, { map: t, side: THREE.FrontSide, roughness: .58, emissive: tipo === 'ledVelocidad' ? 0x661109 : 0x000000, emissiveIntensity: tipo === 'ledVelocidad' ? .5 : 0 }); cacheMat.set(k, m); return m;
