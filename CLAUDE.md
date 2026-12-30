@@ -7,3 +7,9 @@
 - Formato Conventional Commits: `tipo: descripción corta en imperativo` (`feat`, `fix`, `refactor`, `docs`, `style`, `chore`). Asunto de 50 caracteres o menos, en inglés. Cuerpo solo si el porqué no es obvio.
 - No hacer `push` ni reescribir historial (amend, rebase, force) sin que el usuario lo pida.
 - Si el árbol de trabajo tiene cambios previos ajenos a la tarea, no incluirlos en el commit.
+
+## Boquerón (`features/boqueron/`)
+
+- Todo cambio en esta feature se agrega a las notas de la versión (`features/boqueron/notas/versiones.js`), con capturas de lo que se ve.
+- La versión cambia en cada publicación a `master`. Antes de publicar (merge o push a `master`), comprobar que la versión es mayor que la publicada y que `fecha` es la de esta publicación.
+- Los pasos están en "Versiones y notas" de `features/boqueron/README.md`. Leerlos antes de tocar la feature.
