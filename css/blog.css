@@ -116,3 +116,14 @@ figcaption { font-family: var(--mono); font-size: 0.8rem; color: var(--ink-2); m
   body { font-size: 17px; }
   .article h2 { font-size: 1.45rem; }
 }
+
+/* Hazlo tú / te ayudo, e instrucciones para copiar */
+.duo { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin: 28px 0; }
+.duo > div { background: #fff; border: 3px solid var(--ink); padding: 18px 20px; box-shadow: 6px 6px 0 var(--yellow); }
+.duo > div + div { box-shadow: 6px 6px 0 var(--pink); }
+.article .duo h3 { margin: 0 0 8px; }
+.duo ul { margin: 0; }
+.prompt { margin: 20px 0; }
+.article .prompt pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.prompt button { font: 700 0.85rem var(--mono); background: var(--yellow); color: var(--ink); border: 3px solid var(--ink); border-top: 0; min-height: 44px; padding: 8px 16px; cursor: pointer; }
+.prompt button:hover { background: #fff; }
