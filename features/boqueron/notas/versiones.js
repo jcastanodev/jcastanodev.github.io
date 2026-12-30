@@ -5,7 +5,7 @@ export const VERSIONES = [
     version: '0.4.0', fecha: '2026-12-30T16:45:00-05:00', titulo: 'Moto, carro y tu sombra',
     resumen: 'Llegan el BMW E36 y una moto nueva, la vuelta empieza donde arrancas, corres contra tu mejor vuelta y la compartes.',
     cambios: [
-      { texto: 'Moto nueva: Hero XPulse 200 en verde mate, con un conductor nuevo que se mueve con la moto.', capturas: [{ archivo: 'xpulse.webp', alt: 'La moto Hero XPulse 200 verde mate vista de cerca en una curva, con el piloto inclinado' }] },
+      { texto: 'Moto nueva: Hero XPulse 200 en verde mate, con un conductor nuevo que se mueve con la moto.', capturas: [{ archivo: 'xpulse.webp', alt: 'La Hero XPulse 200 verde mate al sol en una curva del alto, con el conductor de casco claro y mochila ámbar' }] },
       { texto: 'Las manos no sueltan el manillar al inclinarse: el manillar gira de verdad y, a más velocidad, hace contramanillar.', capturas: [{ archivo: 'manillar.webp', alt: 'Detalle de las manos del piloto sujetando el manillar girado mientras la moto va inclinada en la curva' }] },
       { texto: 'BMW E36 blanco y selector de vehículo, con su propia vista de cabina.', capturas: [{ archivo: 'e36.webp', alt: 'El BMW E36 blanco visto de cerca desde una esquina, junto a la vía' }, { archivo: 'cabina.webp', alt: 'Vista desde la cabina del BMW E36, con el volante y el tablero al frente y la vía por delante' }] },
       { texto: 'La vuelta empieza y termina donde arrancas, no siempre en La Romelia. Cada punto de inicio y cada vehículo guardan su propio récord; el mejor tiempo anterior se conserva en La Romelia con la moto.', capturas: [{ archivo: 'portada.webp', alt: 'Portada del juego con los selectores de punto de inicio y vehículo, y tu mejor vuelta guardada' }] },
