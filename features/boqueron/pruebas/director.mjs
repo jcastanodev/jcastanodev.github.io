@@ -76,7 +76,7 @@ const PISTA5 = [
   ok(d.paso(1500, PISTA4).id === 'a' && d.paso(1500, PISTA4).corte === false, 'no cambia a 1,5 s');
   ok(d.paso(2999, PISTA4).id === 'a' && d.paso(2999, PISTA4).corte === false, 'no cambia a 2,999 s');
   const r = d.paso(3000, PISTA4);
-  ok(r.id === 'c' && r.corte === true && r.motivo === 'interaccion' && r.toma === 'frente',
+  ok(r.id === 'c' && r.corte === true && r.motivo === 'interaccion' && r.toma === 'persecucion',
     'a los 3 s gana la última, c');
   d.interaccion('b', 'tap', 3500);
   d.interaccion('d', 'tap', 4000);
@@ -299,6 +299,69 @@ const PISTA5 = [
   }
   ok(tap === totalTaps, 'se generaron los 6000 taps');
   ok(cambios >= 4 && cambios <= 8, `cambios razonables bajo ráfaga (${cambios})`);
+}
+
+// 14. La toma inicial de cada enfoque nuevo avanza en el ciclo y no repite la vista.
+{
+  const d = crearDirector({ azar: () => 0 });
+  const secuencia = [
+    [0, 'l', 'frente'],
+    [3000, 'm1', 'persecucion'],
+    [6000, 'm2', 'lateral'],
+    [9000, 'm3', 'borde'],
+    [12000, 'u', 'dron'],
+    [15000, 'l', 'frente'],
+  ];
+  for (const [t, id, toma] of secuencia) {
+    d.interaccion(id, 'tap', t);
+    const r = d.paso(t, PISTA5);
+    ok(r.id === id && r.toma === toma && r.motivo === 'interaccion' && r.corte === true,
+      `enfoque nuevo en ${t}: ${id}/${toma}`);
+  }
+}
+{
+  const d = crearDirector({ azar: () => 0 });
+  d.interaccion('a', 'tap', 0);
+  ok(d.paso(0, PISTA3).toma === 'frente', 'a empieza en frente');
+  d.interaccion('a', 'tap', 5000);
+  d.paso(5000, PISTA3);
+  const r8 = d.paso(8000, PISTA3);
+  ok(r8.id === 'a' && r8.toma === 'persecucion' && r8.corte === true,
+    'a cambia de toma a persecucion a los 8 s');
+  d.interaccion('b', 'tap', 11000);
+  const rB = d.paso(11000, PISTA3);
+  ok(rB.id === 'b' && rB.toma === 'lateral' && rB.corte === true,
+    'b no repite persecucion, que es la toma que se estaba viendo');
+}
+
+// 15. Al terminar una interacción el recorrido sigue en el paso siguiente.
+{
+  const d = crearDirector({ azar: () => 0 });
+  const r0 = d.paso(0, PISTA5);
+  ok(r0.id === 'l' && r0.toma === 'frente' && r0.motivo === 'carrera',
+    'recorrido arranca en el paso 0');
+  const r1 = d.paso(8000, PISTA5);
+  ok(r1.id === 'm1' && r1.toma === 'persecucion' && r1.motivo === 'carrera',
+    'recorrido muestra el paso 1');
+  d.interaccion('m2', 'tap', 9000);
+  ok(d.paso(9000, PISTA5).motivo === 'interaccion', 'la interacción interrumpe el paso 1');
+  const r2 = d.paso(16000, PISTA5);
+  ok(r2.id === 'l' && r2.toma === 'dron' && r2.motivo === 'carrera' && r2.corte === true,
+    'al terminar sigue en el paso 2 (líder en dron), no en el 0');
+  const r3 = d.paso(24000, PISTA5);
+  ok(r3.id === 'm1' && r3.toma === 'lateral' && r3.motivo === 'carrera',
+    'después sigue el paso 3');
+
+  igual(d.paso(25000, []), null, 'la pista queda vacía');
+  const r4 = d.paso(26000, PISTA5);
+  ok(r4.id === 'l' && r4.toma === 'frente' && r4.motivo === 'carrera' && r4.corte === true,
+    'tras pista vacía vuelve a arrancar en el paso 0');
+
+  d.interaccion('u', 'tap', 30000);
+  ok(d.paso(30000, PISTA5).motivo === 'interaccion', 'otra interacción interrumpe el paso 0');
+  const r5 = d.paso(37000, PISTA5);
+  ok(r5.id === 'm1' && r5.toma === 'persecucion' && r5.motivo === 'carrera',
+    'al terminar sigue en el paso 1');
 }
 
 console.log(`director.mjs: ${pasos} comprobaciones OK`);

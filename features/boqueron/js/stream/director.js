@@ -34,6 +34,10 @@ export function crearDirector({ azar = Math.random } = {}) {
   let recorrido = null;
   // Último { id, toma } devuelto, para saber si hubo corte.
   let ultimo = null;
+  // Próxima toma inicial del ciclo para un enfoque nuevo por interacción.
+  let proximoToma = 0;
+  // Último paso del recorrido que se mostró; null la primera vez o tras pista vacía.
+  let ultimoPasoRecorrido = null;
 
   const idDe = c => (c && c.id != null ? c.id : null);
   const rango = n => {
@@ -95,10 +99,14 @@ export function crearDirector({ azar = Math.random } = {}) {
 
   function iniciaInteraccion(e, ahora) {
     recorrido = null;
+    const vista = ultimo ? ultimo.toma : null;
+    let indice = proximoToma;
+    while (TOMAS[indice] === vista) indice = (indice + 1) % TOMAS.length;
+    proximoToma = (indice + 1) % TOMAS.length;
     foco = {
       id: e.id,
-      toma: TOMAS[0],
-      indiceToma: 0,
+      toma: TOMAS[indice],
+      indiceToma: indice,
       desdeFoco: ahora,
       desdeToma: ahora,
       motivo: 'interaccion',
@@ -133,11 +141,15 @@ export function crearDirector({ azar = Math.random } = {}) {
   }
 
   function iniciaRecorrido(ahora, lista) {
-    recorrido = { paso: 0, desde: ahora, objetivo: null };
+    const pasoInicial = ultimoPasoRecorrido == null
+      ? 0
+      : (ultimoPasoRecorrido + 1) % RECORRIDO.length;
+    recorrido = { paso: pasoInicial, desde: ahora, objetivo: null };
+    ultimoPasoRecorrido = pasoInicial;
     actualizaObjetivo(lista);
     foco = {
       id: recorrido.objetivo.id,
-      toma: RECORRIDO[0].toma,
+      toma: RECORRIDO[pasoInicial].toma,
       indiceToma: 0,
       desdeFoco: ahora,
       desdeToma: ahora,
@@ -152,6 +164,7 @@ export function crearDirector({ azar = Math.random } = {}) {
       foco = null;
       recorrido = null;
       ultimo = null;
+      ultimoPasoRecorrido = null;
       return null;
     }
     const ids = new Set(lista.map(idDe));
@@ -199,6 +212,7 @@ export function crearDirector({ azar = Math.random } = {}) {
           recorrido.desde += RECORRIDO_MS;
           recorrido.paso = (recorrido.paso + 1) % RECORRIDO.length;
           recorrido.objetivo = null;
+          ultimoPasoRecorrido = recorrido.paso;
         }
         actualizaObjetivo(lista);
         foco.id = recorrido.objetivo.id;
