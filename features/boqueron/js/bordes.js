@@ -96,9 +96,28 @@ export function crearBordes(ctx) {
       bandaSuelo(a, b, lado * d1, alto + .025, lado * (d1 + 2.5), M.pasto);
     }
   }
-  const mMixto = std(0x667044, { roughness: 1 });
+  // Taludes: ladera curva y ondulada que nace en la cuneta, se desvanece en los extremos y empalma con el terreno
+  const ladera = (base, manchas, nM) => std(0xffffff, { roughness: 1, map: lienzo(512, 512, (g, w, h) => {
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < nM; i++) { const x = azar() * w, y = azar() * h, r = 14 + azar() * 46, c = manchas[azar() * manchas.length | 0]; for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) { const q = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r); q.addColorStop(0, `rgba(${c},.42)`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.fillRect(x + ox - r, y + oy - r, r * 2, r * 2); } }
+    for (let i = 0; i < 15000; i++) { const v = azar(); g.strokeStyle = v < .5 ? `rgba(38,48,16,${.1 + azar() * .25})` : `rgba(196,200,120,${.07 + azar() * .2})`; g.lineWidth = .8 + azar(); const x = azar() * w, y = azar() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (azar() - .5) * 5, y - 3 - azar() * 7); g.stroke(); }
+  }) });
+  const mLadera = { pasto: ladera('#6f7f41', ['128,132,66', '84,104,46', '146,138,82', '98,120,52'], 60), mixto: ladera('#74763f', ['134,104,62', '92,104,46', '120,84,50', '140,134,76'], 80), tierra: ladera('#8a6a43', ['112,78,46', '156,124,82', '94,100,48', '134,96,58'], 70) };
+  const RT = 6, onda = (s, k) => Math.sin(s * .19 + k * 1.7) * .5 + Math.sin(s * .47 + k * 2.9) * .3 + Math.sin(s * .083 - k) * .4;
   for (const q of TALUDES) {
-    const lado = q.lado || 1, d = q.d ?? A + .9, inclina = q.inclina ?? 2.5, material = q.color === 'tierra' ? M.tierra : q.color === 'mixto' ? mMixto : M.pasto;
-    for (const [a, b] of ctx.partes(q.desde, q.hasta)) { cintaLote(a, b, perfil([[d, -.03], [d + inclina, q.alto || 2]], lado), material, { cada: 4, uv: 6 }); bandaSuelo(a, b, lado * (d + inclina), (q.alto || 2) + .02, lado * (d + inclina + 1.5), material); }
+    const lado = q.lado || 1, d = q.d ?? A + .9, inclina = q.inclina ?? 2.5, alto = q.alto || 2, material = mLadera[q.color] || mLadera.pasto, arriba = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3();
+    for (const [a, b] of ctx.partes(q.desde, q.hasta)) for (let c = a; c < b; c += 40) {
+      const e = Math.min(b, c + 40), n = Math.max(1, Math.round((e - c) / 2.5)), pos = [], uv = [], ix = [], col = RT + 2;
+      for (let i = 0; i <= n; i++) {
+        const s = c + (e - c) * i / n, x = Math.min(1, (s - a) / 7, (b - s) / 7), f = Math.max(.04, x * x * (3 - 2 * x));
+        for (let k = 0; k <= RT; k++) { const t = k / RT, m = Math.sin(Math.PI * t); punto(s, lado * (d + inclina * t + onda(s, k) * .22 * m), alto * f * (t * .72 + t * t * (3 - 2 * t) * .28) * (1 + onda(s, 7) * .07) + onda(s, k) * .12 * m - .04, v); pos.push(v.x, v.y, v.z); uv.push(t * Math.hypot(alto, inclina) / 5, s / 5); }
+        punto(s, lado * (d + inclina + 2.4), 0, v); v.y = suelo(v.x, v.z) - .1; pos.push(v.x, v.y, v.z); uv.push((Math.hypot(alto, inclina) + 2.4) / 5, s / 5);
+        if (i) for (let k = 0; k < col - 1; k++) { const z = i * col + k, w = z - col; lado > 0 ? ix.push(w, z, w + 1, w + 1, z, z + 1) : ix.push(w, w + 1, z, w + 1, z + 1, z); }
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals();
+      const N = g.attributes.normal; let y = 0; for (let i = 0; i < N.count; i++) y += N.getY(i); if (y < 0) { for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]]; g.setIndex(ix); g.computeVertexNormals(); }
+      for (let i = 0; i < N.count; i++) { v.fromBufferAttribute(g.attributes.normal, i).lerp(arriba, .4).normalize(); g.attributes.normal.setXYZ(i, v.x, v.y, v.z); }
+      lote.agregar(g, material, (c + e) / 2); g.dispose();
+    }
   }
 }
