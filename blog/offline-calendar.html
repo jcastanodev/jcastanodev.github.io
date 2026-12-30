@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" style="height: 100%">
+<html lang="es">
 
 <head>
   <meta charset="UTF-8" />
@@ -16,6 +16,7 @@
   <meta property="og:image"
     content="https://jcastanodev.github.io/assets/blog/2026-03-06-gemini-react-offline-calendar.png">
   <meta property="og:url" content="https://jcastanodev.github.io/blog/offline-calendar.html">
+  <meta property="og:locale" content="es_CO">
   <meta property="og:type" content="article">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="¿Puede una IA gratuita crear componentes React complejos?">
@@ -24,431 +25,69 @@
   <meta name="twitter:image"
     content="https://jcastanodev.github.io/assets/blog/2026-03-06-gemini-react-offline-calendar.png">
   <meta name="twitter:creator" content="@jcastanodev">
-  <link rel="shortcut icon" href="../assets/favicon.ico" type="image/x-icon" />
-  <link href="../tailwind.css?v=2" rel="stylesheet" />
   <link rel="canonical" href="https://jcastanodev.github.io/blog/offline-calendar.html" />
+  <meta name="theme-color" content="#141414" /><link rel="shortcut icon" href="/assets/favicon.ico" type="image/x-icon" /><link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fraunces:opsz,wght@9..144,600&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" /><link rel="stylesheet" href="/css/blog.css?v=1" />
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"BlogPosting","headline":"¿Puede una IA gratuita crear componentes React complejos? Puse a prueba Gemini Code Assist","description":"Construí un calendario offline en React utilizando únicamente Gemini Code Assist Free Tier. Más de 25 iteraciones, drag & drop, localStorage, exportación JSON y una bitácora completa del desarrollo.","image":"https://jcastanodev.github.io/assets/blog/2026-03-06-gemini-react-offline-calendar.png","datePublished":"2026-03-06","inLanguage":"es","mainEntityOfPage":"https://jcastanodev.github.io/blog/offline-calendar.html","author":{"@type":"Person","name":"Juan Camilo Castaño","url":"https://jcastanodev.github.io/"}}
   </script>
 </head>
 
-<body class="flex flex-col w-full h-full overflow-x-auto overflow-y-auto bg-black min-w-80" style="min-width: 310px">
-  <header class="shadow" style="
-        background-image: url('../assets/banner.png');
-        background-size: 650px;
-        background-repeat: repeat;
-      ">
-    <div class="container flex items-center justify-between p-2 mx-auto max-w-7xl">
-      <div class="flex items-center">
-        <a href="https://jcastanodev.github.io/">
-          <img src="../assets/icon.png" alt="icon" class="w-12 p-1 mr-4 bg-white rounded-full" />
-        </a>
+  <body><header class="bar"><div class="wrap"><a class="stamp" href="/">jcastanodev</a><nav aria-label="Principal"><a href="/blog/">Blog</a><a class="go" href="https://wa.me/573234889823?text=Hola%20Juan%2C%20lei%20tu%20blog%20y%20quiero%20hablar%20de%20mi%20proyecto" target="_blank" rel="noopener">WhatsApp</a></nav></div></header>
+
+  <main>
+    <article class="article">
+      <div class="wrap read">
+        <a class="kicker" href="/blog/">← Todos los artículos</a>
+        <h1>¿Puede una IA gratuita crear componentes React complejos? Puse a prueba Gemini Code Assist</h1>
+        <p class="meta"><span>Por Juan Camilo Castaño</span><time datetime="2026-03-06">6 de marzo de 2026</time><span>6 min de lectura</span></p>
+        <figure><img src="/assets/blog/2026-03-06-gemini-react-offline-calendar.webp" alt="Calendario offline en React hecho con Gemini Code Assist: semana con tareas, avance por día y exportación JSON" width="1400" height="769" loading="lazy" /></figure>
+        <h2>Objetivo del experimento</h2>
+        <p>Quería comprobar hasta dónde podía llegar la capa gratuita de Gemini Code Assist enfrentándola a una tarea real: construir una aplicación React funcional y modular sin utilizar herramientas premium.</p>
+        <p>Usé React 18, Tailwind CSS, LocalStorage y Gemini Free Tier.</p>
+        <h2>Prueba el componente</h2>
+        <p>Puedes interactuar con la versión funcional del calendario aquí mismo o en <a href="/calendario/" target="_blank">su propia página</a>.</p>
+        <iframe class="demo" src="/calendario/" title="Calendario offline funcionando" loading="lazy"></iframe>
+        <h2>Bitácora de desarrollo</h2>
+        <p>Una de las partes más interesantes del experimento fue el proceso iterativo. Cada mejora fue el resultado de una conversación con Gemini Code Assist.</p>
+        <ol class="chat" tabindex="0" aria-label="Bitácora de 23 iteraciones">
+          <li><p><strong>Yo:</strong> Crear componente React en <code>/calendario/index</code> con 7 columnas, drag &amp; drop de tareas e importación/exportación JSON.</p><p><strong>Gemini:</strong> Se creó <code>index.js</code> inicial con la API nativa de Drag &amp; Drop y funciones de manejo de archivos <code>Blob</code>.</p></li>
+          <li><p><strong>Yo:</strong> Crear <code>index.html</code> en la carpeta del calendario.</p><p><strong>Gemini:</strong> Se creó el HTML base cargando React y Babel desde CDN para ejecución "standalone".</p></li>
+          <li><p><strong>Yo:</strong> Error: <code>Uncaught SyntaxError: Unexpected token '&lt;'</code>.</p><p><strong>Gemini:</strong> Se diagnosticó que Babel no estaba procesando el archivo externo. Se refactorizó eliminando <code>import</code> y usando <code>type="text/babel"</code> en el script externo.</p></li>
+          <li><p><strong>Yo:</strong> Ajustar estilos con Tailwind CSS en modo Dark.</p><p><strong>Gemini:</strong> Se rediseñó la UI completa usando clases de <code>zinc</code> y <code>black</code> de Tailwind, eliminando estilos en línea.</p></li>
+          <li><p><strong>Yo:</strong> ¿Puedes ajustar el proyecto para que utilice React?</p><p><strong>Gemini:</strong> Se aclaró que el proyecto ya usaba React, detallando la arquitectura de componentes y hooks.</p></li>
+          <li><p><strong>Yo:</strong> Guardar/Cargar estado, detectar cambios (flag "Cambios sin guardar") y persistencia en <code>localStorage</code>.</p><p><strong>Gemini:</strong> Se implementaron <code>useEffect</code> para persistencia automática y el estado <code>initialTasks</code> para comparar cambios vs punto de guardado.</p></li>
+          <li><p><strong>Yo:</strong> Naming del JSON con fecha y hora actual.</p><p><strong>Gemini:</strong> Se modificó <code>exportToJson</code> para generar nombres tipo <code>calendario_tareas_YYYYMMDD_HHMMSS.json</code>.</p></li>
+          <li><p><strong>Yo:</strong> Renombrar botones a "Guardar" y "Cargar".</p><p><strong>Gemini:</strong> Cambio de etiquetas en la interfaz de usuario.</p></li>
+          <li><p><strong>Yo:</strong> Componente de tarjeta modular, acciones en menú flotante (3 puntos), eliminar con confirmación y duplicar con animación (ghosting).</p><p><strong>Gemini:</strong> Creación de <code>TaskCard.js</code>, <code>ConfirmModal.js</code> y lógica de seguimiento de mouse para el efecto "fantasma".</p></li>
+          <li><p><strong>Yo:</strong> Acción "Mover" con la misma animación de duplicar y ajuste de flags en el ghost (Moviendo vs Duplicando).</p><p><strong>Gemini:</strong> Se unificó la lógica en el estado <code>activeAction</code> y se añadió el modo <code>move</code>.</p></li>
+          <li><p><strong>Yo:</strong> Error de posicionamiento al mover tareas (no respetaba el índice si se soltaba sobre otra tarea).</p><p><strong>Gemini:</strong> Se corrigió <code>handleColumnClick</code> para recibir un <code>targetIndex</code> y usar <code>splice</code> para inserciones precisas.</p></li>
+          <li><p><strong>Yo:</strong> Se pierde el flag de cambios al refrescar.</p><p><strong>Gemini:</strong> Se añadió persistencia para <code>initialTasks</code> en <code>localStorage</code> para mantener el punto de referencia entre sesiones.</p></li>
+          <li><p><strong>Yo:</strong> Navbar Tabs (Visualizar/Editar) y checkboxes para finalizar tareas en modo visualizar.</p><p><strong>Gemini:</strong> Se implementó el estado <code>viewMode</code> y se actualizó <code>TaskCard</code> para soportar estados de completado y tachado.</p></li>
+          <li><p><strong>Yo:</strong> Iniciar en modo "Visualizar" si hay datos, de lo contrario en "Editar".</p><p><strong>Gemini:</strong> Se añadió lógica condicional en la inicialización del <code>useState</code> de <code>viewMode</code>.</p></li>
+          <li><p><strong>Yo:</strong> Organizar columnas empezando por el día actual (Hoy).</p><p><strong>Gemini:</strong> Se implementó la rotación del array de días basada en <code>new Date().getDay()</code>.</p></li>
+          <li><p><strong>Yo:</strong> En modo Visualizar, permitir marcar tarea haciendo clic en cualquier parte de la tarjeta.</p><p><strong>Gemini:</strong> Se actualizó <code>handleCardClick</code> en <code>TaskCard.js</code> para disparar el toggle de completado.</p></li>
+          <li><p><strong>Yo:</strong> Acción "Duplica múltiple" que no cierre el modo de duplicación al hacer clic.</p><p><strong>Gemini:</strong> Se añadió el modo <code>duplicate-multiple</code> que no resetea <code>activeAction</code> tras la inserción.</p></li>
+          <li><p><strong>Yo:</strong> Contador de tareas finalizadas en el encabezado del día (ej. 0/7).</p><p><strong>Gemini:</strong> Se añadió lógica de filtrado y conteo en los títulos de las columnas.</p></li>
+          <li><p><strong>Yo:</strong> Metadata de semana del año, rango de fechas y modal de "Nueva semana" para limpiar progreso.</p><p><strong>Gemini:</strong> Creación de <code>NewWeekModal.js</code> y algoritmos para cálculo de semana ISO y rangos de fechas.</p></li>
+          <li><p><strong>Yo:</strong> Welcome Modal para explicar la naturaleza local y privada de la herramienta.</p><p><strong>Gemini:</strong> Creación de <code>WelcomeModal.js</code> con flag de persistencia <code>welcome_seen</code>.</p></li>
+          <li><p><strong>Yo:</strong> Tareas "Extra" en modo visualizar con sección separada y opción de limpieza especial en nueva semana.</p><p><strong>Gemini:</strong> Se modificó la estructura de datos y el renderizado para separar tareas por el flag <code>isExtra</code>.</p></li>
+          <li><p><strong>Yo:</strong> Componente <code>ExtraTaskCard</code> con botón de eliminación directa.</p><p><strong>Gemini:</strong> Creación de <code>ExtraTaskCard.js</code> simplificado sin menús contextuales.</p></li>
+          <li><p><strong>Yo:</strong> Save Modal con opciones de "Solo Local" vs "Exportar Archivo".</p><p><strong>Gemini:</strong> Creación de <code>SaveModal.js</code> para gestionar los dos tipos de guardado de forma explícita.</p></li>
+        </ol>
+        <h2>Conclusiones</h2>
+        <p>La pregunta inicial era sencilla:</p>
+        <p class="note">¿Puede una IA gratuita crear componentes React complejos?</p>
+        <p>Después de más de 25 iteraciones, varios errores corregidos y aproximadamente dos horas de trabajo colaborativo, la respuesta es sí.</p>
+        <p>Gemini Code Assist no sustituyó la experiencia técnica ni la capacidad de análisis, pero sí aceleró significativamente la construcción del componente.</p>
+        <p>Para proyectos personales, herramientas internas y prototipos avanzados, la capa gratuita demostró ser mucho más capaz de lo que esperaba inicialmente.</p>
+        <p class="ai">Escrito con ayuda de IA.</p>
       </div>
-  </header>
-  <main class="flex flex-1 w-full p-2">
-    <div class="container flex flex-wrap justify-center w-full mx-auto my-auto max-w-7xl">
-      <div class="relative w-full my-auto overflow-hidden rounded-lg bg-white/10">
-        <div class="relative flex flex-wrap items-center border-white/50">
-          <div class="w-full">
-            <img src="../assets/blog/2026-03-06-gemini-react-offline-calendar.png" alt="impostor-syndrome"
-              class="w-full h-full rounded-lg">
-          </div>
-          <a href="/blog/" class="absolute top-0 right-0 p-2 cursor-pointer text-white/50">Volver</a>
-          <div class="absolute bottom-0 left-0 right-0 px-4 border-b border-white/50" style="padding-top: 5px;">
-            <div class="block w-auto mb-8 -mx-4 rounded-lg bg-black/60 p-2">
-              <h1 name="title" class="text-3xl font-bold text-center text-white">
-                ¿Puede una IA gratuita crear componentes React complejos?<br /> Puse a prueba Gemini Code Assist
-              </h1>
-            </div>
-            <div class="tooltip">
-              <div class="flex items-center gap-2 p-1 text-white rounded-lg bg-black/60">
-                <span class="rounded-md bg-gradient" style="padding: 2px;">
-                  <img src="../assets/icons/ai-layout.png" alt="Imagen del síndrome del impostor en programación"
-                    style="width: 25px;">
-                </span>
-                Capa
-              </div>
-              <span class="tooltiptext">Texto optimizado por AI</span>
-            </div>
-          </div>
-        </div>
-        <div class="flex flex-col gap-4 px-4 py-8">
-          <div class="px-4 pb-8">
-            <h2 class="text-3xl font-bold text-white border-b border-white/20 pb-2">
-              🚀 Objetivo del experimento
-            </h2>
-
-            <p class="mt-4 text-gray-300">
-              Quería comprobar hasta dónde podía llegar la capa gratuita de Gemini Code Assist enfrentándola a una tarea
-              real:
-              construir una aplicación React funcional y modular sin utilizar herramientas premium.
-            </p>
-
-            <div class="grid gap-4 mt-6 md:grid-cols-4">
-              <div class="p-4 rounded-lg bg-white/5 border border-white/10">
-                <div class="text-blue-400 text-xl">⚛️</div>
-                <div class="font-bold text-white">React 18</div>
-              </div>
-
-              <div class="p-4 rounded-lg bg-white/5 border border-white/10">
-                <div class="text-purple-400 text-xl">🎨</div>
-                <div class="font-bold text-white">Tailwind CSS</div>
-              </div>
-
-              <div class="p-4 rounded-lg bg-white/5 border border-white/10">
-                <div class="text-green-400 text-xl">💾</div>
-                <div class="font-bold text-white">LocalStorage</div>
-              </div>
-
-              <div class="p-4 rounded-lg bg-white/5 border border-white/10">
-                <div class="text-yellow-400 text-xl">🆓</div>
-                <div class="font-bold text-white">Gemini Free Tier</div>
-              </div>
-            </div>
-          </div>
-          <div class="px-4 pb-8">
-            <h2 class="text-3xl font-bold text-white border-b border-white/20 pb-2">
-              🎮 Prueba el componente
-            </h2>
-
-            <p class="mt-4 text-gray-300">
-              Puedes interactuar con la versión funcional del calendario directamente desde esta <a href="/calendario"
-                target="_blank" class="text-blue-400 hover:underline">página</a>.
-            </p>
-
-            <div class="mt-6 overflow-hidden rounded-xl border border-purple-500/50">
-              <iframe src="/calendario" class="w-full bg-black" style="height: 900px;" loading="lazy">
-              </iframe>
-            </div>
-          </div>
-          <div class="px-4 pb-8">
-            <h2 class="text-3xl font-bold text-white border-b border-white/20 pb-2">
-              💬 Bitácora de desarrollo
-            </h2>
-
-            <p class="mt-4 text-gray-300">
-              Una de las partes más interesantes del experimento fue el proceso iterativo. Cada mejora fue el resultado
-              de una conversación con Gemini Code Assist.
-            </p>
-
-            <!-- Contenedor del Chat Dinámico -->
-            <div class="mt-8 rounded-2xl bg-zinc-900 border border-white/10 overflow-hidden shadow-2xl">
-              <!-- Header del Chat con Controles -->
-              <div class="p-4 border-b border-white/10 bg-white/5 flex flex-wrap items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
-                  <div class="w-3 h-3 rounded-full bg-red-500"></div>
-                  <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
-                  <div class="w-3 h-3 rounded-full bg-green-500"></div>
-                  <span class="ml-2 text-xs font-mono text-zinc-500 uppercase tracking-widest">Iteración <span
-                      id="chat-step-num">1</span>/23</span>
-                </div>
-
-                <div class="flex items-center bg-black/40 rounded-lg p-1 border border-white/5">
-                  <button id="chat-play-pause"
-                    class="px-4 py-2 hover:bg-white/10 rounded-md transition-colors text-blue-400 font-bold flex items-center gap-2"
-                    title="Play/Pause">
-                    <span id="play-icon">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
-                        fill="currentColor">
-                        <path d="m7 4 12 8-12 8V4z" />
-                      </svg>
-                    </span>
-                    <span id="play-text" class="text-xs uppercase">Play</span>
-                  </button>
-                  <button id="chat-next"
-                    class="p-2 hover:bg-white/10 rounded-md transition-colors text-zinc-400 hover:text-white"
-                    title="Siguiente">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="m9 18 6-6-6-6" />
-                    </svg>
-                  </button>
-                  <button id="chat-skip-all"
-                    class="p-2 hover:bg-white/10 rounded-md transition-colors text-zinc-400 hover:text-white font-bold"
-                    title="Saltar todo">
-                    &gt;&gt;
-                  </button>
-                </div>
-              </div>
-
-              <!-- Área de Mensajes -->
-              <div id="chat-window" class="h-[500px] overflow-y-auto p-6 space-y-6 scroll-smooth bg-zinc-950/50">
-                <div id="chat-history" class="space-y-6">
-                  <!-- Los mensajes se inyectan aquí -->
-                </div>
-                <div id="typing-indicator" class="hidden">
-                  <div class="flex gap-2 p-3 bg-zinc-800/50 rounded-2xl w-fit border border-white/5 animate-pulse">
-                    <div class="w-2 h-2 rounded-full bg-zinc-500"></div>
-                    <div class="w-2 h-2 rounded-full bg-zinc-500"></div>
-                    <div class="w-2 h-2 rounded-full bg-zinc-500"></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-          </div>
-          <div class="px-4 pb-8">
-            <h2 class="text-3xl font-bold text-white border-b border-white/20 pb-2">
-              🏁 Conclusiones
-            </h2>
-
-            <div class="mt-4 text-gray-300 space-y-4">
-
-              <p>
-                La pregunta inicial era sencilla:
-              </p>
-
-              <blockquote class="border-l-4 border-blue-500 pl-4 italic text-white">
-                ¿Puede una IA gratuita crear componentes React complejos?
-              </blockquote>
-
-              <p>
-                Después de más de 25 iteraciones, varios errores corregidos y aproximadamente dos horas de trabajo
-                colaborativo,
-                la respuesta es sí.
-              </p>
-
-              <p>
-                Gemini Code Assist no sustituyó la experiencia técnica ni la capacidad de análisis, pero sí aceleró
-                significativamente la construcción del componente.
-              </p>
-
-              <p>
-                Para proyectos personales, herramientas internas y prototipos avanzados, la capa gratuita demostró ser
-                mucho más
-                capaz de lo que esperaba inicialmente.
-              </p>
-
-            </div>
-          </div>
-        </div>
-        <div class="absolute bottom-0 right-0 p-2 text-white/50">03/06/2026</div>
-      </div>
+    </article>
+    <nav class="related wrap read" aria-labelledby="rel-t"><h2 id="rel-t">Sigue leyendo</h2><ul><li><a href="/blog/como-hacer-un-juego-con-claude.html">Cómo hacer un juego 3D con Claude: el paso a paso de una vía real</a></li><li><a href="/blog/juegos-de-ciudades-colombianas.html">Bogotown y otros juegos hechos en ciudades colombianas</a></li></ul></nav>
   </main>
 
-  <script>
-    const chatData = [
-      { u: "Crear componente React en `/calendario/index` con 7 columnas, drag & drop de tareas e importación/exportación JSON.", g: "Se creó `index.js` inicial con la API nativa de Drag & Drop y funciones de manejo de archivos `Blob`." },
-      { u: "Crear `index.html` en la carpeta del calendario.", g: "Se creó el HTML base cargando React y Babel desde CDN para ejecución \"standalone\"." },
-      { u: "Error: `Uncaught SyntaxError: Unexpected token '<' `.", g: "Se diagnosticó que Babel no estaba procesando el archivo externo. Se refactorizó eliminando `import` y usando `type=\"text/babel\"` en el script externo." },
-      { u: "Ajustar estilos con Tailwind CSS en modo Dark.", g: "Se rediseñó la UI completa usando clases de `zinc` y `black` de Tailwind, eliminando estilos en línea." },
-      { u: "¿Puedes ajustar el proyecto para que utilice React?", g: "Se aclaró que el proyecto ya usaba React, detallando la arquitectura de componentes y hooks." },
-      { u: "Guardar/Cargar estado, detectar cambios (flag \"Cambios sin guardar\") y persistencia en `localStorage`.", g: "Se implementaron `useEffect` para persistencia automática y el estado `initialTasks` para comparar cambios vs punto de guardado." },
-      { u: "Naming del JSON con fecha y hora actual.", g: "Se modificó `exportToJson` para generar nombres tipo `calendario_tareas_YYYYMMDD_HHMMSS.json`." },
-      { u: "Renombrar botones a \"Guardar\" y \"Cargar\".", g: "Cambio de etiquetas en la interfaz de usuario." },
-      { u: "Componente de tarjeta modular, acciones en menú flotante (3 puntos), eliminar con confirmación y duplicar con animación (ghosting).", g: "Creación de `TaskCard.js`, `ConfirmModal.js` y lógica de seguimiento de mouse para el efecto \"fantasma\"." },
-      { u: "Acción \"Mover\" con la misma animación de duplicar y ajuste de flags en el ghost (Moviendo vs Duplicando).", g: "Se unificó la lógica en el estado `activeAction` y se añadió el modo `move`." },
-      { u: "Error de posicionamiento al mover tareas (no respetaba el índice si se soltaba sobre otra tarea).", g: "Se corrigió `handleColumnClick` para recibir un `targetIndex` y usar `splice` para inserciones precisas." },
-      { u: "Se pierde el flag de cambios al refrescar.", g: "Se añadió persistencia para `initialTasks` en `localStorage` para mantener el punto de referencia entre sesiones." },
-      { u: "Navbar Tabs (Visualizar/Editar) y checkboxes para finalizar tareas en modo visualizar.", g: "Se implementó el estado `viewMode` y se actualizó `TaskCard` para soportar estados de completado y tachado." },
-      { u: "Iniciar en modo \"Visualizar\" si hay datos, de lo contrario en \"Editar\".", g: "Se añadió lógica condicional en la inicialización del `useState` de `viewMode`." },
-      { u: "Organizar columnas empezando por el día actual (Hoy).", g: "Se implementó la rotación del array de días basada en `new Date().getDay()`." },
-      { u: "En modo Visualizar, permitir marcar tarea haciendo clic en cualquier parte de la tarjeta.", g: "Se actualizó `handleCardClick` en `TaskCard.js` para disparar el toggle de completado." },
-      { u: "Acción \"Duplica múltiple\" que no cierre el modo de duplicación al hacer clic.", g: "Se añadió el modo `duplicate-multiple` que no resetea `activeAction` tras la inserción." },
-      { u: "Contador de tareas finalizadas en el encabezado del día (ej. 0/7).", g: "Se añadió lógica de filtrado y conteo en los títulos de las columnas." },
-      { u: "Metadata de semana del año, rango de fechas y modal de \"Nueva semana\" para limpiar progreso.", g: "Creación de `NewWeekModal.js` y algoritmos para cálculo de semana ISO y rangos de fechas." },
-      { u: "Welcome Modal para explicar la naturaleza local y privada de la herramienta.", g: "Creación de `WelcomeModal.js` con flag de persistencia `welcome_seen`." },
-      { u: "Tareas \"Extra\" en modo visualizar con sección separada y opción de limpieza especial en nueva semana.", g: "Se modificó la estructura de datos y el renderizado para separar tareas por el flag `isExtra`." },
-      { u: "Componente `ExtraTaskCard` con botón de eliminación directa.", g: "Creación de `ExtraTaskCard.js` simplificado sin menús contextuales." },
-      { u: "Save Modal con opciones de \"Solo Local\" vs \"Exportar Archivo\".", g: "Creación de `SaveModal.js` para gestionar los dos tipos de guardado de forma explícita." }
-    ];
+  <footer class="foot"><div class="wrap"><span>© 2026 Juan Camilo Castaño · jcastanodev</span><nav aria-label="Más del sitio"><a href="/">Inicio</a><a href="/work/">Experiencia</a><a href="/blog/">Blog</a></nav></div></footer>
 
-    let currentStep = 0;
-    let isPlaying = false;
-    let isVisible = false;
-    const historyContainer = document.getElementById('chat-history');
-    const chatWindow = document.getElementById('chat-window');
-    const typingIndicator = document.getElementById('typing-indicator');
-
-    let isProcessing = false; // Flag para evitar colisiones de animación
-    let typingResolve = null; // Function to resolve the current typing promise
-    let typingTimeoutId = null; // To store the timeout ID for clearing
-    let currentMessageElement = null; // To store the element being typed into
-    let currentMessageText = ''; // To store the full text of the message being typed
-    let currentTypingIndex = 0; // To keep track of the current character index
-
-    async function typeText(text, element, instant = false) {
-      // Clear any ongoing typing before starting a new one
-      if (typingTimeoutId) {
-        clearTimeout(typingTimeoutId);
-        typingTimeoutId = null;
-        if (typingResolve) {
-          typingResolve(); // Resolve previous promise if interrupted
-          typingResolve = null;
-        }
-      }
-
-      currentMessageElement = element;
-      currentMessageText = text;
-      currentTypingIndex = 0;
-      element.textContent = ''; // Clear content before typing
-
-      if (instant) {
-        element.textContent = text;
-        currentMessageElement = null;
-        currentMessageText = '';
-        return Promise.resolve();
-      }
-
-      return new Promise(resolve => {
-        typingResolve = resolve;
-
-        const typeChar = () => {
-          if (currentTypingIndex < text.length) {
-            element.textContent += text[currentTypingIndex];
-            chatWindow.scrollTop = chatWindow.scrollHeight;
-            currentTypingIndex++;
-            typingTimeoutId = setTimeout(typeChar, 15);
-          } else {
-            typingTimeoutId = null;
-            currentMessageElement = null;
-            currentMessageText = '';
-            typingResolve = null;
-            resolve();
-          }
-        };
-        typeChar();
-      });
-    }
-
-    function completeCurrentTyping() {
-      if (typingTimeoutId && currentMessageElement && currentMessageText) {
-        clearTimeout(typingTimeoutId);
-        currentMessageElement.textContent = currentMessageText;
-        typingTimeoutId = null;
-        currentMessageElement = null;
-        currentMessageText = '';
-        chatWindow.scrollTop = chatWindow.scrollHeight;
-        if (typingResolve) {
-          typingResolve(); // Resolve the promise to unblock any awaiting functions
-          typingResolve = null;
-        }
-      }
-    }
-
-    async function addMessage(text, isUser = true, instant = false) {
-      const wrapper = document.createElement('div');
-      wrapper.className = `flex ${isUser ? 'justify-end' : 'justify-start'} w-full animate-in fade-in slide-in-from-bottom-4 duration-500`;
-
-      const msg = document.createElement('div');
-      msg.className = `max-w-[80%] p-4 rounded-2xl text-sm shadow-lg ${isUser ? 'bg-blue-600 text-white rounded-tr-none' : 'bg-zinc-800 text-zinc-100 rounded-tl-none border border-white/5'}`;
-
-      const label = document.createElement('div');
-      label.className = `text-[10px] font-bold uppercase tracking-tighter mb-1 opacity-50`;
-      label.textContent = isUser ? 'Tú (Requerimiento)' : 'Gemini Code Assist';
-
-      const content = document.createElement('div');
-      content.className = "leading-relaxed";
-
-      msg.appendChild(label);
-      msg.appendChild(content);
-      wrapper.appendChild(msg);
-      historyContainer.appendChild(wrapper);
-
-      await typeText(text, content, instant);
-    }
-
-    async function nextStep(instant = false) {
-      if (currentStep >= chatData.length) {
-        if (isPlaying) {
-          isPlaying = false;
-          updateControls();
-        }
-        return;
-      }
-
-      // Si ya se está procesando y no es una acción manual (instant), ignoramos la llamada
-      if (isProcessing && !instant) return;
-
-      isProcessing = true;
-
-      try {
-        document.getElementById('chat-step-num').textContent = currentStep + 1;
-        await addMessage(chatData[currentStep].u, true, instant);
-
-        if (!instant) {
-          typingIndicator.classList.remove('hidden');
-          chatWindow.scrollTop = chatWindow.scrollHeight;
-          await new Promise(r => setTimeout(r, 800));
-          typingIndicator.classList.add('hidden');
-        }
-
-        await addMessage(chatData[currentStep].g, false, instant);
-        currentStep++;
-      } finally {
-        isProcessing = false;
-      }
-
-      // Lógica de continuidad para Autoplay
-      if (isPlaying) {
-        if (!instant) {
-          await new Promise(r => setTimeout(r, 1500));
-          if (isPlaying) nextStep(); // Verificamos de nuevo por si se pausó durante el delay
-        } else {
-          nextStep(true);
-        }
-      }
-    }
-
-    function updateControls() {
-      const playIcon = document.getElementById('play-icon');
-      const playText = document.getElementById('play-text');
-      if (isPlaying) {
-        playIcon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
-        playText.textContent = 'Pause';
-      } else {
-        playIcon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="m7 4 12 8-12 8V4z"/></svg>';
-        playText.textContent = 'Play';
-      }
-    }
-
-    document.getElementById('chat-play-pause').onclick = async () => {
-      isPlaying = !isPlaying;
-      updateControls();
-      if (isPlaying && !isProcessing) await nextStep();
-    };
-
-    document.getElementById('chat-next').onclick = async () => {
-      isPlaying = false;
-      updateControls();
-
-      if (isProcessing) {
-        completeCurrentTyping();
-        // Pequeña espera para permitir que el hilo de ejecución anterior finalice y limpie flags
-        await new Promise(r => setTimeout(r, 50));
-      }
-
-      // Intentar avanzar al siguiente bloque de mensajes
-      await nextStep(true);
-    };
-
-    document.getElementById('chat-skip-all').onclick = async () => {
-      completeCurrentTyping();
-      isPlaying = false;
-      updateControls();
-
-      if (isProcessing) {
-        await new Promise(r => setTimeout(r, 50));
-      }
-
-      // Renderizamos todo lo que falta de manera instantánea
-      while (currentStep < chatData.length) {
-        await nextStep(true);
-      }
-    };
-
-    // Intersection Observer para Auto-start
-    const observer = new IntersectionObserver((entries) => {
-      if (entries[0].isIntersecting && !isVisible) {
-        isVisible = true;
-        isPlaying = true;
-        updateControls();
-        nextStep();
-      }
-    }, { threshold: 0.5 });
-
-    observer.observe(document.getElementById('chat-window'));
-  </script>
 </body>
 
 </html>
