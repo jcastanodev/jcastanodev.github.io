@@ -130,24 +130,39 @@ export function crearMundo(escena, movil) {
   // --- túnel
   {
     const [a0, b0] = TUNEL, a = a0 - 6, b = b0 + 6, R = 5.5, arco = [[R, -.3], [R, 3]]; for (let i = 1; i <= 10; i++) { const q = Math.PI * i / 10; arco.push([Math.cos(q) * R, 3 + Math.sin(q) * 3.6]); } arco.push([-R, -.3]);
-    // roca lanzada gris oscura, sin tinte: bóveda y muros
-    const tRoca = lienzo(256, 256, (g, w, h) => grano(g, w, h, '74,73,70', .6, 9000)), mT = std(0x6c6b67, { map: tRoca, roughness: 1, emissive: 0x2e2d2a });
-    G.add(cinta(a, b, arco, mT, { cada: 3, sombra: true }));
+    // roca lanzada: el lienzo cubre todo el arco (x) y los 9 m entre lámparas (y); las vetas de humedad bajan por la pared
+    const arcoL = arco.reduce((q, p, i) => i ? q + Math.hypot(p[0] - arco[i - 1][0], p[1] - arco[i - 1][1]) : 0, 0), fase = ((a + 5) / 9) % 1;
+    const roca = (g, w, h) => {
+      grano(g, w, h, '104,102,97', .55, 30000);
+      for (let i = 0; i < 1500; i++) { const x = azar() * w, y = azar() * h, r = 3 + azar() * 9; g.fillStyle = `rgba(20,20,18,${.08 + azar() * .16})`; g.beginPath(); g.ellipse(x, y + 2, r, r * .7, 0, 0, 7); g.fill(); g.fillStyle = `rgba(205,200,188,${.05 + azar() * .1})`; g.beginPath(); g.ellipse(x, y - 2, r * .7, r * .4, 0, 0, 7); g.fill(); }
+      for (let i = 0; i < 44; i++) { const iz = azar() < .5, l = w * (.1 + azar() * .2), y = azar() * h, claro = azar() < .3; g.fillStyle = claro ? `rgba(190,185,172,${.08 + azar() * .1})` : `rgba(12,13,12,${.12 + azar() * .22})`; for (let k = 0; k < 9; k++) g.fillRect(iz ? 0 : w - l * (1 - k * .08), y + (azar() - .5) * 14, l * (1 - k * .08), 3 + azar() * 7); }
+    };
+    const tRoca = lienzo(1024, 512, roca), tLuz = lienzo(1024, 512, (g, w, h) => {
+      g.drawImage(tRoca.image, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#5a5a58'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'lighter';
+      for (const x of [.36, .64]) for (const v of [-1, 0, 1]) { const X = x * w, Y = (1 - fase + v) * h, q = g.createRadialGradient(X, Y, 0, X, Y, w * .2); q.addColorStop(0, 'rgba(225,232,240,.75)'); q.addColorStop(.25, 'rgba(150,156,162,.3)'); q.addColorStop(1, 'rgba(90,94,98,0)'); g.fillStyle = q; g.fillRect(0, 0, w, h); }
+    });
+    const mT = std(0x8e8c85, { map: tRoca, emissiveMap: tLuz, emissive: 0xffffff, emissiveIntensity: 1.1, roughness: 1 }), boveda = cinta(a, b, arco, mT, { cada: 3, uv: 9, sombra: true });
+    { const u = boveda.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) / arcoL); } G.add(boveda);
     // calzada de concreto claro con juntas cada 6 m, bordillos amarillos y rejilla de desagüe a la derecha
     const pavimento = std(0xd3d0c6, { map: tCon, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), junta = std(0x4f4d48, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     G.add(cinta(a0, b0, [[A, .006], [-A, .006]], pavimento, { cada: 4, uv: 6 }));
     for (let s = Math.ceil(a0 / 6) * 6; s < b0; s += 6) G.add(cinta(s, s + .06, [[A, .009], [-A, .009]], junta, { cada: 1 }));
     const amarillo = std(0xdcae2c, { map: tCon });
-    G.add(cinta(a, b, [[R, .1], [A, .1], [A, 0]], amarillo), cinta(a, b, [[-A, 0], [-A, .1], [-R, .1]], amarillo));
-    const rejilla = std(0x3d3e3c, { map: lienzo(64, 64, (g, w, h) => { g.fillStyle = '#50524f'; g.fillRect(0, 0, w, h); g.fillStyle = '#1b1c1b'; for (let x = 4; x < w; x += 12) g.fillRect(x, 0, 4, h); }), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    G.add(cinta(a, b, [[R, .1], [A, .1], [A, 0]], amarillo), cinta(a, b, [[-A, .34], [-A, .4], [-R, .4]], amarillo));
+    // murete de concreto a la derecha (sin franja negra), rejilla de acero y luminarias redondas con halo aditivo
+    const muretes = std(0xd3d0c6, { map: tCon, emissiveMap: tCon, emissive: 0xffffff, emissiveIntensity: .25 });
+    G.add(cinta(a, b, [[-A, 0], [-A, .34], [-R, .34]], muretes, { cada: 3 }));
+    const rejilla = std(0x8d918e, { map: lienzo(64, 64, (g, w, h) => { g.fillStyle = '#8f948f'; g.fillRect(0, 0, w, h); g.fillStyle = '#2a2d2b'; for (let x = 4; x < w; x += 12) g.fillRect(x, 0, 4, h); }), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     G.add(cinta(a0, b0, [[-A + .35, .012], [-A + .95, .012]], rejilla, { cada: 3, uv: 1.2 }));
-    // dos filas de luminarias blancas en la bóveda y un charco de luz bajo cada una
-    const luz = new THREE.MeshBasicMaterial({ color: 0xeef4ff, side: THREE.DoubleSide }), halo = new THREE.MeshBasicMaterial({ map: lienzo(64, 64, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }, false), color: 0x9fb4c8, transparent: true, opacity: .6, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
-    for (let s = a + 5; s < b - 3; s += 9) {
-      for (const d of [-3, 3]) G.add(cinta(s, s + 2, [[d - .16, 5.75], [d + .16, 5.75]], luz, { cada: 2 }));
-      const q = cinta(s - 3.5, s + 3.5, [[-2.8, .015], [2.8, .015]], halo, { cada: 1 }), u = q.geometry.attributes.uv, n = u.count / 2 - 1;
+    const halo = lienzo(64, 64, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(235,242,255,1)'); gr.addColorStop(.35, 'rgba(210,225,255,.45)'); gr.addColorStop(1, 'rgba(210,225,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }, false);
+    const haloMat = new THREE.SpriteMaterial({ map: halo, color: 0xdfe9ff, transparent: true, opacity: .75, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+    const lampara = new THREE.CircleGeometry(.2, 14), lamparaMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, toneMapped: false });
+    for (let s = a + 5; s < b - 3; s += 9) for (const d of [-3, 3]) {
+      const p = punto(s, d, 5.6), m = new THREE.Mesh(lampara, lamparaMat); m.position.copy(p); m.rotation.x = Math.PI / 2; G.add(m);
+      const sp = new THREE.Sprite(haloMat); sp.position.copy(punto(s, d, 5.1)); sp.scale.set(1.7, 1.7, 1); G.add(sp);
+      const piso = cinta(s - 3.5, s + 3.5, [[-2.8, .015], [2.8, .015]], new THREE.MeshBasicMaterial({ map: halo, color: 0x9fb4c8, transparent: true, opacity: .45, depthWrite: false, blending: THREE.AdditiveBlending }), { cada: 1 }), u = piso.geometry.attributes.uv, n = u.count / 2 - 1;
       for (let i = 0; i < u.count; i++) u.setXY(i, i % 2, Math.floor(i / 2) / n);
-      G.add(q);
+      G.add(piso);
     }
     // reflectores blancos en triángulo sobre los muros, cada 12 m
     const trian = new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-.14, -.12), new THREE.Vector2(.14, -.12), new THREE.Vector2(0, .14)])), refl = std(0xf4f4ee, { side: THREE.DoubleSide, emissive: 0x33332e, emissiveIntensity: .5 });
