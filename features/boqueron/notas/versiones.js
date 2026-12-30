@@ -11,6 +11,7 @@ export const VERSIONES = [
       { texto: 'Barreras de concreto, defensas metálicas, bordillos, muros y taludes de pasto donde están en la vía. Las señales de curva, velocidad y destino también.', capturas: [{ archivo: 'chevrones.webp', alt: 'Fila de señales de curva en la subida al atardecer' }] },
       { texto: 'Vegetación nueva: guaduales, yarumos, samanes, palmas, platanales, cafetales y selva pegada a la vía en la bajada.', capturas: [{ archivo: 'bajada.webp', alt: 'Bajada con selva cerrada a la derecha y yarumos frente al valle' }] },
       { texto: 'Las casas, los locales y el mirador encienden sus ventanas de noche.', capturas: [{ archivo: 'noche.webp', alt: 'La moto de noche en el alto con el mirador iluminado sobre la loma' }] },
+      { texto: 'Mientras se arma la vía, una pantalla de carga con la moto en marcha muestra el avance, y avisa si falla la conexión.', capturas: [{ archivo: 'carga.webp', alt: 'Pantalla de carga con la moto en la vía y las montañas al amanecer' }] },
       { texto: 'El asfalto y las líneas se ven más parecidos a los reales, y la moto salta un poco al pasar el resalto.' },
     ],
   },

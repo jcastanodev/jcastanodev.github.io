@@ -11,6 +11,7 @@ Desde la raíz del sitio, `npx browser-sync start --server` y abrir `/features/b
 | Ruta | Qué hace |
 |---|---|
 | `tramos/` | **Detalles de la vía, un archivo por tramo.** Aquí se trabaja casi siempre |
+| `js/carga.js` | Pantalla de carga; arranca `juego.js` cuando todo está listo |
 | `js/juego.js` | Física, controles, cámaras, vueltas, reloj y rendimiento |
 | `js/mundo.js` | Terreno, vía, puentes, túnel, señales, vegetación y muros |
 | `js/detalles.js` | Reúne los detalles de los tramos: pintura, vegetación y lotes de dibujo |

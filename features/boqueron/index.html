@@ -9,14 +9,36 @@
 <style>
 :root{color-scheme:dark;--verde:#0b6b3f;--blanco:#fbfaf3;--ambar:#ffc928;--tinta:#10201a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;overflow:hidden;background:#c99b77;color:var(--blanco);font:16px/1.45 Barlow,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+html,body{height:100%;margin:0;overflow:hidden;background:#10201a;color:var(--blanco);font:16px/1.45 Barlow,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block}#vista{cursor:grab;position:fixed;inset:0;width:100%;height:100%}
 h1,h2,.num,button{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
 button{font-size:20px;font-weight:600;min-height:46px;padding:8px 20px;border:0;border-radius:8px;background:var(--blanco);color:var(--tinta);cursor:pointer}
 button:focus-visible{outline:3px solid var(--ambar);outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#carga{position:fixed;inset:0;z-index:10;overflow:hidden;background:linear-gradient(#17324a 0,#54667a 26%,#d99a6c 50%,#f0bd85 58%);transition:opacity .6s}
+#carga.lista{opacity:0;pointer-events:none}
+#carga .sierra{position:absolute;left:0;width:100%;bottom:38%;height:34%;display:block}
+#carga .campo{position:absolute;inset:62% 0 0;overflow:hidden;background:linear-gradient(#20402a,#10201a);perspective:240px;perspective-origin:50% 0}
+#carga .via{position:absolute;left:50%;top:0;width:560px;height:900px;margin-left:-280px;overflow:hidden;background:linear-gradient(90deg,#fbfaf3 0 0) 14px 0/9px 100% no-repeat,linear-gradient(90deg,#fbfaf3 0 0) calc(100% - 14px) 0/9px 100% no-repeat,#3f4244;transform-origin:50% 0;transform:rotateX(62deg)}
+#carga .via i{position:absolute;left:50%;top:-240px;bottom:0;width:12px;margin-left:-6px;background:repeating-linear-gradient(#fbfaf3 0 80px,transparent 80px 240px);animation:rueda .75s linear infinite;will-change:transform}
+#carga .moto{position:absolute;left:50%;bottom:9%;width:clamp(84px,13vh,128px);height:auto;margin-left:calc(clamp(84px,13vh,128px)*.35);animation:ladea 3.2s ease-in-out infinite alternate;transform-origin:50% 100%;will-change:transform}
+#carga .aviso{position:absolute;left:50%;top:clamp(24px,13vh,130px);transform:translateX(-50%);width:min(400px,calc(100vw - 48px));padding:18px 24px 20px;text-align:center;background:var(--verde);border:3px solid var(--blanco);outline:5px solid var(--verde);border-radius:14px}
+#carga .aviso b{display:block;font:700 clamp(44px,9vw,60px)/.95 "Barlow Condensed","Arial Narrow",sans-serif}
+#carga .aviso p{margin:8px 0 0;font-size:17px}
+#carga .aviso button{margin-top:14px;background:var(--ambar)}
+@keyframes rueda{to{transform:translateY(240px)}}
+@keyframes ladea{from{transform:translateX(-10px) rotate(-5deg)}to{transform:translateX(10px) rotate(5deg)}}
+@media(max-height:480px){#carga .aviso{top:14px;padding:10px 20px 12px}#carga .aviso b{font-size:38px}#carga .aviso p{font-size:15px;margin-top:4px}}
+@media (prefers-reduced-motion:reduce){#carga i,#carga .moto{animation:none}}
 </style></head><body>
+<div id="carga">
+  <svg class="sierra" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path fill="#6b6f7c" d="M0 170 140 95l110 55 170-110 150 90 130-70 170 95 120-60 210 90v135H0z"/><path fill="#3f5a4c" d="M0 225l180-75 150 60 190-95 160 85 180-60 150 70 190-65v155H0z"/><path fill="#20402a" d="M0 262l230-42 240 40 260-58 210 52 260-40v86H0z"/></svg>
+  <div class="campo" aria-hidden="true"><div class="via"><i></i></div></div>
+  <svg class="moto" viewBox="0 0 100 160" aria-hidden="true"><rect x="42" y="98" width="16" height="60" rx="7" fill="#15181a"/><path fill="#22282b" d="M30 78h40l-5 38H35z"/><rect x="38" y="84" width="24" height="9" rx="3" fill="#ff3a22"/><rect x="39" y="98" width="22" height="13" rx="2" fill="#ffc928"/><path fill="#1d2326" d="M24 48q26-20 52 0l10 26-9 5-9-16 1 24H31l1-24-9 16-9-5z"/><path fill="#ffc928" d="M37 46h26l-2 34H39z"/><circle cx="50" cy="24" r="17" fill="#fbfaf3"/><path fill="#c8321f" d="M46 7h8v34h-8z"/></svg>
+  <div class="aviso"><b>Boquerón</b><p id="cEst" role="status">Calentando el motor</p><button id="cRe" hidden>Volver a intentar</button></div>
+</div>
+<noscript><style>#carga{display:none}</style><p style="padding:20px">El juego necesita JavaScript para funcionar.</p></noscript>
 <canvas id="vista" aria-label="Vista 3D de la carretera"></canvas>
 <style>
 .portada{position:fixed;left:max(20px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));width:min(430px,calc(100vw - 40px));max-height:calc(100dvh - 44px);display:flex;flex-direction:column;gap:17px}
@@ -114,5 +136,5 @@ body:not(.jugando) #horas{top:max(14px,env(safe-area-inset-top))}
   <div id="hPan" hidden><input id="hRan" type="range" min="0" max="1439" step="5" aria-label="Hora del día"><div><button data-h="6.25">Amanecer</button><button data-h="12">Mediodía</button><button data-h="17.6">Atardecer</button><button data-h="21">Noche</button><button class="real" data-h="">Volver a la hora real</button></div></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js"}}</script>
 <script type="module" src="./js/notas.js"></script>
-<script type="module" src="./js/juego.js"></script>
+<script type="module" src="./js/carga.js"></script>
 </body></html>
