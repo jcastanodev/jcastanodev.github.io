@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { crearMundo, via, punto, trazo, suelo, vuelta, dist, LARGO, META, SALIDA, ALTO, LAZO, TUNEL, ANCHO } from './mundo.js';
 import { crearVehiculo } from './vehiculos.js';
 import { crearLuces } from './luces.js';
-import { crearVueltas, metaDe, avance } from './vueltas.js';
+import { crearVueltas, avance } from './vueltas.js';
 import { VEHICULOS } from './garaje.js';
 import * as records from './records.js';
 import { TRAMOS, LAMPARAS, RESALTOS } from '../tramos/index.js';
@@ -68,13 +68,13 @@ function cargaRecord() {
   pintaRecord(); pinMejor();
 }
 function ocultaSombra() { if (fantasma) { fantasma.raiz.visible = false; } $('delta').textContent = ''; }
-let vu = crearVueltas(tramo().s); mundo.ponMeta(vu.meta); cargaRecord();
+let vu = crearVueltas(tramo().s, LARGO); mundo.ponMeta(vu.meta); cargaRecord();
 correrChk.addEventListener('change', () => {
   almacen.pon('boqueron-sombra', correrChk.checked ? '1' : '0');
   if (!correrChk.checked) ocultaSombra();
 });
 function reinicia(auto) {
-  const s0 = tramo().s; vu = crearVueltas(s0); mundo.ponMeta(vu.meta);
+  const s0 = tramo().s; vu = crearVueltas(s0, LARGO); mundo.ponMeta(vu.meta);
   Object.assign(E, { modo: auto ? 'auto' : 'juego', s: s0, d: -1.8, v: auto ? 14 : 0, a: 0, giro: 0, inc: 0, t: 0, golpes: 0, sac: 0, vu: 0, valida: false, parcial: 0, ultima: 0, corte: true, visto: {}, cam: E.cam === 3 ? 0 : E.cam, fre: false, vmax: 0 });
   muestras = null; idxMuestra = 0; recVuelta = null; refVuelta = null; ocultaSombra();
   V.yaw = V.pit = 0; V.zoom = 1; $('tF').textContent = 'Freno'; $('tG').textContent = 'Gas'; ponTrafico(); for (const v of TR) if (Math.abs(dist(v.s, s0)) < 45) v.s = vuelta(v.s + 90); $('inicio').hidden = true; $('hud').hidden = false; document.body.classList.add('jugando'); cargaRecord(); if (!auto) avisa(tramo().nombre);
@@ -82,7 +82,7 @@ function reinicia(auto) {
 function cambiaTramo() {
   const t = tramo();
   if (E.modo !== 'inicio') reinicia(E.modo === 'auto');
-  else { vu = crearVueltas(t.s); mundo.ponMeta(vu.meta); muestras = null; recVuelta = null; refVuelta = null; ocultaSombra(); cargaRecord(); }
+  else { vu = crearVueltas(t.s, LARGO); mundo.ponMeta(vu.meta); muestras = null; recVuelta = null; refVuelta = null; ocultaSombra(); cargaRecord(); }
 }
 function cambiaVehiculo(id) {
   if (id === vehId && VEHICULOS.some(v => v.id === id)) return;
@@ -93,7 +93,7 @@ function cambiaVehiculo(id) {
   veh = creaVehiculo(vehId); esc.add(veh.raiz); luces.monta(veh);
   muestras = null; recVuelta = null; refVuelta = null; ocultaSombra();
   if (E.modo !== 'inicio') reinicia(E.modo === 'auto');
-  else { vu = crearVueltas(tramo().s); mundo.ponMeta(vu.meta); cargaRecord(); }
+  else { vu = crearVueltas(tramo().s, LARGO); mundo.ponMeta(vu.meta); cargaRecord(); }
 }
 let tAviso; function avisa(t) { $('aviso').textContent = t; $('aviso').style.opacity = 1; clearTimeout(tAviso); tAviso = setTimeout(() => $('aviso').style.opacity = 0, 1500); }
 
@@ -311,7 +311,7 @@ function mapa() {
     for (let i = 0; i <= N; i += 4) mx.lineTo(X(i % N), Y(i % N));
     mx.closePath(); mx.stroke();
   }
-  const metaU = vu.meta / LARGO, av = avance(E.s, vu.meta) / LARGO;
+  const metaU = vu.meta / LARGO, av = avance(E.s, vu.meta, LARGO) / LARGO;
   if (av > 0) {
     mx.strokeStyle = '#ffc928'; mx.lineWidth = 3; mx.beginPath();
     const pasos = Math.max(2, Math.ceil(av * 96)), p0 = puntoEn(metaU);

@@ -1,17 +1,19 @@
 // Contabilidad pura de vueltas: cada tramo arranca 12 m antes de su propia meta.
 // No usa three ni DOM para poder probarla con node.
-export const LARGO = 7032;
+// La pista real se mide en mundo.js a partir de los datos; aquí solo la usamos para records.js.
+import { PISTA } from '../datos/pista.js';
+export const LARGO = PISTA.x.length * PISTA.paso;
 export const DESFASE = 12;
 
-export const mod = (s, largo = LARGO) => ((s % largo) + largo) % largo;
+export const mod = (s, largo) => { const r = s % largo; return r < 0 ? r + largo : r; };
 
 /** Punto de la vía donde cae la meta de un tramo que arranca en `inicio`. */
-export function metaDe(inicio, largo = LARGO) {
+export function metaDe(inicio, largo) {
   return mod(inicio + DESFASE, largo);
 }
 
 /** Avance en metros desde la meta, dando la vuelta por el 0. */
-export function avance(s, meta, largo = LARGO) {
+export function avance(s, meta, largo) {
   return mod(s - meta, largo);
 }
 
@@ -20,7 +22,7 @@ export function avance(s, meta, largo = LARGO) {
  * `s` es la posición acumulada (sin envolver) y `dt` segundos desde el paso anterior.
  * Los tiempos se guardan en milisegundos.
  */
-export function crearVueltas(inicio, largo = LARGO) {
+export function crearVueltas(inicio, largo) {
   const meta = metaDe(inicio, largo);
   const v = {
     inicio, meta, largo, s: inicio,

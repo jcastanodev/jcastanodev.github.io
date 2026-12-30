@@ -1,6 +1,7 @@
 // Pruebas de records.js con localStorage simulado (sin dependencias).
 import assert from 'node:assert/strict';
 import * as records from '../js/records.js';
+import { LARGO } from '../js/vueltas.js';
 
 let pasos = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); pasos++; };
@@ -162,7 +163,7 @@ const CLAVE_LEGACY = 'boqueron-circuito-v1';
   // una sola muestra y valores fuera de rango (se saturan sin romper)
   const una = records.codificaSombra([[99999, -999, 9, -9, 9, 999]]);
   const duna = records.decodificaSombra(una);
-  ok(duna.length === 1 && duna[0][0] === 7032 && duna[0][1] === -8 && duna[0][5] === 120, 'saturación');
+  ok(duna.length === 1 && Math.abs(duna[0][0] - Math.round(LARGO * 10) / 10) < 1e-9 && duna[0][1] === -8 && duna[0][5] === 120, 'saturación');
   ok(records.decodificaSombra('').length === 0, 'vacío');
   ok(records.decodificaSombra('@@@').length === 0, 'base64 dañado');
   ok(records.decodificaSombra(records.codificaSombra([])).length === 0, 'cero muestras');
