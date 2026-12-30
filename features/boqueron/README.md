@@ -11,6 +11,7 @@ Desde la raíz del sitio, `npx browser-sync start --server` y abrir `/features/b
 | Ruta | Qué hace |
 |---|---|
 | `tramos/` | **Detalles de la vía, un archivo por tramo.** Aquí se trabaja casi siempre |
+| `js/cruces.js` | Motor de cruces: calzadas, islas, pintura, marcas y empalmes declarados en `tramos/cruces/` |
 | `js/carga.js` | Pantalla de carga; arranca `juego.js` cuando todo está listo |
 | `js/juego.js` | Física, controles, cámaras, vueltas, reloj y rendimiento |
 | `js/mundo.js` | Terreno, vía, puentes, túnel, señales, vegetación y muros |
@@ -118,6 +119,55 @@ limpiar:  [{ desde, hasta, lado, d }]    // no poner vegetación automática ent
 ```
 
 Las `lamparas` ponen poste y alumbran de noche; `postes` de tipo `luz` son solo decorativos. `casas` son índices de `CASAS` en `datos/lugares.js`. `limpiar` quita solo la vegetación automática: la de `arboles` se respeta.
+
+### Formato de un cruce
+
+Los cruces se declaran uno por archivo en `tramos/cruces/` (`tambo.js`, `enlace.js`, `romelia.js`) y se reúnen en `tramos/cruces/index.js` como `CRUCES`. El motor está en `js/cruces.js`. Todas las coordenadas son de mapa `[X, Y]` en metros, las de `datos/pista.js` (X este, Y norte).
+
+```js
+export default {
+  id: 'tambo',
+  contorno: [[X, Y], ...],
+  // Polígono que encierra el cruce. Dentro se ajusta el terreno por debajo del asfalto,
+  // se quita vegetación automática y se protege de la declarada salvo en islas de pasto.
+  calzadas: [{
+    puntos: [[X, Y], ...],
+    ancho: 9.4,              // número o lista por punto (embudos)
+    izq: 'blanca', der: 'blanca', centro: 'discontinua',
+    lineas: [[a, b], ...]    // opcional: tramos en metros desde el inicio donde se pinta
+  }],
+  // Cinta de asfalto suavizada con Catmull-Rom (muestreo ~2 m).
+  // izq/der: 'blanca' | 'amarilla' | 'discontinua' | 'nada'.
+  // centro: 'blanca' | 'amarilla' | 'dobleAmarilla' | 'discontinua' | 'nada'. Por defecto 'nada'.
+  asfalto: [[[X, Y], ...]],  // polígonos de relleno (narices, ampliaciones), pueden ser cóncavos
+  islas: [{
+    borde: [[X, Y], ...],
+    tipo: 'achurado',        // 'achurado' | 'pasto'
+    color: 'amarilla',       // 'amarilla' | 'blanca' (franjas de achurado)
+    fondo: false,            // achurado: pinta el interior de amarillo oscuro
+    angulo: 45,              // grados de mapa (0 = este, 90 = norte)
+    paso: 2.2, franja: .6    // separación entre franjas y ancho de cada una, en metros
+  }],
+  // achurado: contorno de 15 cm + franjas diagonales recortadas contra el polígono.
+  // pasto: isla de césped con sardinel de concreto de 15 cm alrededor.
+  lineas: [{ puntos: [[X, Y], ...], color: 'blanca', tipo: 'continua', ancho: .15, trazo: 1, vacio: 1 }],
+  // color: 'blanca' | 'amarilla'; tipo: 'continua' | 'discontinua'.
+  marcas: [{ en: [X, Y], rumbo: 0, tipo: 'flecha', texto: '', largo: 4, ancho: 1.6 }],
+  // rumbo en grados de brújula del sentido de marcha (0 = norte, 90 = este).
+  // tipos: los de materialMarca de detalles.js ('flecha', 'flechaIzq', 'flechaRectaIzq',
+  // 'flechaVuelta', 'texto', 'escolar', 'achurado') más 'cedaPaso' (triángulo blanco).
+  bordillos: [{ puntos: [[X, Y], ...], tipo: 'bordillo' }],
+  // sardinel suelto de 20 cm de alto y 20 cm de ancho; tipo: 'bordillo' | 'bordilloAmarillo'.
+  aberturas: [[desde, hasta, lado]],
+  // en puntos s del circuito: quitan bordes, muros, bermas y taludes de ese lado.
+  sinLineas: [[desde, hasta]],
+  // en puntos s del circuito: apaga todas las líneas automáticas (izq, centro, der).
+  recortarRamales: { 'A Santa Rosa': 40 }
+  // nombre del ramal de PISTA.ramales: metros iniciales que no se dibujan (los pone el cruce).
+};
+```
+
+`lado` en `aberturas` es 1 izquierda y -1 derecha. Alturas: el cruce usa una única `altura(x, z)` (`x = X - P.centro[0]`, `z = -(Y - P.centro[1])`); sobre el circuito es la superficie exacta con su peralte y fuera empalma sin escalones hacia el ramal o el terreno. El asfalto del cruce queda 2–4 cm por debajo del circuito y la pintura 1–2 cm sobre el asfalto visible. El terreno de `TD` se reajusta en memoria antes de construir la malla (sin tocar `datos/`) y las líneas automáticas se pueden apagar por rangos de `s`. La geometría se fusiona por material y cruce.
 
 ### Reglas
 

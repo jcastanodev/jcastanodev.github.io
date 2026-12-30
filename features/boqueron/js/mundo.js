@@ -4,7 +4,9 @@ import { PISTA as P } from '../datos/pista.js';
 import { crearLugares } from './lugares.js';
 import { crearCielo } from './luces.js';
 import { BORDES } from '../tramos/index.js';
+import { CRUCES } from '../tramos/cruces/index.js';
 import { crearDetalles } from './detalles.js';
+import { crearAlturaCruce, ajustarTerrenoCruces, crearCruces, ABERTURAS, recorteRamal } from './cruces.js';
 
 export const N = P.x.length, PASO = P.paso, LARGO = N * PASO, META = 46, SALIDA = 34, ALTO = P.alto, ENLACE = P.enlace;
 const OX = P.centro[0], OY = P.centro[1], OZ = P.z0;          // origen: centro del lazo
@@ -29,11 +31,12 @@ export function via(s) {
 export function punto(s, d, h, o = new THREE.Vector3()) { const v = via(s); return o.set(v.x - Math.sin(v.r) * d, v.y - d * v.b + h, v.z - Math.cos(v.r) * d); }
 
 const lee = b => { const u = Uint8Array.from(atob(b), c => c.charCodeAt(0)); return new Int16Array(u.buffer); };
-const T = P.terreno, TD = lee(T.d), F = P.lejos, FD = lee(F.d);
-export function suelo(x, z) {
+const T = P.terreno, TD = lee(T.d), F = P.lejos, FD = lee(F.d), TD0 = TD.slice();
+const leeSuelo = (d, x, z) => {
   const u = clamp((x + OX - T.x0) / T.paso, 0, T.nx - 1.001), v = clamp((-z + OY - T.y0) / T.paso, 0, T.ny - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * T.nx + i;
-  return mix(mix(TD[k], TD[k + 1], a), mix(TD[k + T.nx], TD[k + T.nx + 1], a), b) / 20;
-}
+  return mix(mix(d[k], d[k + 1], a), mix(d[k + T.nx], d[k + T.nx + 1], a), b) / 20;
+};
+export const suelo = (x, z) => leeSuelo(TD, x, z);
 const ruido = (x, z) => Math.sin(x * .021 + Math.sin(z * .017) * 2) * .5 + Math.sin(z * .043 + Math.sin(x * .037) * 1.7) * .3 + Math.sin((x + z) * .11) * .2;
 
 function lienzo(w, h, f, rep = true) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; }
@@ -61,6 +64,9 @@ export function crearMundo(escena, movil) {
   // --- terreno cercano, con huecos en las bocas del túnel
   const tPasto = lienzo(256, 256, (g, w, h) => grano(g, w, h, '214,214,206', .5, 9000));
   const matT = std(0xffffff, { vertexColors: true, map: tPasto, roughness: 1, side: THREE.FrontSide });
+  // altura única de los cruces y ajuste del terreno antes de construir la malla
+  const alturaCruce = crearAlturaCruce({ via, suelo: (x, z) => leeSuelo(TD0, x, z) });
+  ajustarTerrenoCruces(TD, T, alturaCruce);
   // pasto oliva-amarillento, poco saturado; los taludes empinados son pasto con manchas de tierra
   const OLIVA = new THREE.Color(.22, .23, .09), TIERRA = new THREE.Color(.3, .2, .1);
   const color = (x, y, z, pend, c) => {
@@ -100,7 +106,7 @@ export function crearMundo(escena, movil) {
   const con = std(0xffffff, { map: tCon }), conOsc = std(0xaaa59a, { map: tCon });
   const muroI = [[A, 0], [A, .28], [A + .16, .9], [A + .4, .9], [A + .4, -.3]], muroD = muroI.map(p => [-p[0], p[1]]).reverse();
   // trozos de [a,b] que no quedan en un cruce, para un lado (+1 izquierda, -1 derecha)
-  const libres = (a, b, lado) => { let l = [[a, b]]; for (const [p, q, w] of [...P.aberturas, ...P.abAccesos]) if (w === lado) l = l.flatMap(([c, d]) => q <= c || p >= d ? [[c, d]] : [[c, p], [q, d]].filter(z => z[1] - z[0] > 1)); return l; };
+  const libres = (a, b, lado) => { let l = [[a, b]]; for (const [p, q, w] of [...P.aberturas, ...P.abAccesos, ...ABERTURAS]) if (w === lado) l = l.flatMap(([c, d]) => q <= c || p >= d ? [[c, d]] : [[c, p], [q, d]].filter(z => z[1] - z[0] > 1)); return l; };
   // Un borde declarado apaga el automático solo en su lado y rango, también si cruza la meta.
   const sinPedidos = (a, b, lado) => { let l = [[a, b]]; for (const q of BORDES) if ((q.lado || 1) === lado) for (const [p, r] of q.hasta < q.desde ? [[q.desde, LARGO], [0, q.hasta]] : [[q.desde, q.hasta]]) l = l.flatMap(([c, d]) => r <= c || p >= d ? [[c, d]] : [[c, p], [r, d]].filter(z => z[1] - z[0] > .5)); return l; };
   const def = std(0x8f9596, { metalness: .35, roughness: .68 }), gPoste = new THREE.BoxGeometry(.12, 1, .12), M0 = new THREE.Matrix4(), w0 = new THREE.Vector3();
@@ -118,11 +124,31 @@ export function crearMundo(escena, movil) {
     }
   }
   // --- ramales que siguen hacia Dosquebradas y Santa Rosa, y glorieta
-  const mRam = std(0xffffff, { map: lienzo(256, 256, (g, w, h) => { grano(g, w, h, '78,78,79', .3, 7000); g.fillStyle = '#d8d5c9'; g.fillRect(14, 0, 5, h); g.fillRect(w - 19, 0, 5, h); g.fillRect(w / 2 - 3, 0, 5, h * .4); }), roughness: .88 });
+  // Mismo asfalto del circuito, conservando sus líneas pintadas en la textura.
+  const mRam = std(0xffffff, { map: lienzo(512, 512, (g, w, h) => {
+    g.drawImage(tAsf.image, 0, 0, w, h);
+    const lw = .15 / 8.8 * w, xl = .65 / 8.8 * w;
+    g.fillStyle = '#e1ded2';
+    g.fillRect(xl - lw / 2, 0, lw, h); g.fillRect(w - xl - lw / 2, 0, lw, h);
+    g.fillRect(w / 2 - lw / 2, 0, lw, h * .4);
+  }), roughness: .93 });
   const rampos = [];
   // cerca de la pista el ramal toma su altura (con peralte) y queda unos centímetros por debajo
   const bajoPista = (x, z, y, iR) => { let m = 1e9, j = 0; for (let i = 0; i < N; i++) { const d = (px[i] - x) ** 2 + (pz[i] - z) ** 2; if (d < m) { m = d; j = i; } } const v = via(j * PASO), d = -(x - v.x) * Math.sin(v.r) - (z - v.z) * Math.cos(v.r), q = clamp((Math.sqrt(m) - 5.2) / 12, 0, 1); return mix(v.y - clamp(d, -5.2, 5.2) * v.b - .05 - iR * .006, y, q * q * (3 - 2 * q)); };
-  P.ramales.forEach((q, iR) => { const X = q.x.map(v => v - OX), Z = q.y.map(v => -(v - OY)), Y = q.z.map(v => v - OZ - .035 - iR * .006), n = X.length, pos = [], uv = [], ix = [], an = 4.4; for (let i = 0; i < n; i++) { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1), dx = X[b] - X[a], dz = Z[b] - Z[a], l = Math.hypot(dx, dz); for (let c = 0; c < 7; c++) { const w = 1 - c / 3, x = X[i] + dz / l * an * w, z = Z[i] - dx / l * an * w; pos.push(x, bajoPista(x, z, Y[i], iR), z); uv.push(c / 6, i / 6); if (i && c) { const k = i * 7 + c; ix.push(k - 8, k - 1, k - 7, k - 7, k - 1, k); } } rampos.push([X[i], Z[i]]); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); const m = new THREE.Mesh(g, mRam); m.receiveShadow = true; G.add(m); });
+  P.ramales.forEach((q, iR) => {
+    let xq = q.x, yq = q.y, zq = q.z;
+    const corte = recorteRamal(q.n);
+    if (corte > 0) {
+      let acc = 0, k = -1, t = 0;
+      for (let i = 1; i < xq.length; i++) { const d = Math.hypot(xq[i] - xq[i - 1], yq[i] - yq[i - 1]); if (acc + d >= corte) { k = i - 1; t = (corte - acc) / d; break; } acc += d; }
+      if (k >= 0) {
+        const mz = (a, b) => a + (b - a) * t;
+        xq = [mz(xq[k], xq[k + 1]), ...xq.slice(k + 1)]; yq = [mz(yq[k], yq[k + 1]), ...yq.slice(k + 1)]; zq = [mz(zq[k], zq[k + 1]), ...zq.slice(k + 1)];
+      } else xq = [];
+    }
+    if (xq.length < 2) return;
+    const X = xq.map(v => v - OX), Z = yq.map(v => -(v - OY)), Y = zq.map(v => v - OZ - .035 - iR * .006), n = X.length, pos = [], uv = [], ix = [], an = 4.4; for (let i = 0; i < n; i++) { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1), dx = X[b] - X[a], dz = Z[b] - Z[a], l = Math.hypot(dx, dz); for (let c = 0; c < 7; c++) { const w = 1 - c / 3, x = X[i] + dz / l * an * w, z = Z[i] - dx / l * an * w; pos.push(x, bajoPista(x, z, Y[i], iR), z); uv.push(c / 6, i / 6); if (i && c) { const k = i * 7 + c; ix.push(k - 8, k - 1, k - 7, k - 7, k - 1, k); } } rampos.push([X[i], Z[i]]); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); const m = new THREE.Mesh(g, mRam); m.receiveShadow = true; G.add(m);
+  });
   // --- muros "invisibles": se encienden al acercarse
   const holo = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { t: { value: 0 }, f: { value: 1 }, moto: { value: new THREE.Vector3() } }, vertexShader: 'varying vec2 u;varying vec3 p;void main(){u=uv;p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `varying vec2 u;varying vec3 p;uniform float t,f;uniform vec3 moto;void main(){float h=u.x;float d=distance(p,moto);float c=smoothstep(70.,8.,d);float v=abs(h-.5)*2.;float k=fract(u.y*.4-t*.9+v*.42);float fl=step(.5,k)*step(v,.62);float b=smoothstep(.06,.0,h)+smoothstep(.95,1.,h);float a=.015+fl*(.03+.12*c)+b*(.09+.24*c)+.025*c;vec3 col=mix(vec3(.55,.95,1.),vec3(1.,.79,.16),fl);gl_FragColor=vec4(col,a*f);}` }), holoA = holo.clone(); holoA.uniforms.t = holo.uniforms.t; holoA.uniforms.moto = holo.uniforms.moto;
@@ -181,7 +207,8 @@ export function crearMundo(escena, movil) {
   // Distancia a la calzada y a los ramales, con el punto más cercano para aplicar `limpiar`.
   const cercaInfo = (x, z) => { let m = 1e9, mv = 1e9, s = 0; for (let i = 0; i < N; i += 3) { const d = (px[i] - x) ** 2 + (pz[i] - z) ** 2; if (d < mv) { mv = d; s = i * PASO; } } m = mv; for (let i = 0; i < rampos.length; i += 3) { const d = (rampos[i][0] - x) ** 2 + (rampos[i][1] - z) ** 2; if (d < m) m = d; } return { d: Math.sqrt(m), via: Math.sqrt(mv), s }; };
   const cerca = (x, z) => cercaInfo(x, z).d, bx = T.x0 - OX, bz = -(T.y0 - OY), aX = (T.nx - 1) * T.paso, aZ = (T.ny - 1) * T.paso;
-  const detalles = crearDetalles(G, { via, punto, suelo, cinta, tira, lienzo, grano, azar, movil, A, LARGO, LAZO, TUNEL, pista: P, libres, std, con, conOsc, def, ventanas: lug.ventanas, libre: lug.libre, cerca, cercaInfo, ruido, bx, bz, aX, aZ });
+  const detalles = crearDetalles(G, { via, punto, suelo, cinta, tira, lienzo, grano, azar, movil, A, LARGO, LAZO, TUNEL, pista: P, libres, std, con, conOsc, def, ventanas: lug.ventanas, libre: lug.libre, cerca, cercaInfo, ruido, bx, bz, aX, aZ, alturaCruce });
+  if (CRUCES.length) crearCruces(G, { altura: alturaCruce, std, lienzo, tAsf, materialMarca: detalles.materialMarca });
   // meta: se rehace cuando cambia el punto de inicio
   const tMeta = lienzo(1024, 64, (c, w, h) => { for (let i = 0; i < 32; i++) for (let j = 0; j < 2; j++) { c.fillStyle = (i + j) % 2 ? '#111' : '#f5f2e8'; c.fillRect(i * 32, j * 32, 32, 32); } }, false);
   const mMeta = std(0xffffff, { map: tMeta, polygonOffset: true, polygonOffsetFactor: -2 });
