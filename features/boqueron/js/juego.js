@@ -4,6 +4,7 @@ import { crearVehiculo } from './vehiculos.js';
 import { crearLuces } from './luces.js';
 import { crearVueltas, metaDe, avance } from './vueltas.js';
 import { VEHICULOS } from './garaje.js';
+import * as records from './records.js';
 import { TRAMOS, LAMPARAS, RESALTOS } from '../tramos/index.js';
 
 const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), sua = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
@@ -43,34 +44,56 @@ for (const b of document.querySelectorAll('[data-h]')) b.addEventListener('click
 ponHora(); setInterval(() => { if (horaFija === null) ponHora(); }, 10000);
 
 // ---- estado
-const E = { modo: 'inicio', s: SALIDA, d: -1.8, v: 0, a: 0, giro: 0, inc: 0, t: 0, golpes: 0, cam: 0, sac: 0, vu: 0, parcial: 0, ultima: 0, valida: false, fre: false, vmax: 0 }; let mejor = null; try { const leg = +localStorage.getItem('boqueron-circuito-v1'); if (leg > 0) mejor = leg * 1000; } catch { }
+const E = { modo: 'inicio', s: SALIDA, d: -1.8, v: 0, a: 0, giro: 0, inc: 0, t: 0, golpes: 0, cam: 0, sac: 0, vu: 0, parcial: 0, ultima: 0, valida: false, fre: false, vmax: 0 };
+const correrChk = $('correr');
+correrChk.checked = almacen.lee('boqueron-sombra') !== '0';
+let rec = null, recVuelta = null, refSombra = null, refVuelta = null, muestras = null, idxMuestra = 0, fantasma = null;
+const memoria = new Map(), estSombra = { v: 0, inc: 0, giro: 0, a: 0, gas: false, freno: false };
 // El reloj muestra décimas; los resultados y récords, centésimas. Todo en milisegundos.
 const fmt = ms => { const ds = Math.floor(ms / 100), m = Math.floor(ds / 600), s = Math.floor(ds / 10) % 60; return `${m}:${String(s).padStart(2, '0')}.${ds % 10}`; };
 const fmtRes = ms => { const cs = Math.round(ms / 10), m = Math.floor(cs / 6000), s = Math.floor(cs / 100) % 60, c = cs % 100; return `${m}:${String(s).padStart(2, '0')},${String(c).padStart(2, '0')}`; };
-const pinMejor = () => $('mejor').textContent = [E.modo === 'juego' && E.valida ? `Vuelta ${E.vu}` : '', E.parcial ? `Mitad ${fmtRes(E.parcial)}` : '', E.ultima ? `Última ${fmtRes(E.ultima)}` : '', mejor ? `Mejor ${fmtRes(mejor)}` : ''].filter(Boolean).join(', ');
+const pinMejor = () => $('mejor').textContent = [E.modo === 'juego' && E.valida ? `Vuelta ${E.vu}` : '', E.parcial ? `Mitad ${fmtRes(E.parcial)}` : '', E.ultima ? `Última ${fmtRes(E.ultima)}` : '', rec ? `Mejor ${fmtRes(rec.t)}` : ''].filter(Boolean).join(', ');
 $('tramo').innerHTML = TRAMOS.map(t => `<option value="${t.id}">${t.nombre}</option>`).join('');
 $('vehiculo').innerHTML = VEHICULOS.map(v => `<option value="${v.id}">${v.nombre}</option>`).join('');
 $('vehiculo').value = vehId;
 const tramo = () => TRAMOS.find(t => t.id === $('tramo').value) || TRAMOS[0];
-let vu = crearVueltas(tramo().s); mundo.ponMeta(vu.meta);
+const claveMemoria = () => vehId + '|' + tramo().id;
+function pintaRecord() { $('recuerdo').textContent = rec ? `Tu mejor vuelta aquí: ${fmtRes(rec.t)}` : 'Aún no tienes vuelta aquí'; }
+function cargaRecord() {
+  const guardado = records.lee(vehId, tramo().id), sesion = memoria.get(claveMemoria());
+  rec = guardado && sesion ? (sesion.t < guardado.t ? sesion : guardado) : (guardado || sesion || null);
+  refSombra = rec && rec.sombra ? records.decodificaSombra(rec.sombra) : null;
+  if (refSombra && refSombra.length < 2) refSombra = null;
+  recVuelta = rec; refVuelta = null;
+  pintaRecord(); pinMejor();
+}
+function ocultaSombra() { if (fantasma) { fantasma.raiz.visible = false; } $('delta').textContent = ''; }
+let vu = crearVueltas(tramo().s); mundo.ponMeta(vu.meta); cargaRecord();
+correrChk.addEventListener('change', () => {
+  almacen.pon('boqueron-sombra', correrChk.checked ? '1' : '0');
+  if (!correrChk.checked) ocultaSombra();
+});
 function reinicia(auto) {
   const s0 = tramo().s; vu = crearVueltas(s0); mundo.ponMeta(vu.meta);
   Object.assign(E, { modo: auto ? 'auto' : 'juego', s: s0, d: -1.8, v: auto ? 14 : 0, a: 0, giro: 0, inc: 0, t: 0, golpes: 0, sac: 0, vu: 0, valida: false, parcial: 0, ultima: 0, corte: true, visto: {}, cam: E.cam === 3 ? 0 : E.cam, fre: false, vmax: 0 });
-  V.yaw = V.pit = 0; V.zoom = 1; $('tF').textContent = 'Freno'; $('tG').textContent = 'Gas'; ponTrafico(); for (const v of TR) if (Math.abs(dist(v.s, s0)) < 45) v.s = vuelta(v.s + 90); $('inicio').hidden = true; $('hud').hidden = false; document.body.classList.add('jugando'); pinMejor(); if (!auto) avisa(tramo().nombre);
+  muestras = null; idxMuestra = 0; recVuelta = null; refVuelta = null; ocultaSombra();
+  V.yaw = V.pit = 0; V.zoom = 1; $('tF').textContent = 'Freno'; $('tG').textContent = 'Gas'; ponTrafico(); for (const v of TR) if (Math.abs(dist(v.s, s0)) < 45) v.s = vuelta(v.s + 90); $('inicio').hidden = true; $('hud').hidden = false; document.body.classList.add('jugando'); cargaRecord(); if (!auto) avisa(tramo().nombre);
 }
 function cambiaTramo() {
   const t = tramo();
   if (E.modo !== 'inicio') reinicia(E.modo === 'auto');
-  else { vu = crearVueltas(t.s); mundo.ponMeta(vu.meta); pinMejor(); }
+  else { vu = crearVueltas(t.s); mundo.ponMeta(vu.meta); muestras = null; recVuelta = null; refVuelta = null; ocultaSombra(); cargaRecord(); }
 }
 function cambiaVehiculo(id) {
   if (id === vehId && VEHICULOS.some(v => v.id === id)) return;
   const f = VEHICULOS.find(v => v.id === id) || VEHICULOS[0];
   vehId = f.id; almacen.pon('boqueron-vehiculo', vehId);
   if (veh.raiz.parent) veh.raiz.parent.remove(veh.raiz);
+  if (fantasma) { esc.remove(fantasma.raiz); fantasma = null; }
   veh = creaVehiculo(vehId); esc.add(veh.raiz); luces.monta(veh);
+  muestras = null; recVuelta = null; refVuelta = null; ocultaSombra();
   if (E.modo !== 'inicio') reinicia(E.modo === 'auto');
-  else { vu = crearVueltas(tramo().s); pinMejor(); }
+  else { vu = crearVueltas(tramo().s); mundo.ponMeta(vu.meta); cargaRecord(); }
 }
 let tAviso; function avisa(t) { $('aviso').textContent = t; $('aviso').style.opacity = 1; clearTimeout(tAviso); tAviso = setTimeout(() => $('aviso').style.opacity = 0, 1500); }
 
@@ -177,21 +200,101 @@ function paso(dt) {
   const ev = vu.paso(E.s, dt);
   E.vu = vu.vu; E.valida = vu.valida; E.t = vu.t; E.parcial = vu.parcial;
   if (ev.vuelta) {
-    const lapMs = ev.vuelta.t;
-    if (E.modo === 'juego') {
-      const rec = !mejor || lapMs < mejor; E.ultima = lapMs;
-      if (rec) { mejor = lapMs; try { localStorage.setItem('boqueron-circuito-v1', lapMs / 1000); } catch { } }
-      avisa((rec ? '¡Tu mejor vuelta! ' : 'Vuelta ') + fmtRes(lapMs));
-    }
-    E.parcial = 0; E.valida = true; E.golpes = 0; E.visto = {}; pinMejor();
+    if (E.modo === 'juego') cierraVuelta(ev);
+    E.parcial = 0; E.valida = true; E.golpes = 0; E.visto = {};
+    if (E.modo === 'juego') iniciaGrabacion(); else { muestras = null; ocultaSombra(); }
+    pinMejor();
   } else if (ev.inicio) {
-    E.parcial = 0; E.golpes = 0; E.visto = {}; pinMejor();
-    if (E.modo === 'juego') avisa('¡Dale, que arrancó!');
-  }
+    E.parcial = 0; E.golpes = 0; E.visto = {};
+    if (E.modo === 'juego') { iniciaGrabacion(); avisa('¡Dale, que arrancó!'); } else { muestras = null; ocultaSombra(); }
+    pinMejor();
+  } else if (E.modo === 'juego' && E.valida && muestras) muestreaVuelta();
   if (ev.mitad != null) { E.parcial = ev.mitad; if (E.modo === 'juego') { pinMejor(); avisa(`Mitad ${fmtRes(ev.mitad)}`); } }
   if (E.modo === 'juego') { const sv = vuelta(E.s); for (const [s, t] of [[TUNEL[0] - 25, 'Al túnel'], [LAZO[0] - 5, '¡El helicoidal!'], [ALTO - 6, 'alto'], [LARGO - 420, 'La Romelia']]) if (sv > s && sv < s + 60 && !E.visto[t]) { E.visto[t] = 1; avisa(t); } }
 }
 let tCh = 0; function choque(t) { const n = performance.now(); if (E.modo !== 'juego' || n - tCh < 700) return; tCh = n; E.golpes++; avisa(t); }
+
+// ---- grabación de la vuelta y sombra del mejor tiempo
+function iniciaGrabacion() {
+  muestras = [[0, E.d, E.a, E.inc, E.giro, E.v]];
+  idxMuestra = 0; E.vmax = E.v;
+  recVuelta = rec; refVuelta = rec && rec.sombra && refSombra && refSombra.length > 1 ? refSombra : null;
+}
+function muestreaVuelta() {
+  if (E.v > E.vmax) E.vmax = E.v;
+  const idx = Math.floor(vu.t / 100);
+  if (idx <= idxMuestra) return;
+  const sRel = Math.max(0, Math.min(LARGO, vu.sRel));
+  for (let k = idxMuestra + 1; k <= idx; k++) muestras.push([sRel, E.d, E.a, E.inc, E.giro, E.v]);
+  idxMuestra = idx;
+}
+function cierraVuelta(ev) {
+  const lapMs = ev.vuelta.t;
+  if (muestras) muestras.push([LARGO, E.d, E.a, E.inc, E.giro, E.v]);
+  const sombra = muestras ? records.codificaSombra(muestras) : null;
+  const datos = {
+    t: Math.round(lapMs), fecha: new Date().toISOString(),
+    vmax: +E.vmax.toFixed(2), vmed: +(LARGO / (lapMs / 1000)).toFixed(2),
+    golpes: E.golpes, mitad: ev.vuelta.mitad != null ? Math.round(ev.vuelta.mitad) : 0, sombra,
+  };
+  E.ultima = datos.t;
+  if (!rec || datos.t < rec.t) {
+    records.guarda(vehId, tramo().id, datos);
+    rec = datos; memoria.set(claveMemoria(), datos);
+    refSombra = datos.sombra ? records.decodificaSombra(datos.sombra) : null;
+    if (refSombra && refSombra.length < 2) refSombra = null;
+    avisa('¡Tu mejor vuelta! ' + fmtRes(datos.t));
+  } else avisa('Vuelta ' + fmtRes(datos.t));
+  pintaRecord(); pinMejor();
+}
+function tiempoSombra(ms, s, dur) {
+  const n = ms.length;
+  if (s <= ms[0][0]) return 0;
+  if (s >= ms[n - 1][0]) return dur;
+  let lo = 0, hi = n - 1;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (ms[mid][0] <= s) lo = mid; else hi = mid; }
+  const ds = ms[hi][0] - ms[lo][0], f = ds > 1e-6 ? clamp((s - ms[lo][0]) / ds, 0, 1) : 0;
+  const t0 = lo === n - 1 ? dur : lo * 100, t1 = hi === n - 1 ? dur : hi * 100;
+  return t0 + (t1 - t0) * f;
+}
+function creaSombra() {
+  if (fantasma && fantasma.id === vehId) return fantasma;
+  if (fantasma) { esc.remove(fantasma.raiz); fantasma = null; }
+  const f = VEHICULOS.find(v => v.id === vehId) || VEHICULOS[0];
+  const v = f.crear(); // instancia nueva: nunca se comparten materiales con el vehículo real
+  const mat = new THREE.MeshBasicMaterial({ color: 0x4f9fd8, transparent: true, opacity: .35, depthWrite: false });
+  v.raiz.traverse(o => {
+    if (o.isMesh) { o.material = mat; o.castShadow = false; o.receiveShadow = false; }
+    if (o.isLight || o.isSprite) o.visible = false;
+  });
+  v.raiz.visible = false; esc.add(v.raiz);
+  fantasma = { id: vehId, raiz: v.raiz, veh: v, mat };
+  return fantasma;
+}
+function actualizaSombra(dt) {
+  const dEl = $('delta'), activa = correrChk.checked && E.modo === 'juego' && E.valida && recVuelta && refVuelta && refVuelta.length > 1;
+  if (!activa) { if (dEl.textContent) dEl.textContent = ''; if (fantasma) fantasma.raiz.visible = false; return; }
+  const t = vu.t, dur = recVuelta.t, s = clamp(vu.sRel, 0, LARGO);
+  const dtMs = t - tiempoSombra(refVuelta, s, dur);
+  dEl.textContent = (dtMs < 0 ? '−' : '+') + (Math.abs(dtMs) / 1000).toFixed(2).replace('.', ',');
+  dEl.style.color = dtMs < 0 ? '#7dffa0' : '#ffc928';
+  if (t > dur + 1e-6) { if (fantasma) fantasma.raiz.visible = false; return; }
+  const g = creaSombra(), ms = refVuelta, n = ms.length;
+  let i0, i1, f;
+  if (t >= dur) { i0 = i1 = n - 1; f = 0; }
+  else {
+    const tUlt = (n - 2) * 100;
+    if (t <= tUlt) { const idx = t / 100; i0 = Math.floor(idx); i1 = Math.min(n - 2, i0 + 1); f = clamp(idx - i0, 0, 1); }
+    else { i0 = n - 2; i1 = n - 1; f = (t - tUlt) / Math.max(1e-6, dur - tUlt); }
+  }
+  const m0 = ms[i0], m1 = ms[i1], lerp = c => m0[c] + (m1[c] - m0[c]) * f;
+  const sr = lerp(0), d = lerp(1), a = lerp(2), inc = lerp(3), giro = lerp(4), v = lerp(5);
+  coloca(g.raiz, vu.meta + sr, d, a); g.raiz.position.y += brincoResalto(vu.meta + sr, v);
+  estSombra.v = v; estSombra.inc = inc; estSombra.giro = giro; estSombra.a = a; estSombra.gas = v > 1; estSombra.freno = false;
+  g.veh.anima(estSombra, dt);
+  const distCam = cam.position.distanceTo(g.raiz.position), op = .35 * clamp((distCam - 1.2) / 2.8, 0, 1);
+  g.mat.opacity = op; g.raiz.visible = op > .01;
+}
 
 // ---- mapa
 const map = $('mapa'), mx = map.getContext('2d'), LX = [Math.min(...trazo.x), Math.max(...trazo.x)], LZ = [Math.min(...trazo.z), Math.max(...trazo.z)];
@@ -247,7 +350,7 @@ function dibuja(dt) {
   if (E.modo !== 'inicio' && E.cam !== 3) { V.base.copy(cam.position); V.baseC.copy(pC); V.hay = true; mira360(casco, dt); }
   if (E.sac && E.cam !== 3) { cam.position.x += (Math.random() - .5) * E.sac * .22; cam.position.y += (Math.random() - .5) * E.sac * .22; }
   cam.lookAt(pC); if (casco) cam.rotateZ(E.inc * cm.ladeo); else if (E.cam === 0 && E.modo !== 'inicio') cam.rotateZ(E.inc * .13);
-  const foco = E.modo === 'inicio' ? q1.set(0, 45, 0) : E.cam === 3 ? q1.copy(V.pos).addScaledVector(v1.set(-Math.sin(V.ry), 0, -Math.cos(V.ry)), 30) : q1.copy(veh.raiz.position), R = E.modo === 'inicio' ? 150 : 85, sc = mundo.sol.shadow.camera; if (sc.right !== R) { sc.left = sc.bottom = -R; sc.right = sc.top = R; sc.updateProjectionMatrix(); } mundo.sol.target.position.copy(foco); mundo.sol.position.copy(foco).addScaledVector(luces.dir, 260); mundo.cielo.malla.position.copy(cam.position); const enT2 = vuelta(E.s) > TUNEL[0] - 8 && vuelta(E.s) < TUNEL[1] - 6; luces.cuadro(foco, enT2 && E.modo !== 'inicio'); mundo.holo.uniforms.f.value = 1 - .6 * luces.enc; mundo.holoA.uniforms.f.value = clamp((Math.abs(E.d) - 2.6) / 1.4, 0, 1) * (1 - .6 * luces.enc); if (nAj++ % 12 === 0) mundo.ajusta(cam.position, nivel > 1 ? .6 : movil ? .75 : 1, E.modo === 'inicio' || E.cam === 2); ren.render(esc, cam);
+  const foco = E.modo === 'inicio' ? q1.set(0, 45, 0) : E.cam === 3 ? q1.copy(V.pos).addScaledVector(v1.set(-Math.sin(V.ry), 0, -Math.cos(V.ry)), 30) : q1.copy(veh.raiz.position), R = E.modo === 'inicio' ? 150 : 85, sc = mundo.sol.shadow.camera; if (sc.right !== R) { sc.left = sc.bottom = -R; sc.right = sc.top = R; sc.updateProjectionMatrix(); } mundo.sol.target.position.copy(foco); mundo.sol.position.copy(foco).addScaledVector(luces.dir, 260); mundo.cielo.malla.position.copy(cam.position); const enT2 = vuelta(E.s) > TUNEL[0] - 8 && vuelta(E.s) < TUNEL[1] - 6; luces.cuadro(foco, enT2 && E.modo !== 'inicio'); mundo.holo.uniforms.f.value = 1 - .6 * luces.enc; mundo.holoA.uniforms.f.value = clamp((Math.abs(E.d) - 2.6) / 1.4, 0, 1) * (1 - .6 * luces.enc); if (nAj++ % 12 === 0) mundo.ajusta(cam.position, nivel > 1 ? .6 : movil ? .75 : 1, E.modo === 'inicio' || E.cam === 2); actualizaSombra(dt); ren.render(esc, cam);
 }
 let ant = 0, acum = 0, lentos = 0, nHud = 0;
 function ciclo(t) { requestAnimationFrame(ciclo); const real = (t - ant) / 1000, dt = Math.min(.05, real || 0); ant = t; if (document.hidden) return; if (E.modo !== 'inicio' && E.cam === 3) { acum = 0; motor(false); } else if (E.modo !== 'inicio') { acum += dt; while (acum >= 1 / 120) { trafico2(); paso(1 / 120); acum -= 1 / 120; } motor(gasUI); } mide(real); dibuja(dt); if (E.modo === 'juego' || E.modo === 'auto') { $('v').textContent = Math.round(E.v * 3.6); $('t').textContent = E.modo === 'auto' ? 'Demo' : fmt(E.t); if (nHud++ % 6 === 0) { mapa(); if (nHud % 12 === 1) pinRend(); } }
@@ -263,4 +366,8 @@ function mide(real) {
   lentos = fps < 42 ? lentos + 1 : 0; if (lentos >= 3 && nivel < 3) { lentos = 0; nivel++; if (nivel === 1) calidad = Math.max(1, calidad * .75); if (nivel === 2) { calidad = Math.max(.8, calidad * .8); mundo.sol.shadow.mapSize.setScalar(1024); mundo.sol.shadow.map?.dispose(); mundo.sol.shadow.map = null; } if (nivel === 3) { calidad = .7; mundo.sol.castShadow = false; } talla(); } mt = []; tR = 0;
 }
 ponTrafico(); requestAnimationFrame(ciclo);
-window.__juego = { E, T, paso, dibuja, reinicia, TR, ren, trafico2, cam, luces, V, camara }; // para pruebas
+window.__juego = {
+  E, T, paso, dibuja, reinicia, TR, ren, trafico2, cam, luces, V, camara, records,
+  estadisticas: () => rec || records.lee(vehId, tramo().id),
+  get veh() { return veh; }, get sombra() { return fantasma; },
+}; // para pruebas
