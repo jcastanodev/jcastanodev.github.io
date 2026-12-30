@@ -21,10 +21,41 @@ Desde la raíz del sitio, `npx browser-sync start --server` y abrir `/features/b
 | `js/especies.js` | Árboles y plantas |
 | `js/luces.js` | Hora del día, cielo, farola, lámparas y luces de vehículos |
 | `js/lugares.js` | Accesos, casas y luces de las ciudades |
-| `js/vehiculos.js` | Moto, piloto y tráfico |
+| `js/vehiculos.js` | Tráfico: mulas, buses y carros; reúne las piezas y la moto |
+| `js/moto.js` | Hero XPulse 200 y su piloto, con manos, pies y cuerpo animados |
+| `js/e36.js` | BMW E36: carrocería, cabina, ruedas y conductor |
+| `js/piezas.js` | Piezas y materiales compartidos por los vehículos (`kit`, `mat`, `fundir`) |
+| `js/garaje.js` | Lista de vehículos jugables y la fábrica de cada uno |
+| `js/vueltas.js` | Contabilidad de vueltas y meta de cada punto de inicio |
+| `js/records.js` | Récords por vehículo e inicio, y sombra de la mejor vuelta |
+| `js/compartir.js` | Tarjeta de la mejor vuelta (canvas) y diálogo para compartirla o descargarla |
+| `pruebas/` | Pruebas sin dependencias: `node features/boqueron/pruebas/vueltas.mjs` y `node features/boqueron/pruebas/records.mjs` |
 | `js/notas.js` | Notas de la versión en la portada |
 | `notas/` | **Contenido de las notas: `versiones.js` y `capturas/`** |
 | `datos/` | Generado por `herramientas/`. No editar a mano |
+
+### Agregar un vehículo
+
+Cada vehículo jugable es una fábrica registrada en `js/garaje.js` (`{ id, nombre, crear }`) que se puede llamar varias veces: cada llamada devuelve una instancia nueva, con sus propios materiales, porque la sombra de la mejor vuelta usa una copia aparte. Convenciones: mira hacia -Z, X+ es la derecha del conductor, Y arriba, origen a ras de piso y unidades en metros.
+
+La fábrica devuelve:
+
+```js
+{
+  id, nombre,            // 'xpulse' | 'e36', texto para el selector
+  raiz,                  // THREE.Group que juego.js coloca en la vía (posición, rumbo, pendiente, peralte)
+  g,                     // THREE.Group hijo de raiz; la inclinación y el balanceo se aplican aquí
+  piloto,                // Group que se oculta en cámara casco/cabina (manillar o tablero siguen visibles)
+  freno,                 // Mesh con MeshBasicMaterial propio; juego.js le cambia el color al frenar
+  faro: [x, y, z],       // posición de la farola en el espacio de g
+  medio: { ancho, largo }, // semiancho y semilargo para choques
+  fis: { acel, vmax, freno, agarre, giro }, // m/s², m/s, m/s², m/s², respuesta del giro (1/s)
+  camara: { atras, alto, ojo: [x, y, z], ladeo }, // persecución; ojo del conductor en g; ladeo en casco (0 a 1)
+  anima(est, dt),        // única entrada de animación; juego.js la llama en cada cuadro
+}
+```
+
+`est = { v, inc, giro, a, gas, freno }`: velocidad (m/s), inclinación pedida (+ izquierda), giro suavizado (-1..1, + izquierda), ángulo respecto a la vía, gas y freno. `anima` hace todo el movimiento interno (inclinación en `g.rotation.z`, ruedas, dirección, conductor) sin reservar memoria por cuadro. Rotación positiva en Z inclina a la izquierda; rotación positiva en Y gira la dirección a la izquierda. Si el vehículo tiene sonido propio, agrega su perfil en `MOTORES` de `js/juego.js`.
 
 ## Repartir el trabajo
 

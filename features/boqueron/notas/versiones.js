@@ -2,6 +2,19 @@
 // Cómo agregar una: sección "Versiones y notas" del README.
 export const VERSIONES = [
   {
+    version: '0.4.0', fecha: '2026-12-30T16:45:00-05:00', titulo: 'Moto, carro y tu sombra',
+    resumen: 'Llegan el BMW E36 y una moto nueva, la vuelta empieza donde arrancas, corres contra tu mejor vuelta y la compartes.',
+    cambios: [
+      { texto: 'Moto nueva: Hero XPulse 200 en verde mate, con un conductor nuevo que se mueve con la moto.', capturas: [{ archivo: 'xpulse.webp', alt: 'La moto Hero XPulse 200 verde mate vista de cerca en una curva, con el piloto inclinado' }] },
+      { texto: 'Las manos no sueltan el manillar al inclinarse: el manillar gira de verdad y, a más velocidad, hace contramanillar.', capturas: [{ archivo: 'manillar.webp', alt: 'Detalle de las manos del piloto sujetando el manillar girado mientras la moto va inclinada en la curva' }] },
+      { texto: 'BMW E36 blanco y selector de vehículo, con su propia vista de cabina.', capturas: [{ archivo: 'e36.webp', alt: 'El BMW E36 blanco visto de cerca desde una esquina, junto a la vía' }, { archivo: 'cabina.webp', alt: 'Vista desde la cabina del BMW E36, con el volante y el tablero al frente y la vía por delante' }] },
+      { texto: 'La vuelta empieza y termina donde arrancas, no siempre en La Romelia. Cada punto de inicio y cada vehículo guardan su propio récord; el mejor tiempo anterior se conserva en La Romelia con la moto.', capturas: [{ archivo: 'portada.webp', alt: 'Portada del juego con los selectores de punto de inicio y vehículo, y tu mejor vuelta guardada' }] },
+      { texto: 'Corres contra la sombra de tu mejor vuelta y ves la diferencia en vivo; una casilla te deja quitarla.', capturas: [{ archivo: 'sombra.webp', alt: 'La moto persiguiendo la sombra azul translúcida de su mejor vuelta, con la diferencia en segundos bajo el cronómetro' }] },
+      { texto: 'Comparte tu mejor vuelta como imagen o como texto.', capturas: [{ archivo: 'compartir.webp', alt: 'Diálogo para compartir con la tarjeta de la mejor vuelta: 5:33,35 en Subida, el mapa del circuito y botones para compartir, copiar texto o descargar la imagen' }] },
+      { texto: 'Esc pausa la partida y abre el menú; en el celular, el botón Menú hace lo mismo.', capturas: [{ archivo: 'menu.webp', alt: 'Menú de pausa con el vehículo, el inicio, el tiempo actual y el mejor tiempo' }] },
+    ],
+  },
+  {
     version: '0.3.0', fecha: '2026-12-30T07:44:18-05:00', titulo: 'La vía como es',
     resumen: 'Todo el circuito tiene ahora los detalles de la vía real: barreras, señales, muros, casas y vegetación en su sitio.',
     cambios: [
