@@ -5,6 +5,7 @@ import { crearLuces } from './luces.js';
 import { crearVueltas, avance } from './vueltas.js';
 import { VEHICULOS } from './garaje.js';
 import * as records from './records.js';
+import { abreCompartir } from './compartir.js';
 import { TRAMOS, LAMPARAS, RESALTOS } from '../tramos/index.js';
 
 const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), sua = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
@@ -58,7 +59,7 @@ $('vehiculo').innerHTML = VEHICULOS.map(v => `<option value="${v.id}">${v.nombre
 $('vehiculo').value = vehId;
 const tramo = () => TRAMOS.find(t => t.id === $('tramo').value) || TRAMOS[0];
 const claveMemoria = () => vehId + '|' + tramo().id;
-function pintaRecord() { $('recuerdo').textContent = rec ? `Tu mejor vuelta aquí: ${fmtRes(rec.t)}` : 'Aún no tienes vuelta aquí'; }
+function pintaRecord() { $('recuerdo').textContent = rec ? `Tu mejor vuelta aquí: ${fmtRes(rec.t)}` : 'Aún no tienes vuelta aquí'; $('bCompartir').hidden = !rec; }
 function cargaRecord() {
   const guardado = records.lee(vehId, tramo().id), sesion = memoria.get(claveMemoria());
   rec = guardado && sesion ? (sesion.t < guardado.t ? sesion : guardado) : (guardado || sesion || null);
@@ -118,8 +119,8 @@ const T = {}; const M = { ArrowLeft: 'i', a: 'i', ArrowRight: 'd', d: 'd', Arrow
 const tecla = (e, on) => { const k = M[e.key] || M[e.key.toLowerCase()]; if (k) { T[k] = on; if (E.modo !== 'inicio') e.preventDefault(); } };
 addEventListener('keyup', e => tecla(e, false)); addEventListener('blur', () => { for (const k in T) T[k] = false; });
 addEventListener('keydown', e => {
+  if ($('dCompartir')?.open) return; // el diálogo de compartir maneja sus propias teclas
   if (e.key === 'Escape') {
-    if ($('dCompartir')?.open) return; // lo cierra su propio diálogo
     if ($('dPausa').open) { e.preventDefault(); reanudar(); return; }
     if (!$('hPan').hidden) { e.preventDefault(); $('hPan').hidden = true; $('reloj').setAttribute('aria-expanded', 'false'); $('reloj').focus(); return; }
     if ((E.modo === 'juego' || E.modo === 'auto') && !E.pausa) { e.preventDefault(); pausar(); return; }
@@ -157,6 +158,16 @@ const suelta = e => e.currentTarget.blur(); for (const [id, f] of [['btnIr', () 
 // ---- pausa: congela física, tráfico, reloj, grabación y sombra; calla el motor
 let tCompHud = 0;
 function ocultaCompHud() { const b = $('bHudComp'); if (b) b.hidden = true; clearTimeout(tCompHud); }
+function muestraCompHud() {
+  const b = $('bHudComp'); if (!b) return;
+  b.hidden = false; clearTimeout(tCompHud);
+  tCompHud = setTimeout(() => { b.hidden = true; }, 7000);
+}
+function datosCompartir() {
+  const f = VEHICULOS.find(v => v.id === vehId) || VEHICULOS[0];
+  return { vehId, vehNombre: f.nombre, tramoId: tramo().id, tramoNombre: tramo().nombre, rec, trazo, largo: LARGO, meta: vu.meta };
+}
+function compartirActual(opciones) { return abreCompartir(datosCompartir(), opciones); }
 function llenaPausa() {
   $('pVeh').textContent = veh.nombre || (VEHICULOS.find(v => v.id === vehId) || VEHICULOS[0]).nombre;
   $('pIni').textContent = tramo().nombre;
@@ -203,14 +214,26 @@ function salirPortada() {
   $('btnIr').focus();
 }
 $('bMenu').addEventListener('click', e => { pausar(); suelta(e); });
-$('pSeguir').addEventListener('click', e => { reanudar(); suelta(e); });
+$('pSeguir').addEventListener('click', () => reanudar());
 $('pRei').addEventListener('click', e => {
   const auto = E.modo === 'auto'; const b = e.currentTarget;
   reanudar(); reinicia(auto); b.blur();
 });
-$('pCam').addEventListener('click', e => { camara(); if (E.pausa) dibuja(0); suelta(e); });
-$('pSon').addEventListener('click', e => { sonido(!son?.on); llenaPausa(); suelta(e); });
+$('pCam').addEventListener('click', () => { camara(); if (E.pausa) dibuja(0); });
+$('pSon').addEventListener('click', () => { sonido(!son?.on); llenaPausa(); });
 $('pSalir').addEventListener('click', () => salirPortada());
+$('pComp').addEventListener('click', () => {
+  if (!rec) return;
+  compartirActual({ alCerrar: () => { if ($('dPausa').open) $('pComp').focus(); } });
+});
+$('bCompartir').addEventListener('click', e => { compartirActual(); suelta(e); });
+$('bHudComp').addEventListener('click', () => {
+  if (!rec) return;
+  ocultaCompHud();
+  const yaPausa = E.pausa;
+  if (!yaPausa) pausar(false);
+  compartirActual({ alCerrar: () => { if (!yaPausa) reanudar(); } });
+});
 $('dPausa').addEventListener('cancel', e => { e.preventDefault(); reanudar(); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && (E.modo === 'juego' || E.modo === 'auto') && !E.pausa) pausar();
@@ -338,6 +361,7 @@ function cierraVuelta(ev) {
     refSombra = datos.sombra ? records.decodificaSombra(datos.sombra) : null;
     if (refSombra && refSombra.length < 2) refSombra = null;
     avisa('¡Tu mejor vuelta! ' + fmtRes(datos.t));
+    muestraCompHud();
   } else avisa('Vuelta ' + fmtRes(datos.t));
   pintaRecord(); pinMejor();
 }
