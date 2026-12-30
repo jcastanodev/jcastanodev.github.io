@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { crearMundo, via, punto, trazo, suelo, vuelta, dist, LARGO, META, SALIDA, ALTO, LAZO, TUNEL, ANCHO } from './mundo.js';
 import { crearMoto, crearVehiculo } from './vehiculos.js';
 import { crearLuces } from './luces.js';
-import { TRAMOS, LAMPARAS } from '../tramos/index.js';
+import { TRAMOS, LAMPARAS, RESALTOS } from '../tramos/index.js';
 
 const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), sua = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 const tactil = matchMedia('(pointer:coarse)').matches, movil = tactil || innerWidth < 700;
@@ -115,9 +115,10 @@ function mapa() { const w = map.clientWidth, h = map.clientHeight, r = Math.min(
 const pC = new THREE.Vector3(), mira = new THREE.Vector3(), q1 = new THREE.Vector3(), q2 = new THREE.Vector3(), ojo = new THREE.Vector3(); let reloj = 0;
 let nAj = 0, nivel = 0;
 function coloca(o, s, d, a = 0) { const w = via(s); punto(s, d, 0, o.position); o.rotation.set(0, 0, 0); o.rotation.order = 'YXZ'; o.rotation.y = w.r + a - Math.PI / 2; o.rotation.x = Math.atan(w.g); o.rotation.z = w.b * .9; }
+const brincoResalto = (s, v) => { for (const q of RESALTOS) { const L = q.largo || 4, x = dist(s, q.s); if (Math.abs(x) < L / 2) return Math.sin(Math.PI * (x / L + .5)) ** 2 * (.07 + .05 * clamp(v / 15, 0, 1)); } return 0; };
 function dibuja(dt) {
   if (V.hay) { cam.position.copy(V.base); pC.copy(V.baseC); V.hay = false; }
-  reloj += dt; coloca(moto.raiz, E.s, E.d, E.a); moto.g.rotation.z = E.inc; moto.piloto.rotation.z = E.inc * .16; moto.piloto.position.x = -E.inc * .09; for (const r of moto.ruedas) r.rotation.x -= E.v * dt / .33; for (const v of TR) { coloca(v.g, v.s, v.d); const d = E.modo === 'inicio' ? 0 : v.g.position.distanceTo(E.cam === 3 ? V.pos : moto.raiz.position); v.g.visible = d < 900; v.g.castShadow = d < 110; }
+  reloj += dt; coloca(moto.raiz, E.s, E.d, E.a); moto.raiz.position.y += brincoResalto(E.s, E.v); moto.g.rotation.z = E.inc; moto.piloto.rotation.z = E.inc * .16; moto.piloto.position.x = -E.inc * .09; for (const r of moto.ruedas) r.rotation.x -= E.v * dt / .33; for (const v of TR) { coloca(v.g, v.s, v.d); const d = E.modo === 'inicio' ? 0 : v.g.position.distanceTo(E.cam === 3 ? V.pos : moto.raiz.position); v.g.visible = d < 900; v.g.castShadow = d < 110; }
   mundo.holo.uniforms.t.value = reloj; mundo.holo.uniforms.moto.value.copy(moto.raiz.position);
   const casco = E.cam === 1 && E.modo !== 'inicio'; moto.piloto.visible = !casco; let fov = 62;
   if (E.modo === 'inicio') { const a = reloj * .045 + 2.5; ojo.set(Math.cos(a) * 205, 122, Math.sin(a) * 205); mira.set(0, 52, 0); if (innerWidth < innerHeight) ojo.multiplyScalar(1.35); fov = 48; cam.position.copy(ojo); if (innerWidth > 800) { q1.copy(mira).sub(ojo).normalize().cross(q2.set(0, 1, 0)); mira.addScaledVector(q1, -52); } else mira.y -= 50; pC.copy(mira); }

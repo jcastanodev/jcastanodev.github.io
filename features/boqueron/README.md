@@ -11,8 +11,14 @@ Desde la raíz del sitio, `npx browser-sync start --server` y abrir `/features/b
 | Ruta | Qué hace |
 |---|---|
 | `tramos/` | **Detalles de la vía, un archivo por tramo.** Aquí se trabaja casi siempre |
+| `js/carga.js` | Pantalla de carga; arranca `juego.js` cuando todo está listo |
 | `js/juego.js` | Física, controles, cámaras, vueltas, reloj y rendimiento |
 | `js/mundo.js` | Terreno, vía, puentes, túnel, señales, vegetación y muros |
+| `js/detalles.js` | Reúne los detalles de los tramos: pintura, vegetación y lotes de dibujo |
+| `js/bordes.js` | Barreras, bordillos, muros y taludes |
+| `js/senales.js` | Señales de tránsito, chevrones y vallas |
+| `js/objetos.js` | Edificios, postes, cables, cercas y mobiliario |
+| `js/especies.js` | Árboles y plantas |
 | `js/luces.js` | Hora del día, cielo, farola, lámparas y luces de vehículos |
 | `js/lugares.js` | Accesos, casas y luces de las ciudades |
 | `js/vehiculos.js` | Moto, piloto y tráfico |
@@ -26,28 +32,68 @@ Una persona o un agente por tramo, cada uno en su rama y tocando solo su archivo
 
 | Tramo | Archivo | Puntos | Estado |
 |---|---|---|---|
-| Retorno de El Tambo | `tambo.js` | 3300 a 4200 | En curso, esperando capturas |
-| La Romelia | `romelia.js` | 6700 a 500 | Pendiente |
-| Subida | `subida.js` | 500 a 2560 | Pendiente |
-| Túnel y helicoidal | `helicoidal.js` | 2560 a 3300 | Pendiente |
-| Salida de Santa Rosa | `santarosa.js` | 4200 a 4900 | Pendiente |
-| Bajada | `bajada.js` | 4900 a 6700 | Pendiente |
+| Retorno de El Tambo | `tambo.js` | 3300 a 4200 | Replicado (Street View, feb. y mar. 2026) |
+| La Romelia | `romelia.js` | 6700 a 500 | Replicado (Street View, feb. y mar. 2026) |
+| Subida | `subida.js` | 500 a 2560 | Replicado (Street View, feb. y mar. 2026) |
+| Túnel y helicoidal | `helicoidal.js` | 2560 a 3300 | Replicado (Street View, feb. y mar. 2026) |
+| Salida de Santa Rosa | `santarosa.js` | 4200 a 4900 | Replicado (Street View, feb. y mar. 2026) |
+| Bajada | `bajada.js` | 4900 a 6700 | Replicado (Street View, feb. y mar. 2026) |
 
 **Punto** es la distancia en metros desde La Romelia, en el sentido de la marcha. Se ve en pantalla al jugar; en la cámara Libre sigue a la cámara.
 
 ### Formato de un tramo
 
+Convenciones: `s` = punto en metros sobre la vía (LARGO≈7032, circular). `lado`: 1 izquierda, -1 derecha, en el sentido de la marcha. `d` = metros desde el eje, siempre positivo (el signo lo pone `lado`). La calzada llega a A=4.7. `desde`/`hasta` en metros; si `hasta < desde` el rango cruza la meta (circular). Todos los campos son listas opcionales en el objeto que exporta cada tramo. Alturas sobre la rasante de la vía salvo que se diga otra cosa.
+
 ```js
-senales:  [{ s: 3666, lado: -1, d: 6.9, ancho: 5.4, alto: 2.4, texto: ['Retorno', 'El Tambo'] }]
-lamparas: [{ desde: 3736, hasta: 3996, cada: 29, lado: -1 }]
-casas:    [12, 57]   // índices de CASAS en datos/lugares.js
+bordes:   [{ desde, hasta, lado, tipo }]
+  // Reemplaza el borde automático en ese rango. tipos:
+  // 'defensa' (viga W metálica gris con postes), 'defensaAlta' (viga metálica sobre murete ocre),
+  // 'jersey' (barrera new jersey de concreto ocre/beige envejecido con juntas cada 6 m, 0.85 m de alto),
+  // 'jerseyAmarillo' (igual, pintada de amarillo desgastado), 'jerseyGris' (módulos sueltos grises de 2 m),
+  // 'baranda' (viaducto helicoidal: bordillo de concreto 0.35 m + dos tubos horizontales AMARILLOS y parales amarillos cada 2 m, 1.05 m de alto),
+  // 'barandaPuente' (puente viejo: parales y dos vigas de concreto pintadas de amarillo),
+  // 'bordillo' (sardinel gris de concreto 0.2 m), 'bordilloAmarillo' (sardinel amarillo con cortes negros cada 6 m),
+  // 'cuneta' (canal de concreto en V de 1 m, sin barrera), 'nada'
+pintura:  [{ desde, hasta, izq, centro, der }]
+  // izq/der: 'blanca' | 'amarilla' | 'nada'; centro: 'discontinua' | 'continua' | 'dobleAmarilla' | 'nada'. Por defecto blanca/discontinua/blanca.
+marcas:   [{ s, d, lado, tipo, texto, largo }]
+  // pintura en el piso. tipo: 'flecha', 'flechaIzq', 'flechaRectaIzq', 'flechaVuelta', 'texto' (texto alargado legible al avanzar: 'PARE','30'),
+  // 'cebra' (paso peatonal a todo el ancho), 'lineasReductoras' (3 grupos de franjas blancas transversales), 'escolar' (rombo amarillo), 'achurado' (zona amarilla/blanca con diagonales; usa largo y ancho)
+resaltos: [{ s, largo }]      // reductor: lomo de 7 cm de alto, fondo amarillo con triángulos blancos, todo el ancho; por defecto largo 4
+taches:   [{ desde, hasta, lado, d, cada, color }]   // tachones amarillos/ojos de gato; por defecto d 4.6, cada 3, 'amarillo'
+senales:  [{ s, lado, d, tipo, texto, ancho, alto, altura, gira }]
+  // tipo: 'verde' (por defecto; texto:[líneas], bordes blancos), 'bandera' (verde grande en ménsula sobre un poste lateral, panel a 5.2 m sobre la vía),
+  // 'portico' (paneles verdes en una estructura que cruza la vía; texto:[[lineas panel1],[lineas panel2]]),
+  // 'curvaIzq','curvaDer','curvaCerradaIzq','curvaCerradaDer','sinuosa','resalto','angosta','tunel','bicicleta','altura490' (rombos amarillos con pictograma negro),
+  // 'escolar' (pentágono amarillo-verde limón), 'vel30','vel40','vel50','vel60' (círculo blanco borde rojo), 'altura490r' (circular), 'noAdelantar','noParquear', 'pare' (octágono), 'cedaPaso',
+  // 'chevronIzq','chevronDer' (panel amarillo-naranja con flecha negra), 'blanca' (panel blanco con texto negro), 'reverso' (dorso gris de una señal del otro sentido; forma en texto:'rombo'|'octagono'|'rect'), 'ledVelocidad' (panel oscuro con dígitos LED rojos y panel solar)
+chevrones: [{ desde, hasta, cada, lado, d, dir }]   // atajo: fila de chevrones; dir 1 izquierda, -1 derecha. Si un tramo declara `chevrones` (aunque sea []), en su rango se apagan los automáticos.
+muros:    [{ desde, hasta, lado, d, alto, inclina, tipo, ancho }]
+  // muro de contención que sube desde el borde. inclina = metros que se aleja arriba. tipo: 'concreto' (losas grises con juntas y manchas),
+  // 'mural' (pintura colorida de naturaleza: aves, flores blancas y amarillas, hojas, fondo turquesa/azul, composición propia), 'terrazas' (3 escalones de piedra con musgo), 'piedra'
+vallas:   [{ s, lado, d, ancho, alto, altura, titulo, lineas, fondo, tinta, patas, gira }]     // valla publicitaria con estructura metálica
+postes:   [{ s, lado, d, tipo }]   // 'luz' (concreto con brazo y luminaria hacia la vía), 'concreto', 'madera', 'metal' (alto con crucetas), 'torre' (torre de alta tensión en celosía, 28 m)
+cables:   [{ postes: [[s,lado,d],...], alto, hilos }]   // catenarias entre puntos consecutivos, `alto` 8 y `hilos` 3 por defecto
+lamparas: [{ desde, hasta, cada, lado }]              // ya existe: lámparas que alumbran de noche
+arboles:  [{ s, lado, d, especie, escala, n, largo }]  // n ejemplares repartidos al azar en `largo` metros a lo largo de la vía (y ±3 m en d). Por defecto n 1.
+  // especies: 'yarumo','saman','eucalipto','guadual','palma','platano','cafe','arbusto','pastoAlto','helecho','heliconia','araucaria','pino','secoRamas','bosque'
+edificios:[{ s, lado, d, ancho, fondo, alto, pared, techo, colorTecho, tipo, letrero, gira, base }]
+  // ancho = paralelo a la vía. d = distancia al frente. techo: 'dosAguas' | 'plano' | 'unAgua'. tipo: 'casa' | 'kiosco' (abierto con techo y mostrador) | 'local' (con vitrinas) | 'bodega' | 'fonda' (corredor con chambranas y barandas) | 'ladrillo'
+  // base: 'suelo' (por defecto, usa la altura del terreno) | 'via' (a nivel de la rasante)
+objetos:  [{ s, lado, d, tipo, ... }]   // 'tanque' (tanque blanco/rojo cilíndrico sobre la loma), 'parasol' (sombrilla de colores), 'mesas', 'cono', 'cerca' ({desde,hasta,lado,d}: cerca de alambre con postes de madera), 'malla' ({desde,hasta,lado,d}: malla eslabonada), 'baranda' ({desde,hasta,lado,d}: baranda peatonal de mirador), 'anden' ({desde,hasta,lado,d,ancho}), 'motoParqueada', 'carroParqueado', 'mojon' (poste naranja/ladrillo corto), 'banca'
+taludes:  [{ desde, hasta, lado, d, alto, inclina, color }]   // ladera de pasto/tierra pegada a la vía que sube `alto` y se aleja `inclina`; color 'pasto' | 'tierra' | 'mixto'. Tapa el hueco entre la cuneta y el terreno.
+limpiar:  [{ desde, hasta, lado, d }]    // no poner vegetación automática entre la vía y d metros en ese lado
 ```
 
-`s` es el punto, `lado` es 1 a la izquierda y -1 a la derecha, y `d` son los metros desde el eje de la vía. Los resaltos todavía no tienen soporte.
+Las `lamparas` ponen poste y alumbran de noche; `postes` de tipo `luz` son solo decorativos. `casas` son índices de `CASAS` en `datos/lugares.js`. `limpiar` quita solo la vegetación automática: la de `arboles` se respeta.
 
 ### Reglas
 
 - Nada inventado: casas, letreros, resaltos y lámparas salen de capturas reales.
+- Sin marcas comerciales, personas ni publicidad política en vallas y murales: texto genérico o composición propia.
+- Las capturas de Street View son referencia y no se suben al repositorio.
+- Menos de 1,5 millones de triángulos y 750 dibujos en cualquier punto.
 - Revisar cada cambio de día y de noche, y en celular.
 - Mirar los FPS antes y después (tocando el texto del punto se ven los detalles).
 
