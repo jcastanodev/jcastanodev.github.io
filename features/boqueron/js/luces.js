@@ -52,11 +52,17 @@ function crearLamparas(escena, puntos, movil) {
 
 export function crearLuces({ escena, ren, mundo, moto, trafico, lamparas, movil }) {
   const { sol, hemi, cielo, neblina, ventanas, ciudad } = mundo, lam = crearLamparas(escena, lamparas, movil);
-  const faro = new THREE.SpotLight(0xfff0d4, 0, 170, .5, .9, 1.1); faro.position.set(0, 1, -.75); faro.target.position.set(0, .15, -20); moto.g.add(faro, faro.target);
+  const faro = new THREE.SpotLight(0xfff0d4, 0, 170, .5, .9, 1.1); faro.target.position.set(0, .15, -20);
+  const monta = veh => {
+    if (faro.parent) faro.parent.remove(faro, faro.target);
+    faro.position.set(veh.faro[0], veh.faro[1], veh.faro[2]);
+    veh.g.add(faro, faro.target);
+  };
+  monta(moto);
   // luces de los demás vehículos: brillo atrás y charco de luz adelante
   const mCola = new THREE.SpriteMaterial(suma({ color: 0xff2412, opacity: 0 })), mPiso = new THREE.MeshBasicMaterial(suma({ color: 0xffe2b0, opacity: 0 }));
   for (const v of trafico) { for (const x of [-1, 1]) { const q = new THREE.Sprite(mCola); q.scale.setScalar(1.5); q.position.set(x * (v.w / 2 - .3), v.t === 'carro' ? .82 : 1.2, v.l / 2 + .12); v.g.add(q); } const p = new THREE.Mesh(new THREE.PlaneGeometry(7, 24), mPiso); p.rotation.x = -Math.PI / 2; p.position.set(0, .1, -v.l / 2 - 11); v.g.add(p); }
-  const luz = new THREE.Vector3(), est = { dir: luz, enc: 0 };
+  const luz = new THREE.Vector3(), est = { dir: luz, enc: 0, monta };
   /** Aplica una hora (0 a 24). */
   est.pon = hora => {
     const d = solEn(hora), el = Math.asin(d.y) / R, k = clave(el), noche = Math.min(1, Math.max(0, (-el - 1) / 8)); est.enc = Math.min(1, Math.max(0, (4 - el) / 5)); est.noche = noche;
