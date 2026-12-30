@@ -26,7 +26,14 @@ function normaliza(o) {
     golpes: Number.isFinite(o.golpes) ? o.golpes : 0,
     mitad: Number.isFinite(o.mitad) ? o.mitad : 0,
     sombra: typeof o.sombra === 'string' && o.sombra ? o.sombra : null,
+    vuelta: Number.isInteger(o.vuelta) && o.vuelta >= 1 ? o.vuelta : null,
   };
+}
+
+/** Texto de la vuelta en que se logró el récord; vacío si no se sabe. */
+export function textoVuelta(vuelta) {
+  if (!Number.isInteger(vuelta) || vuelta < 1) return '';
+  return vuelta === 1 ? 'vuelta 1, desde parado' : `vuelta ${vuelta}, lanzada`;
 }
 
 /** Migra el tiempo suelto de la versión anterior una sola vez, sin borrar la clave vieja. */

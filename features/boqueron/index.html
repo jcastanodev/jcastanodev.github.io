@@ -51,10 +51,12 @@ button:focus-visible{outline:3px solid var(--ambar);outline-offset:2px}
 .selectores{display:grid}
 .recuerdoFila{display:flex;align-items:center;gap:10px;margin:0 0 10px}
 .recuerdo{margin:0!important;font-size:15px;line-height:1.3;flex:1 1 auto;min-width:0}
+.recuerdoVuelta{display:block;margin-top:2px;font-size:13px;line-height:1.25;color:#d3dcd5}
+.recuerdoVuelta:empty{display:none}
 #bCompartir{flex:none;background:var(--ambar);color:var(--tinta);font-size:16px;min-height:36px;padding:4px 12px}
 .casilla{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:15px;line-height:1.25;cursor:pointer}
 .casilla input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--ambar)}
-@media(max-height:480px){.portada{bottom:14px;gap:11px;max-height:calc(100dvh - 24px)}.panel{padding:12px 18px}.panel h1{font-size:38px}.panel p{margin:4px 0 8px;font-size:14px;line-height:1.3}.selectores{grid-template-columns:1fr 1.15fr;gap:0 12px}.sel{display:flex;gap:8px;align-items:center;margin-bottom:8px}.sel select{flex:1;min-width:0;margin:0}.panel small{margin-top:8px}.recuerdoFila{margin:0 0 6px}.recuerdo{font-size:13px}#bCompartir{min-height:32px;font-size:14px;padding:3px 10px}.casilla{margin:0 0 8px;font-size:13px}.casilla input{width:17px;height:17px}.fila button{min-height:40px;padding:6px 16px}}
+@media(max-height:480px){.portada{bottom:14px;gap:8px;max-height:calc(100dvh - 24px)}.panel{padding:9px 18px}.panel h1{font-size:38px}.panel p{margin:3px 0 5px;font-size:14px;line-height:1.3}.selectores{grid-template-columns:1fr 1.15fr;gap:0 12px}.sel{display:flex;gap:8px;align-items:center;margin-bottom:6px}.sel select{flex:1;min-width:0;margin:0}.panel small{margin-top:8px}.recuerdoFila{margin:0 0 4px}.recuerdo{font-size:13px}.recuerdoVuelta{font-size:12px}#bCompartir{min-height:32px;font-size:14px;padding:3px 10px}.casilla{margin:0 0 6px;font-size:13px}.casilla input{width:17px;height:17px}.fila button{min-height:40px;padding:6px 16px}}
 .notas{display:flex;flex-direction:column;min-height:48px;margin:0 -5px;background:#10201aee;border-radius:14px;overflow:hidden}
 .jugando .notas{display:none}
 .notas::details-content{display:flex;flex-direction:column;min-height:0}
@@ -76,6 +78,7 @@ button:focus-visible{outline:3px solid var(--ambar);outline-offset:2px}
 @supports not selector(::details-content){.notas{overflow-y:auto;touch-action:pan-y}}
 @media(max-height:880px){.portada:has(.notas[open]){z-index:4}.notas{flex:none}.panel{flex:0 1 auto;min-height:0;overflow-y:auto;touch-action:pan-y}.notas[open]{position:fixed;top:14px;bottom:14px;left:max(15px,env(safe-area-inset-left));width:min(440px,calc(100vw - 30px));margin:0;background:#10201a}}
 @media(max-width:480px){.portada{max-height:calc(100dvh - 92px)}}
+@media(max-width:480px) and (min-height:481px){.panel{padding:14px 20px}.panel p{margin:6px 0 10px}.panel small{margin-top:10px}.sel{margin-bottom:8px}.recuerdoFila{margin-bottom:8px}.casilla{margin-bottom:8px}}
 @media(max-height:480px){.notas{min-height:44px}.notas>summary{padding:4px 18px;min-height:44px}.notas:not([open])>summary>span{display:flex;gap:10px;align-items:baseline;white-space:nowrap}.notas:not([open])>summary b{font-size:18px}.notas:not([open])>summary small{font-size:13px}}
 </style>
 <div class="portada">
@@ -90,7 +93,7 @@ button:focus-visible{outline:3px solid var(--ambar);outline-offset:2px}
     <label class="sel">Empezar en <select id="tramo"></select></label>
     <label class="sel">Vehículo <select id="vehiculo"></select></label>
   </div>
-  <div class="recuerdoFila"><p class="recuerdo" id="recuerdo">Aún no tienes vuelta aquí</p><button id="bCompartir" hidden>Compartir</button></div>
+  <div class="recuerdoFila"><p class="recuerdo"><span id="recuerdo">Aún no tienes vuelta aquí</span><span id="recuerdoVuelta" class="recuerdoVuelta"></span></p><button id="bCompartir" hidden>Compartir</button></div>
   <label class="casilla"><input type="checkbox" id="correr" checked> Correr contra mi mejor vuelta</label>
   <div class="fila"><button class="pri" id="btnIr">Arrancar</button><button id="btnVer">Solo mirar</button></div>
   <small id="ayuda">Flechas o WASD para manejar. Mantén el clic y arrastra para mirar, y acerca con la rueda. C cambia la cámara, H oculta los controles, R reinicia y Esc pausa y abre el menú. En la cámara Libre vuelas con las mismas teclas, Q baja y E sube.</small>
@@ -159,6 +162,8 @@ dialog.signo h2{font-size:48px;line-height:1;margin:0 0 12px;font-weight:700}
 .datosPausa div{display:flex;justify-content:space-between;align-items:baseline;gap:14px}
 .datosPausa dt{font-size:14px;color:#d3dcd5}
 .datosPausa dd{margin:0;font:600 20px "Barlow Condensed","Arial Narrow",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.pMejorVuelta{display:block;font:500 12px/1.3 Barlow,sans-serif;color:#d3dcd5}
+.pMejorVuelta:empty{display:none}
 .botonesPausa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .botonesPausa button{min-height:46px;padding:6px 8px;font-size:19px}
 .botonesPausa button:disabled{opacity:.45;cursor:not-allowed}
@@ -185,7 +190,7 @@ dialog.signo h2{font-size:48px;line-height:1;margin:0 0 12px;font-weight:700}
     <div><dt>Vehículo</dt><dd id="pVeh"></dd></div>
     <div><dt>Inicio</dt><dd id="pIni"></dd></div>
     <div><dt>Tiempo actual</dt><dd id="pTiempo"></dd></div>
-    <div><dt>Mejor</dt><dd id="pMejor"></dd></div>
+    <div><dt>Mejor</dt><dd><span id="pMejor"></span><small id="pMejorVuelta" class="pMejorVuelta"></small></dd></div>
   </dl>
   <div class="botonesPausa">
     <button id="pSeguir" autofocus>Seguir</button>
@@ -208,6 +213,7 @@ dialog.signo h2{font-size:48px;line-height:1;margin:0 0 12px;font-weight:700}
 .compBotones button{font-size:18px;min-height:44px;padding:6px 14px}
 #cShare{background:var(--ambar)}
 #cCerrar{background:transparent;color:var(--blanco);border:2px solid #fbfaf3aa}
+@media(max-width:480px){#dCompartir{padding:16px 20px}#cImg{max-height:min(43dvh,560px)}}
 @media(max-height:560px){
   #dCompartir{width:min(820px,calc(100vw - 24px));padding:12px 18px}
   #dCompartir h2{font-size:28px;margin-bottom:6px}

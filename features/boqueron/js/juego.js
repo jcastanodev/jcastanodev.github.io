@@ -53,13 +53,18 @@ const memoria = new Map(), estSombra = { v: 0, inc: 0, giro: 0, a: 0, gas: false
 // El reloj muestra décimas; los resultados y récords, centésimas. Todo en milisegundos.
 const fmt = ms => { const ds = Math.floor(ms / 100), m = Math.floor(ds / 600), s = Math.floor(ds / 10) % 60; return `${m}:${String(s).padStart(2, '0')}.${ds % 10}`; };
 const fmtRes = ms => { const cs = Math.round(ms / 10), m = Math.floor(cs / 6000), s = Math.floor(cs / 100) % 60, c = cs % 100; return `${m}:${String(s).padStart(2, '0')},${String(c).padStart(2, '0')}`; };
-const pinMejor = () => $('mejor').textContent = [E.modo === 'juego' && E.valida ? `Vuelta ${E.vu}` : '', E.parcial ? `Mitad ${fmtRes(E.parcial)}` : '', E.ultima ? `Última ${fmtRes(E.ultima)}` : '', rec ? `Mejor ${fmtRes(rec.t)}` : ''].filter(Boolean).join(', ');
+const mayus = t => t ? t[0].toUpperCase() + t.slice(1) : '';
+const pinMejor = () => $('mejor').textContent = [E.modo === 'juego' && E.valida ? `Vuelta ${E.vu}` : '', E.parcial ? `Mitad ${fmtRes(E.parcial)}` : '', E.ultima ? `Última ${fmtRes(E.ultima)}` : '', rec ? `Mejor ${fmtRes(rec.t)}${rec.vuelta ? ` (vuelta ${rec.vuelta})` : ''}` : ''].filter(Boolean).join(', ');
 $('tramo').innerHTML = TRAMOS.map(t => `<option value="${t.id}">${t.nombre}</option>`).join('');
 $('vehiculo').innerHTML = VEHICULOS.map(v => `<option value="${v.id}">${v.nombre}</option>`).join('');
 $('vehiculo').value = vehId;
 const tramo = () => TRAMOS.find(t => t.id === $('tramo').value) || TRAMOS[0];
 const claveMemoria = () => vehId + '|' + tramo().id;
-function pintaRecord() { $('recuerdo').textContent = rec ? `Tu mejor vuelta aquí: ${fmtRes(rec.t)}` : 'Aún no tienes vuelta aquí'; $('bCompartir').hidden = !rec; }
+function pintaRecord() {
+  $('recuerdo').textContent = rec ? `Tu mejor vuelta aquí: ${fmtRes(rec.t)}` : 'Aún no tienes vuelta aquí';
+  $('recuerdoVuelta').textContent = rec ? mayus(records.textoVuelta(rec.vuelta)) : '';
+  $('bCompartir').hidden = !rec;
+}
 function cargaRecord() {
   const guardado = records.lee(vehId, tramo().id), sesion = memoria.get(claveMemoria());
   rec = guardado && sesion ? (sesion.t < guardado.t ? sesion : guardado) : (guardado || sesion || null);
@@ -97,6 +102,16 @@ function cambiaVehiculo(id) {
   else { vu = crearVueltas(tramo().s, LARGO); mundo.ponMeta(vu.meta); cargaRecord(); }
 }
 const avisos = []; let tAviso = 0, avisoActivo = false;
+const ctxMedir = document.createElement('canvas').getContext('2d');
+function avisoRecord(ms, vuelta) {
+  const base = '¡Tu mejor vuelta! ' + fmtRes(ms);
+  const extra = vuelta ? ` en la vuelta ${vuelta}` : '';
+  if (!extra) { avisa(base); return; }
+  const cs = getComputedStyle($('aviso'));
+  ctxMedir.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const cabe = ctxMedir.measureText(base + extra).width <= innerWidth - 32; // cabe en una línea
+  avisa(base + (cabe ? extra : ''));
+}
 function muestraAviso() {
   if (!avisos.length) { avisoActivo = false; $('aviso').style.opacity = 0; return; }
   const [t, dur] = avisos.shift();
@@ -173,6 +188,7 @@ function llenaPausa() {
   $('pIni').textContent = tramo().nombre;
   $('pTiempo').textContent = E.valida ? fmt(E.t) : '0:00.0';
   $('pMejor').textContent = rec ? fmtRes(rec.t) : 'Sin récord';
+  $('pMejorVuelta').textContent = rec ? mayus(records.textoVuelta(rec.vuelta)) : '';
   $('pSon').textContent = son?.on ? 'Silenciar' : 'Sonido';
   $('pComp').disabled = !rec;
   $('pCompNota').hidden = !!rec;
@@ -350,7 +366,7 @@ function cierraVuelta(ev) {
   if (muestras) muestras.push([LARGO, E.d, E.a, E.inc, E.giro, E.v]);
   const sombra = muestras ? records.codificaSombra(muestras) : null;
   const datos = {
-    t: Math.round(lapMs), fecha: new Date().toISOString(),
+    t: Math.round(lapMs), vuelta: vu.vu - 1, fecha: new Date().toISOString(),
     vmax: +E.vmax.toFixed(2), vmed: +(LARGO / (lapMs / 1000)).toFixed(2),
     golpes: E.golpes, mitad: ev.vuelta.mitad != null ? Math.round(ev.vuelta.mitad) : 0, sombra,
   };
@@ -360,7 +376,7 @@ function cierraVuelta(ev) {
     rec = datos; memoria.set(claveMemoria(), datos);
     refSombra = datos.sombra ? records.decodificaSombra(datos.sombra) : null;
     if (refSombra && refSombra.length < 2) refSombra = null;
-    avisa('¡Tu mejor vuelta! ' + fmtRes(datos.t));
+    avisoRecord(datos.t, datos.vuelta);
     muestraCompHud();
   } else avisa('Vuelta ' + fmtRes(datos.t));
   pintaRecord(); pinMejor();

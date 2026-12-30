@@ -1,5 +1,5 @@
 // Tarjeta PNG de la mejor vuelta y diálogo para compartirla, sin librerías ni servidor.
-import { decodificaSombra } from './records.js';
+import { decodificaSombra, textoVuelta } from './records.js';
 
 const $ = id => document.getElementById(id);
 const VERDE = '#0b6b3f', VERDE_OSC = '#074427', BLANCO = '#fbfaf3', AMBAR = '#ffc928';
@@ -27,9 +27,9 @@ export function urlJuego(loc = location) { return loc.origin + loc.pathname; }
 
 /** Resumen corto para copiar o compartir como texto. */
 export function textoResumen(datos) {
-  const r = datos.rec;
-  return `${fmtRes(r.t)} en Boquerón con ${datos.vehNombre} desde ${datos.tramoNombre}. `
-    + `¿Me superas? ${urlJuego()}`;
+  const r = datos.rec, v = textoVuelta(r.vuelta);
+  return `${fmtRes(r.t)} en Boquerón con ${datos.vehNombre} desde ${datos.tramoNombre}`
+    + `${v ? `, ${v}` : ''}. ¿Me superas? ${urlJuego()}`;
 }
 
 function filasEstadisticas(rec) {
@@ -190,19 +190,26 @@ export async function dibujaTarjeta(datos) {
   poneTexto(g, entero, 76, 548, fE(), BLANCO);
   if (frac) poneTexto(g, frac, 76 + anchoTexto(g, entero, fE()), 548, fF(), AMBAR);
 
+  // Vuelta del récord, con aire bajo el tiempo y sobre las estadísticas.
+  const lapTxt = textoVuelta(r.vuelta);
+  if (lapTxt) {
+    poneTexto(g, lapTxt[0].toUpperCase() + lapTxt.slice(1), 76, 600, `600 36px ${FUENTE}`, AMBAR);
+  }
+
   // Datos: los que falten no se inventan.
   const filas = filasEstadisticas(r);
-  let yMapa = 628;
+  const yCaja = lapTxt ? 632 : 586;
+  let yMapa = lapTxt ? 684 : 628;
   if (filas.length) {
-    g.fillStyle = 'rgba(255,255,255,.09)'; rectRedondeado(g, 76, 586, 928, 128, 16); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.09)'; rectRedondeado(g, 76, yCaja, 928, 128, 16); g.fill();
     const colW = 928 / filas.length;
     filas.forEach(([rot, val], i) => {
       const cx = 76 + i * colW + 28;
-      if (i) { g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(76 + i * colW, 610, 2, 82); }
-      poneTexto(g, rot.toUpperCase(), cx, 628, `600 25px ${FUENTE}`, '#bcd6c8');
-      poneTexto(g, val, cx, 692, `600 58px ${FUENTE_C}`, BLANCO);
+      if (i) { g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(76 + i * colW, yCaja + 24, 2, 82); }
+      poneTexto(g, rot.toUpperCase(), cx, yCaja + 42, `600 25px ${FUENTE}`, '#bcd6c8');
+      poneTexto(g, val, cx, yCaja + 106, `600 58px ${FUENTE_C}`, BLANCO);
     });
-    yMapa = 754;
+    yMapa = yCaja + 168;
   }
   dibujaCircuito(g, datos, 100, yMapa, 880, 1126 - yMapa);
 

@@ -40,6 +40,7 @@ const CLAVE_LEGACY = 'boqueron-circuito-v1';
   ok(records.guarda('xpulse', 'romelia', r1) === true, 'primer récord');
   const lee = records.lee('xpulse', 'romelia');
   ok(lee && lee.t === 272180 && lee.fecha === r1.fecha && lee.vmax === 38 && lee.vmed === 25.8, 'lee campos');
+  ok(lee.vuelta === null, 'sin vuelta guardada es null');
   ok(lee.golpes === 2 && lee.mitad === 134000 && lee.sombra === null, 'lee resto');
   // peor o igual no es récord
   ok(records.guarda('xpulse', 'romelia', { ...r1, t: 272181 }) === false, 'peor no guarda');
@@ -112,6 +113,7 @@ const CLAVE_LEGACY = 'boqueron-circuito-v1';
   a.setItem(CLAVE_LEGACY, '272.18');
   const lee = records.lee('xpulse', 'romelia');
   ok(lee && lee.t === 272180 && lee.sombra === null, 'migra segundos a ms');
+  ok(lee.vuelta === null, 'migrado sin vuelta');
   ok(a.getItem(CLAVE_LEGACY) === '272.18', 'no borra la clave vieja');
   ok(records.lee('e36', 'romelia') === null, 'solo migra a xpulse/romelia');
   // si se borra el récord migrado, no vuelve a migrar (fue una sola vez)
@@ -171,6 +173,39 @@ const CLAVE_LEGACY = 'boqueron-circuito-v1';
   usa(new AlmacenFalso());
   ok(records.guarda('xpulse', 'romelia', { t: 360000, sombra: texto }) === true, 'guarda con sombra');
   ok(records.lee('xpulse', 'romelia').sombra === texto, 'sombra íntegra en storage');
+}
+
+// 7. Número de vuelta del récord: ida y vuelta, récord viejo y valores inválidos.
+{
+  const a = usa(new AlmacenFalso());
+  ok(records.guarda('xpulse', 'subida', { t: 333350, vuelta: 3 }) === true, 'guarda vuelta');
+  const rec = records.lee('xpulse', 'subida');
+  ok(rec && rec.vuelta === 3 && rec.t === 333350, 'lee vuelta entera');
+  ok(JSON.parse(a.getItem('boqueron-record-v1:xpulse:subida')).vuelta === 3, 'persiste vuelta en JSON');
+  ok(records.todos().find(x => x.veh === 'xpulse' && x.tramo === 'subida').vuelta === 3, 'todos trae vuelta');
+  ok(records.guarda('xpulse', 'subida', { t: 320000, vuelta: 1 }) === true, 'guarda vuelta 1');
+  ok(records.lee('xpulse', 'subida').vuelta === 1, 'ida y vuelta vuelta 1');
+
+  // Récord viejo sin el campo: se lee y no se inventa número.
+  a.setItem('boqueron-record-v1:e36:romelia', JSON.stringify({ t: 280000, fecha: '2026-12-30T10:00:00.000Z', vmax: 38 }));
+  const viejo = records.lee('e36', 'romelia');
+  ok(viejo && viejo.t === 280000 && viejo.vuelta === null, 'récord viejo sin vuelta = null');
+  ok(a.getItem('boqueron-record-v1:e36:romelia') === JSON.stringify({ t: 280000, fecha: '2026-12-30T10:00:00.000Z', vmax: 38 }), 'no toca el JSON viejo');
+
+  // Valores inválidos se guardan como null, sin rechazar el récord.
+  for (const [i, v] of [0, -1, 'x', 2.5].entries()) {
+    const tramo = 'invalido' + i;
+    ok(records.guarda('xpulse', tramo, { t: 200000, vuelta: v }) === true, `guarda con vuelta inválida ${v}`);
+    ok(records.lee('xpulse', tramo).vuelta === null, `vuelta inválida ${v} = null`);
+  }
+
+  // Texto único de la vuelta.
+  ok(records.textoVuelta(1) === 'vuelta 1, desde parado', 'texto vuelta 1');
+  ok(records.textoVuelta(2) === 'vuelta 2, lanzada', 'texto vuelta 2');
+  ok(records.textoVuelta(3) === 'vuelta 3, lanzada', 'texto vuelta 3');
+  for (const v of [null, undefined, 0, -1, 'x', 2.5]) {
+    ok(records.textoVuelta(v) === '', `texto vacío para ${v}`);
+  }
 }
 
 console.log(`records.mjs: ${pasos} comprobaciones OK`);
