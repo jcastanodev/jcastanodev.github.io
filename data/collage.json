@@ -23,6 +23,36 @@
     ]
   },
   {
+    "imagen": "/assets/collage/boqueron.webp",
+    "ancho": 900,
+    "alto": 900,
+    "de": "nuestro",
+    "titulo": {
+      "es": "El helicoidal de Boquerón, en moto y en 3D",
+      "en": "Boquerón's spiral bridge, by motorcycle in 3D"
+    },
+    "nota": {
+      "es": "Un juego gratis en el navegador sobre la vía real entre Dosquebradas y Santa Rosa. Prototipo.",
+      "en": "A free browser game on the real road between Dosquebradas and Santa Rosa, Colombia. Prototype."
+    },
+    "enlaces": [
+      {
+        "url": "/features/boqueron/",
+        "texto": {
+          "es": "Jugar →",
+          "en": "Play →"
+        }
+      },
+      {
+        "url": "/blog/juego-de-motos-boqueron.html",
+        "texto": {
+          "es": "Leer →",
+          "en": "Read (in Spanish) →"
+        }
+      }
+    ]
+  },
+  {
     "imagen": "/assets/collage/rodando-eje-cafetero.webp",
     "ancho": 900,
     "alto": 946,
@@ -238,29 +268,6 @@
         "texto": {
           "es": "Ver original →",
           "en": "See original →"
-        }
-      }
-    ]
-  },
-  {
-    "imagen": "/assets/collage/15-anios.webp",
-    "ancho": 900,
-    "alto": 900,
-    "de": "nuestro",
-    "titulo": {
-      "es": "15 años codificando y ningún proyecto propio",
-      "en": "15 years coding and no project of my own"
-    },
-    "nota": {
-      "es": "Lo que aprendí de escribir código para otros y empezar a construir lo mío.",
-      "en": "What I learned from writing code for others and starting to build my own."
-    },
-    "enlaces": [
-      {
-        "url": "/blog/mi-propio-proyecto.html",
-        "texto": {
-          "es": "Leer →",
-          "en": "Read →"
         }
       }
     ]
