@@ -91,7 +91,7 @@ button:focus-visible{outline:3px solid var(--ambar);outline-offset:2px}
   <p class="recuerdo" id="recuerdo">Aún no tienes vuelta aquí</p>
   <label class="casilla"><input type="checkbox" id="correr" checked> Correr contra mi mejor vuelta</label>
   <div class="fila"><button class="pri" id="btnIr">Arrancar</button><button id="btnVer">Solo mirar</button></div>
-  <small id="ayuda">Flechas o WASD para manejar. Mantén el clic y arrastra para mirar, y acerca con la rueda. C cambia la cámara, H oculta los controles y R reinicia. En la cámara Libre vuelas con las mismas teclas, Q baja y E sube.</small>
+  <small id="ayuda">Flechas o WASD para manejar. Mantén el clic y arrastra para mirar, y acerca con la rueda. C cambia la cámara, H oculta los controles, R reinicia y Esc pausa y abre el menú. En la cámara Libre vuelas con las mismas teclas, Q baja y E sube.</small>
   <small>Prototipo. Las carreras, aquí y no en la vía. Trazado © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), relieve Mapzen y AWS Terrain Tiles, datos procesados por <a href="https://github.com/sebachoh/pereira-tgv" target="_blank" rel="noopener">pereira-tgv</a>.</small>
 </section>
 </div>
@@ -123,7 +123,7 @@ button:focus-visible{outline:3px solid var(--ambar);outline-offset:2px}
 <div id="hud" hidden>
   <div class="hudIzq">
     <div class="crono num"><span id="t">0:00.0</span><div id="delta" class="delta"></div><small id="mejor"></small></div>
-    <div class="ops"><button id="bCam">Cámara</button><button id="bSon">Sonido</button><button id="bLim">Ocultar</button><button id="bRei">Reiniciar</button><button id="bTra">Tramo</button></div>
+    <div class="ops"><button id="bMenu">Menú</button><button id="bCam">Cámara</button><button id="bSon">Sonido</button><button id="bLim">Ocultar</button><button id="bRei">Reiniciar</button><button id="bTra">Tramo</button></div>
     <button id="rend" aria-label="Punto de la vía y rendimiento"></button>
   </div>
   <canvas id="mapa" aria-hidden="true"></canvas>
@@ -147,6 +147,53 @@ body:not(.jugando) #horas{top:max(14px,env(safe-area-inset-top))}
 </style>
 <div id="horas"><button id="reloj" aria-expanded="false" aria-controls="hPan" title="Cambiar la hora del día"><span id="hTxt">12:00</span><small id="hSub">Hora real</small></button>
   <div id="hPan" hidden><input id="hRan" type="range" min="0" max="1439" step="5" aria-label="Hora del día"><div><button data-h="6.25">Amanecer</button><button data-h="12">Mediodía</button><button data-h="17.6">Atardecer</button><button data-h="21">Noche</button><button class="real" data-h="">Volver a la hora real</button></div></div></div>
+<style>
+dialog.signo{background:var(--verde);color:var(--blanco);border:3px solid var(--blanco);outline:5px solid var(--verde);border-radius:14px;padding:24px;width:min(430px,calc(100vw - 28px));max-height:calc(100dvh - 24px);overflow-y:auto;box-shadow:0 18px 60px #000a}
+dialog.signo::backdrop{background:#0a1511c4}
+dialog.signo h2{font-size:48px;line-height:1;margin:0 0 12px;font-weight:700}
+.datosPausa{display:grid;gap:4px;margin:0 0 16px;padding:12px 14px;background:#ffffff16;border-radius:10px}
+.datosPausa div{display:flex;justify-content:space-between;align-items:baseline;gap:14px}
+.datosPausa dt{font-size:14px;color:#d3dcd5}
+.datosPausa dd{margin:0;font:600 20px "Barlow Condensed","Arial Narrow",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.botonesPausa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.botonesPausa button{min-height:46px;padding:6px 8px;font-size:19px}
+.botonesPausa button:disabled{opacity:.45;cursor:not-allowed}
+#pSeguir{grid-column:1/-1;background:var(--ambar)}
+#pComp,#pCompNota,#pSalir{grid-column:1/-1}
+#pSalir{background:transparent;color:var(--blanco);border:2px solid #fbfaf3aa}
+.nota{margin:0;font-size:14px;line-height:1.35;color:#d3dcd5}
+.notaPausa{margin-top:12px}
+@media(max-height:480px){
+  dialog.signo{padding:12px 18px;width:min(620px,calc(100vw - 24px))}
+  dialog.signo h2{font-size:30px;margin-bottom:6px}
+  .datosPausa{grid-template-columns:1fr 1fr;gap:2px 18px;padding:7px 12px;margin-bottom:8px}
+  .datosPausa dt{font-size:12px}.datosPausa dd{font-size:16px}
+  .botonesPausa{grid-template-columns:repeat(3,1fr);gap:6px}
+  .botonesPausa button{min-height:38px;font-size:16px;padding:4px 10px}
+  #pSeguir{grid-column:auto}#pComp{grid-column:span 2}#pSalir{grid-column:1/-1}
+  #pCompNota{grid-column:1/-1;font-size:12px}
+  .notaPausa{display:none}
+}
+</style>
+<dialog id="dPausa" class="signo" aria-labelledby="pausaTit">
+  <h2 id="pausaTit">En pausa</h2>
+  <dl class="datosPausa">
+    <div><dt>Vehículo</dt><dd id="pVeh"></dd></div>
+    <div><dt>Inicio</dt><dd id="pIni"></dd></div>
+    <div><dt>Tiempo actual</dt><dd id="pTiempo"></dd></div>
+    <div><dt>Mejor</dt><dd id="pMejor"></dd></div>
+  </dl>
+  <div class="botonesPausa">
+    <button id="pSeguir" autofocus>Seguir</button>
+    <button id="pRei">Reiniciar</button>
+    <button id="pCam">Cámara</button>
+    <button id="pSon">Silenciar</button>
+    <button id="pComp" disabled>Compartir mi mejor vuelta</button>
+    <p id="pCompNota" class="nota">Aún no tienes un récord que compartir.</p>
+    <button id="pSalir">Salir a la portada</button>
+  </div>
+  <p class="nota notaPausa">Salir a la portada anula esta vuelta y te deja cambiar de vehículo o de inicio.</p>
+</dialog>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js"}}</script>
 <script type="module" src="./js/notas.js"></script>
 <script type="module" src="./js/carga.js"></script>

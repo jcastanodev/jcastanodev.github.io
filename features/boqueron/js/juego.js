@@ -9,7 +9,7 @@ import { TRAMOS, LAMPARAS, RESALTOS } from '../tramos/index.js';
 
 const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), sua = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 const tactil = matchMedia('(pointer:coarse)').matches, movil = tactil || innerWidth < 700;
-document.body.classList.toggle('tactil', tactil); if (tactil) $('ayuda').textContent = 'Flechas a la izquierda para girar, gas y freno a la derecha. Arrastra la pantalla para mirar alrededor.';
+document.body.classList.toggle('tactil', tactil); if (tactil) $('ayuda').textContent = 'Flechas a la izquierda para girar, gas y freno a la derecha. Arrastra la pantalla para mirar alrededor. El botón Menú pausa la partida.';
 let ren; try { ren = new THREE.WebGLRenderer({ canvas: $('vista'), antialias: true, powerPreference: 'high-performance' }); } catch (e) { $('inicio').querySelector('p').textContent = 'Este navegador no pudo abrir los gráficos 3D. Prueba con Chrome, Edge o Safari actualizado.'; throw e; }
 ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap; ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = 1.02;
 let calidad = Math.min(devicePixelRatio, movil ? 1.5 : 2);
@@ -44,7 +44,7 @@ for (const b of document.querySelectorAll('[data-h]')) b.addEventListener('click
 ponHora(); setInterval(() => { if (horaFija === null) ponHora(); }, 10000);
 
 // ---- estado
-const E = { modo: 'inicio', s: SALIDA, d: -1.8, v: 0, a: 0, giro: 0, inc: 0, t: 0, golpes: 0, cam: 0, sac: 0, vu: 0, parcial: 0, ultima: 0, valida: false, fre: false, vmax: 0 };
+const E = { modo: 'inicio', s: SALIDA, d: -1.8, v: 0, a: 0, giro: 0, inc: 0, t: 0, golpes: 0, cam: 0, sac: 0, vu: 0, parcial: 0, ultima: 0, valida: false, fre: false, vmax: 0, pausa: false };
 const correrChk = $('correr');
 correrChk.checked = almacen.lee('boqueron-sombra') !== '0';
 let rec = null, recVuelta = null, refSombra = null, refVuelta = null, muestras = null, idxMuestra = 0, fantasma = null;
@@ -75,9 +75,9 @@ correrChk.addEventListener('change', () => {
 });
 function reinicia(auto) {
   const s0 = tramo().s; vu = crearVueltas(s0, LARGO); mundo.ponMeta(vu.meta);
-  Object.assign(E, { modo: auto ? 'auto' : 'juego', s: s0, d: -1.8, v: auto ? 14 : 0, a: 0, giro: 0, inc: 0, t: 0, golpes: 0, sac: 0, vu: 0, valida: false, parcial: 0, ultima: 0, corte: true, visto: {}, cam: E.cam === 3 ? 0 : E.cam, fre: false, vmax: 0 });
-  muestras = null; idxMuestra = 0; recVuelta = null; refVuelta = null; ocultaSombra();
-  V.yaw = V.pit = 0; V.zoom = 1; $('tF').textContent = 'Freno'; $('tG').textContent = 'Gas'; ponTrafico(); for (const v of TR) if (Math.abs(dist(v.s, s0)) < 45) v.s = vuelta(v.s + 90); $('inicio').hidden = true; $('hud').hidden = false; document.body.classList.add('jugando'); cargaRecord(); if (!auto) avisa(tramo().nombre);
+  Object.assign(E, { modo: auto ? 'auto' : 'juego', s: s0, d: -1.8, v: auto ? 14 : 0, a: 0, giro: 0, inc: 0, t: 0, golpes: 0, sac: 0, vu: 0, valida: false, parcial: 0, ultima: 0, corte: true, visto: {}, cam: E.cam === 3 ? 0 : E.cam, fre: false, vmax: 0, pausa: false });
+  limpiaAvisos(); muestras = null; idxMuestra = 0; recVuelta = null; refVuelta = null; ocultaSombra(); ocultaCompHud();
+  V.yaw = V.pit = 0; V.zoom = 1; $('tF').textContent = 'Freno'; $('tG').textContent = 'Gas'; ponTrafico(); for (const v of TR) if (Math.abs(dist(v.s, s0)) < 45) v.s = vuelta(v.s + 90); $('inicio').hidden = true; $('hud').hidden = false; document.body.classList.add('jugando'); cargaRecord(); if (!auto) avisa(tramo().nombre); if (!tactil) avisa('Esc para pausar', 1200);
 }
 function cambiaTramo() {
   const t = tramo();
@@ -95,13 +95,42 @@ function cambiaVehiculo(id) {
   if (E.modo !== 'inicio') reinicia(E.modo === 'auto');
   else { vu = crearVueltas(tramo().s, LARGO); mundo.ponMeta(vu.meta); cargaRecord(); }
 }
-let tAviso; function avisa(t) { $('aviso').textContent = t; $('aviso').style.opacity = 1; clearTimeout(tAviso); tAviso = setTimeout(() => $('aviso').style.opacity = 0, 1500); }
+const avisos = []; let tAviso = 0, avisoActivo = false;
+function muestraAviso() {
+  if (!avisos.length) { avisoActivo = false; $('aviso').style.opacity = 0; return; }
+  const [t, dur] = avisos.shift();
+  avisoActivo = true; $('aviso').textContent = t; $('aviso').style.opacity = 1;
+  clearTimeout(tAviso);
+  tAviso = setTimeout(() => {
+    $('aviso').style.opacity = 0;
+    tAviso = setTimeout(() => { avisoActivo = false; muestraAviso(); }, 260);
+  }, dur);
+}
+function avisa(t, dur = 1400) {
+  if (avisos.length && avisos[avisos.length - 1][0] === t) return;
+  avisos.push([t, dur]);
+  if (!avisoActivo) { clearTimeout(tAviso); muestraAviso(); }
+}
+function limpiaAvisos() { avisos.length = 0; clearTimeout(tAviso); avisoActivo = false; $('aviso').style.opacity = 0; }
 
 // ---- controles
 const T = {}; const M = { ArrowLeft: 'i', a: 'i', ArrowRight: 'd', d: 'd', ArrowUp: 'g', w: 'g', ArrowDown: 'f', s: 'f', ' ': 'f', q: 'baja', e: 'sube', Shift: 'r' };
 const tecla = (e, on) => { const k = M[e.key] || M[e.key.toLowerCase()]; if (k) { T[k] = on; if (E.modo !== 'inicio') e.preventDefault(); } };
 addEventListener('keyup', e => tecla(e, false)); addEventListener('blur', () => { for (const k in T) T[k] = false; });
-addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || /INPUT|SELECT/.test(e.target.tagName)) return; tecla(e, true); if (e.repeat || E.modo === 'inicio') return; const k = e.key.toLowerCase(); if (k === 'c') camara(); if (k === 'h') limpio(); if (k === 'r') reinicia(); });
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if ($('dCompartir')?.open) return; // lo cierra su propio diálogo
+    if ($('dPausa').open) { e.preventDefault(); reanudar(); return; }
+    if (!$('hPan').hidden) { e.preventDefault(); $('hPan').hidden = true; $('reloj').setAttribute('aria-expanded', 'false'); $('reloj').focus(); return; }
+    if ((E.modo === 'juego' || E.modo === 'auto') && !E.pausa) { e.preventDefault(); pausar(); return; }
+    return;
+  }
+  if (E.pausa) return;
+  if (e.ctrlKey || e.metaKey || /INPUT|SELECT/.test(e.target.tagName)) return;
+  tecla(e, true);
+  if (e.repeat || E.modo === 'inicio') return;
+  const k = e.key.toLowerCase(); if (k === 'c') camara(); if (k === 'h') limpio(); if (k === 'r') reinicia();
+});
 for (const [id, k] of [['tI', 'i'], ['tD', 'd'], ['tG', 'g'], ['tF', 'f']]) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); T[k] = true; }); for (const x of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(x, () => T[k] = false); }
 const CAMS = ['Persecución', 'Casco', 'Dron', 'Libre'], nomCam = i => i === 1 && vehId === 'e36' ? 'Cabina' : CAMS[i];
 const camara = () => { E.cam = (E.cam + 1) % 4; E.corte = true; V.yaw = V.pit = 0; V.zoom = 1; if (E.cam === 3) entraLibre(); $('tF').textContent = E.cam === 3 ? 'Atrás' : 'Freno'; $('tG').textContent = E.cam === 3 ? 'Avanza' : 'Gas'; avisa(nomCam(E.cam)); }; const limpio = () => { const l = document.body.classList.toggle('limpio'); if (l) avisa('Toca la pantalla para volver'); };
@@ -124,6 +153,68 @@ function mira360(casco, dt) { // gira la cámara normal alrededor de la moto (o 
   v1.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(l); if (casco) pC.copy(cam.position).add(v1); else { cam.position.copy(ce).add(v1); if (E.cam === 0 && V.pit) pC.lerp(ce, Math.min(1, (Math.abs(V.yaw) + Math.abs(V.pit)) * 1.5)); else pC.lerp(ce, Math.min(1, Math.abs(V.yaw) * 1.5)); }
 }
 const suelta = e => e.currentTarget.blur(); for (const [id, f] of [['btnIr', () => { sonido(true); reinicia(); }], ['btnVer', () => reinicia(true)], ['bCam', camara], ['bLim', limpio], ['bRei', () => reinicia()], ['bTra', () => { const n = $('tramo'); n.selectedIndex = (n.selectedIndex + 1) % TRAMOS.length; cambiaTramo(); }], ['rend', () => { largo = !largo; pinRend(); }], ['bSon', () => sonido(!son?.on)]]) $(id).addEventListener('click', e => { f(); suelta(e); });
+
+// ---- pausa: congela física, tráfico, reloj, grabación y sombra; calla el motor
+let tCompHud = 0;
+function ocultaCompHud() { const b = $('bHudComp'); if (b) b.hidden = true; clearTimeout(tCompHud); }
+function llenaPausa() {
+  $('pVeh').textContent = veh.nombre || (VEHICULOS.find(v => v.id === vehId) || VEHICULOS[0]).nombre;
+  $('pIni').textContent = tramo().nombre;
+  $('pTiempo').textContent = E.valida ? fmt(E.t) : '0:00.0';
+  $('pMejor').textContent = rec ? fmtRes(rec.t) : 'Sin récord';
+  $('pSon').textContent = son?.on ? 'Silenciar' : 'Sonido';
+  $('pComp').disabled = !rec;
+  $('pCompNota').hidden = !!rec;
+  $('pCompNota').textContent = rec ? '' : 'Aún no tienes un récord que compartir.';
+}
+function pausar(mostrarMenu = true) {
+  if (E.modo === 'inicio' || E.pausa) return;
+  E.pausa = true;
+  for (const k in T) T[k] = false;
+  V.id = null; vista.style.cursor = 'grab';
+  $('hPan').hidden = true; $('reloj').setAttribute('aria-expanded', 'false');
+  volumenMotor();
+  if (mostrarMenu) {
+    llenaPausa();
+    const d = $('dPausa'); if (!d.open) d.showModal();
+    $('pSeguir').focus();
+  }
+}
+function reanudar() {
+  if (!E.pausa) return;
+  E.pausa = false;
+  const d = $('dPausa'); if (d.open) d.close();
+  for (const k in T) T[k] = false;
+  acum = 0; ant = performance.now();
+  volumenMotor(); if (son?.on) motor(gasUI);
+}
+function salirPortada() {
+  E.pausa = false;
+  const d = $('dPausa'); if (d.open) d.close();
+  if (son) sonido(false); else $('bSon').textContent = 'Sonido';
+  for (const k in T) T[k] = false;
+  limpiaAvisos(); ocultaCompHud();
+  muestras = null; idxMuestra = 0; recVuelta = null; refVuelta = null; ocultaSombra();
+  vu = crearVueltas(tramo().s, LARGO); mundo.ponMeta(vu.meta);
+  Object.assign(E, { modo: 'inicio', s: SALIDA, d: -1.8, v: 0, a: 0, giro: 0, inc: 0, t: 0, golpes: 0, sac: 0, vu: 0, valida: false, parcial: 0, ultima: 0, visto: {}, fre: false, vmax: 0, corte: true });
+  V.hay = false; V.yaw = V.pit = 0; V.zoom = 1;
+  $('inicio').hidden = false; $('hud').hidden = true; document.body.classList.remove('jugando', 'limpio');
+  cargaRecord();
+  $('btnIr').focus();
+}
+$('bMenu').addEventListener('click', e => { pausar(); suelta(e); });
+$('pSeguir').addEventListener('click', e => { reanudar(); suelta(e); });
+$('pRei').addEventListener('click', e => {
+  const auto = E.modo === 'auto'; const b = e.currentTarget;
+  reanudar(); reinicia(auto); b.blur();
+});
+$('pCam').addEventListener('click', e => { camara(); if (E.pausa) dibuja(0); suelta(e); });
+$('pSon').addEventListener('click', e => { sonido(!son?.on); llenaPausa(); suelta(e); });
+$('pSalir').addEventListener('click', () => salirPortada());
+$('dPausa').addEventListener('cancel', e => { e.preventDefault(); reanudar(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && (E.modo === 'juego' || E.modo === 'auto') && !E.pausa) pausar();
+});
 $('tramo').addEventListener('change', e => { cambiaTramo(); e.target.blur(); });
 $('vehiculo').addEventListener('change', e => { cambiaVehiculo(e.target.value); e.target.blur(); });
 
@@ -149,8 +240,11 @@ let son; function sonido(on) {
     if (!son) { const c = new (window.AudioContext || window.webkitAudioContext)(), sal = c.createGain(), f = c.createBiquadFilter(), gm = c.createGain(); sal.gain.value = 0; sal.connect(c.destination); f.type = 'lowpass'; f.Q.value = 2; gm.gain.value = .16; f.connect(gm).connect(sal); const o = Array.from({ length: 6 }, () => { const q = c.createOscillator(), g = c.createGain(); g.gain.value = 0; q.connect(g).connect(f); q.start(); return [q, g]; });
       const b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), D = b.getChannelData(0); for (let i = 0; i < D.length; i++) D[i] = Math.random() * 2 - 1; const n = c.createBufferSource(); n.buffer = b; n.loop = true; const fv = c.createBiquadFilter(), gv = c.createGain(); fv.type = 'bandpass'; fv.frequency.value = 650; fv.Q.value = .5; gv.gain.value = 0; n.connect(fv).connect(gv).connect(sal); n.start();
       const eco = c.createDelay(.5), ge = c.createGain(), gx = c.createGain(); eco.delayTime.value = .085; ge.gain.value = .5; gx.gain.value = 0; gm.connect(gx).connect(eco).connect(ge).connect(eco); eco.connect(sal); son = { c, sal, f, o, gv, gx }; }
-    son.on = on; son.c.resume(); son.sal.gain.setTargetAtTime(on ? .55 : 0, son.c.currentTime, .08); $('bSon').textContent = on ? 'Silenciar' : 'Sonido';
+    son.on = on; son.c.resume(); volumenMotor(); $('bSon').textContent = on ? 'Silenciar' : 'Sonido';
   } catch { }
+}
+function volumenMotor() { // el motor se calla en pausa sin cambiar la preferencia de sonido
+  if (son) son.sal.gain.setTargetAtTime(son.on && !E.pausa ? .55 : 0, son.c.currentTime, E.pausa ? .04 : .08);
 }
 function motor(gas) {
   if (!son?.on) return;
@@ -383,8 +477,14 @@ function dibuja(dt) {
   const foco = E.modo === 'inicio' ? q1.set(0, 45, 0) : E.cam === 3 ? q1.copy(V.pos).addScaledVector(v1.set(-Math.sin(V.ry), 0, -Math.cos(V.ry)), 30) : q1.copy(veh.raiz.position), R = E.modo === 'inicio' ? 150 : 85, sc = mundo.sol.shadow.camera; if (sc.right !== R) { sc.left = sc.bottom = -R; sc.right = sc.top = R; sc.updateProjectionMatrix(); } mundo.sol.target.position.copy(foco); mundo.sol.position.copy(foco).addScaledVector(luces.dir, 260); mundo.cielo.malla.position.copy(cam.position); const enT2 = vuelta(E.s) > TUNEL[0] - 8 && vuelta(E.s) < TUNEL[1] - 6; luces.cuadro(foco, enT2 && E.modo !== 'inicio'); mundo.holo.uniforms.f.value = 1 - .6 * luces.enc; mundo.holoA.uniforms.f.value = clamp((Math.abs(E.d) - 2.6) / 1.4, 0, 1) * (1 - .6 * luces.enc); if (nAj++ % 12 === 0) mundo.ajusta(cam.position, nivel > 1 ? .6 : movil ? .75 : 1, E.modo === 'inicio' || E.cam === 2); actualizaSombra(dt); ren.render(esc, cam);
 }
 let ant = 0, acum = 0, lentos = 0, nHud = 0;
-function ciclo(t) { requestAnimationFrame(ciclo); const real = (t - ant) / 1000, dt = Math.min(.05, real || 0); ant = t; if (document.hidden) return; if (E.modo !== 'inicio' && E.cam === 3) { acum = 0; motor(false); } else if (E.modo !== 'inicio') { acum += dt; while (acum >= 1 / 120) { trafico2(); paso(1 / 120); acum -= 1 / 120; } motor(gasUI); } mide(real); dibuja(dt); if (E.modo === 'juego' || E.modo === 'auto') { $('v').textContent = Math.round(E.v * 3.6); $('t').textContent = E.modo === 'auto' ? 'Demo' : fmt(E.t); if (nHud++ % 6 === 0) { mapa(); if (nHud % 12 === 1) pinRend(); } }
-   }
+function ciclo(t) {
+  requestAnimationFrame(ciclo); const real = (t - ant) / 1000, dt = Math.min(.05, real || 0); ant = t;
+  if (document.hidden) { if ((E.modo === 'juego' || E.modo === 'auto') && !E.pausa) pausar(); return; }
+  if (E.pausa) return;
+  if (E.modo !== 'inicio' && E.cam === 3) { acum = 0; motor(false); }
+  else if (E.modo !== 'inicio') { acum += dt; while (acum >= 1 / 120) { trafico2(); paso(1 / 120); acum -= 1 / 120; } motor(gasUI); }
+  mide(real); dibuja(dt); if (E.modo === 'juego' || E.modo === 'auto') { $('v').textContent = Math.round(E.v * 3.6); $('t').textContent = E.modo === 'auto' ? 'Demo' : fmt(E.t); if (nHud++ % 6 === 0) { mapa(); if (nHud % 12 === 1) pinRend(); } }
+}
 let nTr = 0; const trafico2 = () => { if (nTr++ % 6 === 0) trafico(6 / 120); };
 // ---- rendimiento: mide y, si hace falta, baja la calidad por pasos
 const CAL = ['Alta', 'Media', 'Baja', 'Mínima']; let mt = [], tR = 0;
@@ -398,6 +498,7 @@ function mide(real) {
 ponTrafico(); requestAnimationFrame(ciclo);
 window.__juego = {
   E, T, paso, dibuja, reinicia, TR, ren, trafico2, cam, luces, V, camara, records,
+  pausar, reanudar, salirPortada,
   estadisticas: () => rec || records.lee(vehId, tramo().id),
   get veh() { return veh; }, get sombra() { return fantasma; },
 }; // para pruebas
