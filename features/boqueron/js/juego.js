@@ -262,11 +262,41 @@ function creaSombra() {
   if (fantasma) { esc.remove(fantasma.raiz); fantasma = null; }
   const f = VEHICULOS.find(v => v.id === vehId) || VEHICULOS[0];
   const v = f.crear(); // instancia nueva: nunca se comparten materiales con el vehículo real
-  const mat = new THREE.MeshBasicMaterial({ color: 0x4f9fd8, transparent: true, opacity: .35, depthWrite: false });
-  v.raiz.traverse(o => {
-    if (o.isMesh) { o.material = mat; o.castShadow = false; o.receiveShadow = false; }
-    if (o.isLight || o.isSprite) o.visible = false;
+  // Fresnel: interior tenue y borde más claro para que se lea la silueta de día y de noche.
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, depthTest: true, depthFunc: THREE.LessEqualDepth,
+    uniforms: {
+      uInterior: { value: new THREE.Color(0x2f74b8) },
+      uBorde: { value: new THREE.Color(0xc8f0ff) },
+      uOpacidad: { value: .35 },
+    },
+    vertexShader: `varying vec3 vN; varying vec3 vV;
+      void main() {
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vN = normalize(normalMatrix * normal);
+        vV = normalize(-mv.xyz);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `uniform vec3 uInterior; uniform vec3 uBorde; uniform float uOpacidad;
+      varying vec3 vN; varying vec3 vV;
+      void main() {
+        float fres = pow(1.0 - clamp(abs(dot(normalize(vN), normalize(vV))), 0.0, 1.0), 2.2);
+        gl_FragColor = vec4(mix(uInterior, uBorde, fres), mix(.16, .62, fres) * uOpacidad);
+      }`,
   });
+  // Pre-pase de profundidad: cada pieza escribe profundidad sin color y la visible usa LEQUAL,
+  // así las capas internas no se acumulan y solo se ve la superficie más cercana.
+  const soloProf = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true });
+  const piezas = [];
+  v.raiz.traverse(o => { if (o.isMesh) piezas.push(o); if (o.isLight || o.isSprite) o.visible = false; });
+  for (const o of piezas) {
+    if (!o.parent) continue;
+    const pre = new THREE.Mesh(o.geometry, soloProf);
+    pre.position.copy(o.position); pre.quaternion.copy(o.quaternion); pre.scale.copy(o.scale);
+    pre.renderOrder = -1; pre.castShadow = false; pre.receiveShadow = false; pre.frustumCulled = o.frustumCulled;
+    o.parent.add(pre);
+    o.material = mat; o.castShadow = false; o.receiveShadow = false; o.renderOrder = 0;
+  }
   v.raiz.visible = false; esc.add(v.raiz);
   fantasma = { id: vehId, raiz: v.raiz, veh: v, mat };
   return fantasma;
@@ -292,8 +322,8 @@ function actualizaSombra(dt) {
   coloca(g.raiz, vu.meta + sr, d, a); g.raiz.position.y += brincoResalto(vu.meta + sr, v);
   estSombra.v = v; estSombra.inc = inc; estSombra.giro = giro; estSombra.a = a; estSombra.gas = v > 1; estSombra.freno = false;
   g.veh.anima(estSombra, dt);
-  const distCam = cam.position.distanceTo(g.raiz.position), op = .35 * clamp((distCam - 1.2) / 2.8, 0, 1);
-  g.mat.opacity = op; g.raiz.visible = op > .01;
+  const distCam = cam.position.distanceTo(g.raiz.position), op = .9 * clamp((distCam - 1.2) / 2.8, 0, 1);
+  g.mat.uniforms.uOpacidad.value = op; g.raiz.visible = op > .01;
 }
 
 // ---- mapa
