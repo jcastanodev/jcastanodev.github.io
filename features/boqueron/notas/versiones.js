@@ -2,7 +2,7 @@
 // Cómo agregar una: sección "Versiones y notas" del README.
 export const VERSIONES = [
   {
-    version: '0.4.0', fecha: '2026-12-30T16:45:00-05:00', titulo: 'Moto, carro y tu sombra',
+    version: '0.4.0', fecha: '2026-12-30T17:01:19-05:00', titulo: 'Moto, carro y tu sombra',
     resumen: 'Llegan el BMW E36 y una moto nueva, la vuelta empieza donde arrancas, corres contra tu mejor vuelta y la compartes.',
     cambios: [
       { texto: 'Moto nueva: Hero XPulse 200 en verde mate, con un conductor nuevo que se mueve con la moto.', capturas: [{ archivo: 'xpulse.webp', alt: 'La Hero XPulse 200 verde mate al sol en una curva del alto, con el conductor de casco claro y mochila ámbar' }] },
