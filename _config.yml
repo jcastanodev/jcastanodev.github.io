@@ -9,3 +9,5 @@ exclude:
   - package-lock.json
   - README.md
   - CLAUDE.md
+  - features/boqueron/README.md
+  - features/boqueron/herramientas/
