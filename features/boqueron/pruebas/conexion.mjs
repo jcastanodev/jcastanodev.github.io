@@ -59,8 +59,23 @@ const CLAVE = 'clave-super-secreta-123';
   ok(u.searchParams.get('apiKey') === CLAVE + '+/=&', 'apiKey con URLSearchParams');
 
   ws.abrir();
-  igual(estados[estados.length - 1].estado, 'conectado', 'estado conectado al abrir');
+  // Euler abre el socket y a veces lo cierra después con 4400/4401: no está conectado aún.
+  igual(estados[estados.length - 1].estado, 'conectando', 'Euler sigue en conectando tras open');
+
+  // Tramas dañadas: no lanzan, no conectan y no producen eventos.
+  for (const dañada of ['no es json', '{', 'null', '[]', JSON.stringify({ messages: 'x' })]) {
+    ws.recibe(dañada);
+  }
+  ok(!estados.some(s => s.estado === 'conectado'), 'tramas dañadas no anuncian conectado');
+  igual(eventos.length, 0, 'tramas dañadas sin eventos');
+
+  // Primera trama JSON válida sin eventos conocidos (workerInfo/roomInfo): anuncia conectado una vez.
+  ws.recibe({ messages: [{ type: 'workerInfo', data: { connected: true } }] });
+  igual(estados.filter(s => s.estado === 'conectado').length, 1, 'conectado una vez con trama válida');
   ok(estados[estados.length - 1].texto.includes('@boqueron'), 'texto con el canal');
+  igual(eventos.length, 0, 'workerInfo no produce eventos');
+  ws.recibe({ type: 'roomInfo', data: { viewers: 3 } });
+  igual(estados.filter(s => s.estado === 'conectado').length, 1, 'conectado no se repite en la misma conexión');
 
   // Trama con varios mensajes: chat nuevo y like viejo.
   ws.recibe({ messages: [
@@ -80,11 +95,12 @@ const CLAVE = 'clave-super-secreta-123';
   ws.recibe({ type: 'WebcastChatMessage', data: { common: { msgId: 'c1' }, user: { uniqueId: 'ana', nickname: 'Ana' }, content: 'hola' } });
   igual(eventos.length, 3, 'duplicado ignorado en conexión');
 
-  // Tramas dañadas: no lanzan y no producen eventos.
-  for (const dañada of ['no es json', '{', 'null', '[]', '{}', JSON.stringify({ messages: [{ type: 'WebcastChatMessage', data: null }] }), JSON.stringify({ messages: 'x' })]) {
-    ws.recibe(dañada);
+  // Tramas sin eventos válidos: no lanzan y no producen eventos.
+  for (const sinEvento of ['{}', JSON.stringify({ messages: [{ type: 'WebcastChatMessage', data: null }] })]) {
+    ws.recibe(sinEvento);
   }
-  igual(eventos.length, 3, 'tramas dañadas ignoradas');
+  igual(eventos.length, 3, 'tramas sin eventos ignoradas');
+  igual(estados.filter(s => s.estado === 'conectado').length, 1, 'conectado sigue una sola vez');
 
   // cierra(): cierra el socket y silencia mensajes, estados y cierres posteriores.
   const estadosAntes = estados.length;
@@ -161,6 +177,7 @@ for (const code of [4400, 4401, 4403]) {
   const ws = WSfalso.todas[0];
   ws.abrir();
   ws.cerrar(code);
+  ok(!estados.some(s => s.estado === 'conectado'), `código ${code} tras open no anuncia conectado`);
   const ult = estados[estados.length - 1];
   ok(ult.estado === 'error', `código ${code} pasa a error`);
   ok(typeof ult.texto === 'string' && ult.texto.length > 0, `código ${code} trae texto`);
@@ -232,6 +249,32 @@ for (const code of [1011, 1012, 4408, 4555, 4556, 4557]) {
   pendientes[0].fn(); // aunque el temporizador dispare después de cerrar
   igual(WSfalso.todas.length, 1, 'no reconecta tras cierra');
   igual(estados.length, antes, 'no emite estado tras cierra');
+}
+
+// 5b. Cada socket nuevo anuncia conectado una sola vez en su primera trama válida.
+{
+  WSfalso.todas = [];
+  const { espera, pendientes } = colaEspera();
+  const estados = [];
+  const c = conecta({
+    fuente: 'euler', canal: '@canal', clave: CLAVE, WS: WSfalso, espera,
+    alEvento: () => {}, alEstado: s => estados.push(s),
+  });
+  const ws1 = WSfalso.todas[0];
+  ws1.abrir();
+  ws1.recibe({ type: 'workerInfo', data: {} });
+  igual(estados.filter(s => s.estado === 'conectado').length, 1, 'primer socket anuncia conectado');
+  ws1.cerrar(4404);
+  igual(pendientes.length, 1, 'programa reintento tras 4404');
+  pendientes[0].fn();
+  const ws2 = WSfalso.todas[1];
+  ws2.abrir();
+  igual(estados.filter(s => s.estado === 'conectado').length, 1, 'open del segundo socket no anuncia');
+  ws2.recibe({ type: 'roomInfo', data: {} });
+  igual(estados.filter(s => s.estado === 'conectado').length, 2, 'segundo socket anuncia en su primera trama');
+  ws2.recibe({ type: 'roomInfo', data: {} });
+  igual(estados.filter(s => s.estado === 'conectado').length, 2, 'segundo socket no repite');
+  c.cierra();
 }
 
 // 6. Simulador: lanza() genera cada tipo con contrato válido; el temporizador se detiene con cierra().

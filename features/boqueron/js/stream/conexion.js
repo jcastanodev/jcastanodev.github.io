@@ -78,11 +78,15 @@ export function conecta({
     else ws[`on${tipo}`] = fn;
   }
 
-  function recibeEuler(dato) {
+  function recibeEuler(dato, alTramaValida) {
     let marco;
     try { marco = JSON.parse(dato); } catch { return; }
     if (!marco || typeof marco !== 'object' || Array.isArray(marco)) return;
-    if (Array.isArray(marco.messages)) {
+    const conMensajes = Array.isArray(marco.messages);
+    const suelto = typeof marco.type === 'string';
+    if (!conMensajes && !suelto) return;
+    if (typeof alTramaValida === 'function') alTramaValida();
+    if (conMensajes) {
       for (const m of marco.messages) {
         if (!m || typeof m !== 'object') continue;
         const ev = normaliza(m.type, m.data);
@@ -90,10 +94,8 @@ export function conecta({
       }
       return;
     }
-    if (typeof marco.type === 'string') {
-      const ev = normaliza(marco.type, marco.data);
-      if (ev) emite(ev);
-    }
+    const ev = normaliza(marco.type, marco.data);
+    if (ev) emite(ev);
   }
 
   function recibeSala(dato) {
@@ -138,11 +140,14 @@ export function conecta({
       return;
     }
     socket = ws;
+    // Euler abre el socket antes de validar la clave o el live: 'conectado' se anuncia
+    // recién con la primera trama JSON válida de este socket.
+    let anunciado = false;
 
     escucha(ws, 'open', () => {
       if (cerrado || socket !== ws) return;
-      avisa('conectado', esEuler ? `Conectado al live de @${canal || ''}` : 'Conectado a Sala del Live');
       if (!esEuler) {
+        avisa('conectado', 'Conectado a Sala del Live');
         try { ws.send(JSON.stringify({ type: 'hello', role: 'carrera' })); } catch { /* se cerró */ }
       }
     });
@@ -151,8 +156,15 @@ export function conecta({
       if (cerrado || socket !== ws) return;
       const dato = ev && ev.data;
       if (typeof dato !== 'string') return;
-      if (esEuler) recibeEuler(dato);
-      else recibeSala(dato);
+      if (esEuler) {
+        recibeEuler(dato, () => {
+          if (anunciado) return;
+          anunciado = true;
+          avisa('conectado', `Conectado al live de @${canal || ''}`);
+        });
+      } else {
+        recibeSala(dato);
+      }
     });
 
     escucha(ws, 'close', ev => {

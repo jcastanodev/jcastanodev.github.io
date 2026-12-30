@@ -31,7 +31,7 @@ function urlHttpsDe(valor) {
     return s.startsWith('https://') ? s : '';
   }
   if (typeof valor !== 'object') return '';
-  for (const campo of [valor.url, valor.urlList, valor.urls]) {
+  for (const campo of [valor.url, valor.urlList, valor.urls, valor.mUrls]) {
     const lista = Array.isArray(campo) ? campo : (typeof campo === 'string' ? [campo] : []);
     for (const u of lista) {
       if (typeof u !== 'string') continue;
@@ -66,7 +66,10 @@ function userOf(data) {
   let nombre = recortaNombre(u.nickname || u.uniqueId || u.displayId || String(id));
   if (!nombre) nombre = recortaNombre(id);
   if (!nombre) return null;
-  const foto = fotoDe(u.profilePicture, u.profilePictureMedium, u.profilePictureLarge, u.avatarJpg);
+  const foto = fotoDe(
+    u.profilePicture, u.profilePictureMedium, u.profilePictureLarge,
+    u.avatarMedium, u.avatarThumb, u.avatarLarge, u.avatarJpg,
+  );
   return { id, nombre, foto };
 }
 
@@ -129,7 +132,10 @@ export function crearNormalizador() {
     }
 
     if (tipo === 'WebcastRoomUserSeqMessage') {
-      const n = Number(data.total ?? data.viewerCount ?? data.totalUser);
+      // totalUser es el acumulado del live; solo total o viewerCount son los de ahora.
+      const bruto = data.total ?? data.viewerCount;
+      if (bruto == null) return null;
+      const n = Number(bruto);
       if (!Number.isFinite(n) || n < 0) return null;
       return { tipo: 'espectadores', total: Math.round(n) };
     }

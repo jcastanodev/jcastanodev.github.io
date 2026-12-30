@@ -49,8 +49,10 @@ const FOTO2 = 'https://cdn.ejemplo.com/otra.jpg';
   }), { tipo: 'regalo', id: 'beto', nombre: 'Beto', foto: FOTO2, regalo: 'León', diamantes: 200, cantidad: 2 }, 'gift nuevo');
   igual(n('WebcastRoomUserSeqMessage', { common: { messageId: 'n-r1' }, total: 57 }),
     { tipo: 'espectadores', total: 57 }, 'room user nuevo total');
-  igual(n('WebcastRoomUserSeqMessage', { common: { messageId: 'n-r2' }, totalUser: 61 }),
-    { tipo: 'espectadores', total: 61 }, 'room user nuevo totalUser');
+  // totalUser es el acumulado del live, no los espectadores actuales.
+  ok(n('WebcastRoomUserSeqMessage', { common: { messageId: 'n-r2' }, totalUser: 61 }) === null, 'room user ignora totalUser');
+  ok(n('WebcastRoomUserSeqMessage', { common: { messageId: 'n-r3' } }) === null, 'room user sin total ni viewerCount');
+  ok(n('WebcastRoomUserSeqMessage', { common: { messageId: 'n-r4' }, total: null, viewerCount: null }) === null, 'room user con totales nulos');
   // displayId/idStr como identificadores.
   const conDisplay = { displayId: 'carla', nickname: 'Carla' };
   igual(n('WebcastMemberMessage', { common: { msgId: 'n-m2' }, user: conDisplay }),
@@ -157,6 +159,20 @@ const FOTO2 = 'https://cdn.ejemplo.com/otra.jpg';
   const html = '<b>Ana</b><img src=x onerror=alert(1)>';
   ok(nombreDe(html) === html.slice(0, 40), 'HTML queda como texto tal cual (sin recortar de más)');
 
+  // Foto v3: avatarMedium, luego avatarThumb, luego avatarLarge (ImageModel con urlList).
+  let kf = 0;
+  const fotoUsuario = user => crearNormalizador()('WebcastMemberMessage', {
+    common: { msgId: `v3-${kf++}` }, user: { uniqueId: 'v3', nickname: 'V3', ...user },
+  }).foto;
+  const thumb = { urlList: ['https://cdn.ejemplo.com/thumb.jpg'] };
+  const medium = { urlList: ['https://cdn.ejemplo.com/medium.jpg'] };
+  const large = { urlList: ['https://cdn.ejemplo.com/large.jpg'] };
+  ok(fotoUsuario({ avatarThumb: thumb, avatarMedium: medium, avatarLarge: large }) === 'https://cdn.ejemplo.com/medium.jpg', 'v3 prefiere mediano');
+  ok(fotoUsuario({ avatarThumb: thumb, avatarLarge: large }) === 'https://cdn.ejemplo.com/thumb.jpg', 'v3 luego pequeño');
+  ok(fotoUsuario({ avatarLarge: large }) === 'https://cdn.ejemplo.com/large.jpg', 'v3 luego grande');
+  ok(fotoUsuario({ avatarMedium: { urlList: ['http://inseguro.com/a.jpg', 'https://cdn.ejemplo.com/ok.jpg'] } }) === 'https://cdn.ejemplo.com/ok.jpg', 'v3 busca https en urlList');
+  ok(fotoUsuario({ avatarMedium: { urlList: [] }, avatarThumb: thumb }) === 'https://cdn.ejemplo.com/thumb.jpg', 'v3 mediano vacío cae a pequeño');
+
   // Nombre vacío o solo espacios: cae al id y nunca es vacío.
   const vacio = n('WebcastMemberMessage', { common: { msgId: 'nv1' }, user: { uniqueId: 'sinnombre', nickname: '' } });
   ok(vacio && vacio.nombre === 'sinnombre', 'nombre vacío usa el id');
@@ -172,6 +188,7 @@ const FOTO2 = 'https://cdn.ejemplo.com/otra.jpg';
     common: { msgId: `f${k++}` }, user: { uniqueId: 'foto', nickname: 'Foto', profilePicture: perfil },
   }).foto;
   ok(fotoDe({ urls: ['https://cdn.ejemplo.com/a.jpg'] }) === 'https://cdn.ejemplo.com/a.jpg', 'urls v1');
+  ok(fotoDe({ mUrls: ['https://cdn.ejemplo.com/m.jpg'] }) === 'https://cdn.ejemplo.com/m.jpg', 'mUrls v1');
   ok(fotoDe({ url: ['https://cdn.ejemplo.com/b.jpg'] }) === 'https://cdn.ejemplo.com/b.jpg', 'url v2');
   ok(fotoDe({ urlList: ['https://cdn.ejemplo.com/c.jpg'] }) === 'https://cdn.ejemplo.com/c.jpg', 'urlList');
   ok(fotoDe({ url: ['http://inseguro.ejemplo.com/a.jpg'] }) === '', 'http se descarta');
