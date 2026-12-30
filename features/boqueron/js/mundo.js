@@ -182,8 +182,18 @@ export function crearMundo(escena, movil) {
   const cercaInfo = (x, z) => { let m = 1e9, mv = 1e9, s = 0; for (let i = 0; i < N; i += 3) { const d = (px[i] - x) ** 2 + (pz[i] - z) ** 2; if (d < mv) { mv = d; s = i * PASO; } } m = mv; for (let i = 0; i < rampos.length; i += 3) { const d = (rampos[i][0] - x) ** 2 + (rampos[i][1] - z) ** 2; if (d < m) m = d; } return { d: Math.sqrt(m), via: Math.sqrt(mv), s }; };
   const cerca = (x, z) => cercaInfo(x, z).d, bx = T.x0 - OX, bz = -(T.y0 - OY), aX = (T.nx - 1) * T.paso, aZ = (T.ny - 1) * T.paso;
   const detalles = crearDetalles(G, { via, punto, suelo, cinta, tira, lienzo, grano, azar, movil, A, LARGO, LAZO, TUNEL, pista: P, libres, std, con, conOsc, def, ventanas: lug.ventanas, libre: lug.libre, cerca, cercaInfo, ruido, bx, bz, aX, aZ });
-  // meta
-  { const v = via(META), t = lienzo(1024, 64, (c, w, h) => { for (let i = 0; i < 32; i++) for (let j = 0; j < 2; j++) { c.fillStyle = (i + j) % 2 ? '#111' : '#f5f2e8'; c.fillRect(i * 32, j * 32, 32, 32); } }, false); const m = cinta(META, META + 1.4, [[A, .012], [-A, .012]], std(0xffffff, { map: t, polygonOffset: true, polygonOffsetFactor: -2 }), { uv: 1.4, cada: 1.4 }); const u = m.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) / (2 * A), i > 1 ? 1 : 0); G.add(m); }
+  // meta: se rehace cuando cambia el punto de inicio
+  const tMeta = lienzo(1024, 64, (c, w, h) => { for (let i = 0; i < 32; i++) for (let j = 0; j < 2; j++) { c.fillStyle = (i + j) % 2 ? '#111' : '#f5f2e8'; c.fillRect(i * 32, j * 32, 32, 32); } }, false);
+  const mMeta = std(0xffffff, { map: tMeta, polygonOffset: true, polygonOffsetFactor: -2 });
+  let metaMalla = null;
+  function ponMeta(s) {
+    if (metaMalla) { G.remove(metaMalla); metaMalla.geometry.dispose(); metaMalla = null; }
+    const m = cinta(s, s + 1.4, [[A, .012], [-A, .012]], mMeta, { uv: 1.4, cada: 1.4 });
+    const u = m.geometry.attributes.uv;
+    for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) / (2 * A), i > 1 ? 1 : 0);
+    G.add(m); metaMalla = m; m.updateMatrix(); m.matrixAutoUpdate = false;
+  }
+  ponMeta(META);
 
   // --- cielo y neblina
   const cielo = crearCielo(escena);
@@ -194,6 +204,6 @@ export function crearMundo(escena, movil) {
   const hemi = new THREE.HemisphereLight(0xbfd3ea, 0x6a7046, 1.55); escena.add(hemi);
   const luz = new THREE.DirectionalLight(0xffcf9a, 3.4); luz.castShadow = true; luz.shadow.mapSize.setScalar(movil ? 1024 : 2048); const L = 85; Object.assign(luz.shadow.camera, { left: -L, right: L, top: L, bottom: -L, near: 10, far: 520 }); luz.shadow.bias = -.0006; luz.shadow.normalBias = .25; escena.add(luz, luz.target);
   G.traverse(o => { if (o !== G) { o.updateMatrix(); o.matrixAutoUpdate = false; } });
-  return { sol: luz, hemi, cielo, holo, holoA, ajusta: detalles.ajusta, neblina: mNeb, ventanas: lug.ventanas, ciudad: lug.ciudad };
+  return { sol: luz, hemi, cielo, holo, holoA, ajusta: detalles.ajusta, neblina: mNeb, ventanas: lug.ventanas, ciudad: lug.ciudad, ponMeta };
 }
 export const trazo = { x: px, z: pz };
