@@ -12,7 +12,7 @@ const semilla = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>>
 
 // Geometría mundial fusionada por material y trozo: un dibujo, no uno por objeto repetido.
 class Lote {
-  constructor(G, largo) { this.G = G; this.largo = largo; this.b = new Map(); this.I = new THREE.Matrix4(); }
+  constructor(G, largo) { this.G = G; this.largo = largo; this.b = new Map(); this.mallas = []; this.I = new THREE.Matrix4(); }
   agregar(g, mat, s, M = this.I, sombra = false) {
     const trozo = Math.floor(mod(s, this.largo) / 160), k = `${trozo}|${mat.uuid}|${sombra ? 1 : 0}`;
     let b = this.b.get(k); if (!b) { b = { mat, sombra, gs: [] }; this.b.set(k, b); }
@@ -31,6 +31,8 @@ class Lote {
         g.setAttribute(nombre, new THREE.Float32BufferAttribute(a, tam));
       }
       g.computeBoundingSphere(); const m = new THREE.Mesh(g, b.mat); m.castShadow = b.sombra; m.receiveShadow = true; this.G.add(m);
+      // lo pequeño (señales, postes, pintura) deja de dibujarse antes que lo grande (muros, barandas, laderas)
+      const n = g.attributes.position.count; this.mallas.push({ m, o: g.boundingSphere.center, r: g.boundingSphere.radius, ver: n < 700 ? 300 : n < 2500 ? 480 : 1000, sombra: b.sombra });
       for (const q of b.gs) q.dispose();
     }
     this.b.clear();
@@ -222,6 +224,7 @@ export function crearDetalles(G, base) {
   }
   const ajusta = (p, f = 1, todo = false) => {
     const visibles = [];
+    for (const q of lote.mallas) { const d = Math.hypot(q.o.x - p.x, q.o.y - p.y, q.o.z - p.z) - q.r; q.m.visible = d < q.ver * f * (todo ? 1.6 : 1); q.m.castShadow = q.sombra && d < 130; }
     for (const q of parcelas) { const d = Math.hypot(q.o.x - p.x, q.o.y - p.y, q.o.z - p.z) - 100; q.im.visible = false; if (d < q.c.ver * f * (todo ? 1.6 : 1)) visibles.push([d, q]); }
     // En valles abiertos caben cientos de parcelas: se conservan las más cercanas dentro del presupuesto.
     visibles.sort((a, b) => a[0] - b[0]); const limite = Math.round((movil ? 170 : 300) * (f < .8 ? .8 : 1));
