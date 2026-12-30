@@ -2,6 +2,19 @@
 import * as THREE from 'three';
 import { BORDES, MUROS, TALUDES } from '../tramos/index.js';
 
+/** Altura absoluta del talud en (s, lado, d), o null si ahí no hay. Sirve para sembrar encima de la ladera y no debajo. */
+export function alturaTalud({ A, punto, suelo, partes }, s, lado, d) {
+  let y = null;
+  for (const q of TALUDES) {
+    const d0 = q.d ?? A + .9, inclina = q.inclina ?? 2.5; if ((q.lado || 1) !== lado || d < d0 || d > d0 + inclina + 2.4) continue;
+    for (const [a, b] of partes(q.desde, q.hasta)) {
+      if (s < a || s > b) continue; const x = Math.min(1, (s - a) / 7, (b - s) / 7), f = Math.max(.04, x * x * (3 - 2 * x)), t = Math.min(1, (d - d0) / inclina), p = punto(s, lado * d, (q.alto || 2) * f * (t * .72 + t * t * (3 - 2 * t) * .28)), k = Math.max(0, (d - d0 - inclina) / 2.4), v = p.y + (suelo(p.x, p.z) - p.y) * k;
+      y = y === null ? v : Math.max(y, v);
+    }
+  }
+  return y;
+}
+
 export function crearBordes(ctx) {
   const { A, azar, lote, cintaLote, baseVia, local, cilindro, punto, suelo, lienzo, std, M, I } = ctx;
   const perfil = (p, lado) => lado > 0 ? p : p.map(([d, h]) => [-d, h]).reverse();
@@ -102,7 +115,7 @@ export function crearBordes(ctx) {
     for (let i = 0; i < nM; i++) { const x = azar() * w, y = azar() * h, r = 14 + azar() * 46, c = manchas[azar() * manchas.length | 0]; for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) { const q = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r); q.addColorStop(0, `rgba(${c},.42)`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.fillRect(x + ox - r, y + oy - r, r * 2, r * 2); } }
     for (let i = 0; i < 15000; i++) { const v = azar(); g.strokeStyle = v < .5 ? `rgba(38,48,16,${.1 + azar() * .25})` : `rgba(196,200,120,${.07 + azar() * .2})`; g.lineWidth = .8 + azar(); const x = azar() * w, y = azar() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (azar() - .5) * 5, y - 3 - azar() * 7); g.stroke(); }
   }) });
-  const mLadera = { pasto: ladera('#6f7f41', ['128,132,66', '84,104,46', '146,138,82', '98,120,52'], 60), mixto: ladera('#74763f', ['134,104,62', '92,104,46', '120,84,50', '140,134,76'], 80), tierra: ladera('#8a6a43', ['112,78,46', '156,124,82', '94,100,48', '134,96,58'], 70) };
+  const mLadera = { pasto: ladera('#6f7f41', ['128,132,66', '84,104,46', '146,138,82', '98,120,52'], 60), mixto: ladera('#69743d', ['118,104,60', '84,102,44', '108,86,50', '96,116,50', '120,124,64'], 80), tierra: ladera('#8a6a43', ['112,78,46', '156,124,82', '94,100,48', '134,96,58'], 70) };
   const RT = 6, onda = (s, k) => Math.sin(s * .19 + k * 1.7) * .5 + Math.sin(s * .47 + k * 2.9) * .3 + Math.sin(s * .083 - k) * .4;
   for (const q of TALUDES) {
     const lado = q.lado || 1, d = q.d ?? A + .9, inclina = q.inclina ?? 2.5, alto = q.alto || 2, material = mLadera[q.color] || mLadera.pasto, arriba = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3();

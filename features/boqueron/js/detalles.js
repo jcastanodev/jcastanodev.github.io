@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { PINTURA, MARCAS, RESALTOS, TACHES, ARBOLES, LIMPIAR } from '../tramos/index.js';
 import * as Especies from './especies.js';
-import { crearBordes } from './bordes.js';
+import { crearBordes, alturaTalud } from './bordes.js';
 import { crearSenales } from './senales.js';
 import { crearObjetos } from './objetos.js';
 
@@ -202,16 +202,16 @@ export function crearDetalles(G, base) {
       const despeje = bajo ? 7.5 : Math.max(min, A + radio(nombre) * e + 2.2);
       if (inf.d < despeje || limpio(inf.s, lado, inf.via) || reservado(x, z, nombre === 'cafe' ? 1.2 : 2.5)) continue;
       if (Math.hypot(x, z) < 63 && !['cafe', 'arbusto', 'pastoAlto'].includes(nombre) && azar() < .75) continue;
-      agregarArbol(nombre, x, suelo(x, z) - .16, z, e, azar() * Math.PI * 2, mix(.78, 1.2, azar()), inf.s, lado);
+      const alta = alturaTalud(ctx, mod(inf.s, LARGO), lado, Math.abs(inf.via ?? inf.d)); agregarArbol(nombre, x, Math.max(suelo(x, z), alta ?? -1e9) - .16, z, e, azar() * Math.PI * 2, mix(.78, 1.2, azar()), inf.s, lado);
     }
   }
   for (const q of ARBOLES) {
-    const nombre = q.especie || 'bosque'; if (!disponible(nombre)) continue; const lado = q.lado || 1, n = Math.max(1, Math.round((q.n || 1) * (movil ? .5 : 1))), bajo = ['arbusto', 'pastoAlto', 'helecho', 'heliconia'].includes(nombre);
+    const nombre = q.especie || 'bosque'; if (!disponible(nombre)) continue; const lado = q.lado || 1, n = Math.max(1, Math.round((q.n || 1) * (movil ? .5 : 1))), bajo = ['arbusto', 'pastoAlto', 'helecho', 'heliconia', 'enredadera'].includes(nombre);
     for (let i = 0; i < n; i++) {
       const s = q.s + azar() * (q.largo || 0), e = (q.escala || 1) * mix(.88, 1.12, azar()), min = bajo ? 7.5 : Math.max(8.5, A + radio(nombre) * e + 2.2);
       let d = Math.max(min, (q.d ?? 12) + (azar() - .5) * 6);
       const p = punto(s, lado * d, 0); if (base.cerca(p.x, p.z) < min || reservado(p.x, p.z, 1.5)) continue;
-      agregarArbol(nombre, p.x, suelo(p.x, p.z) - .12, p.z, e, azar() * Math.PI * 2, mix(.85, 1.15, azar()), s, lado);
+      const alta = alturaTalud(ctx, mod(s, LARGO), lado, d); agregarArbol(nombre, p.x, Math.max(suelo(p.x, p.z), alta ?? -1e9) - .12, p.z, e, azar() * Math.PI * 2, mix(.85, 1.15, azar()), s, lado);
     }
   }
   const parcelas = [], T = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Vector3(), pos = new THREE.Vector3(), eY = new THREE.Vector3(0, 1, 0), color = new THREE.Color();
