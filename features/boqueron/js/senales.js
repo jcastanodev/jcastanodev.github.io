@@ -2,6 +2,10 @@
 import * as THREE from 'three';
 import { SENALES, CHEVRONES, VALLAS, RANGOS_CHEVRONES } from '../tramos/index.js';
 
+const ROMBOS = new Set(['curvaIzq', 'curvaDer', 'curvaCerradaIzq', 'curvaCerradaDer', 'sinuosa', 'resalto', 'angosta', 'tunel', 'bicicleta', 'altura490']);
+const CIRCULARES = new Set(['altura490r', 'noAdelantar', 'noParquear']);
+const esRombo = tipo => ROMBOS.has(tipo), esCircular = tipo => tipo.startsWith('vel') || CIRCULARES.has(tipo);
+
 export function crearSenales(ctx) {
   const { A, LARGO, LAZO, TUNEL, pista, via, lote, baseVia, local, lienzo, std, M } = ctx;
   const cacheGeo = new Map(), cacheMat = new Map(), gPoste = new THREE.CylinderGeometry(.045, .055, 1, 8), gris = std(0x858b89, { metalness: .35, roughness: .62 });
@@ -27,7 +31,7 @@ export function crearSenales(ctx) {
     if (tipo === 'reverso') { cacheMat.set(k, gris); return gris; }
     const t = lienzo(512, Math.max(128, Math.min(512, Math.round(512 * h / w))), (g, cw, ch) => {
       const ls = lineas(texto), centro = (x = cw / 2, y = ch / 2) => g.translate(x, y), textoCentro = (t, x, y, tam, color = '#171914', max = cw * .8) => { g.fillStyle = color; g.font = `900 ${tam}px "Barlow Condensed","Arial Narrow",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y, max); };
-      const verde = tipo === 'verde' || tipo === 'bandera' || tipo === 'portico', rombo = /^curva|^sinuosa|^resalto|^angosta|^tunel|^bicicleta|^altura490$/.test(tipo), circular = /^vel|altura490r|noAdelantar|noParquear/.test(tipo);
+      const verde = tipo === 'verde' || tipo === 'bandera' || tipo === 'portico', rombo = esRombo(tipo), circular = esCircular(tipo);
       g.clearRect(0, 0, cw, ch); g.fillStyle = verde ? '#096b40' : rombo ? '#f2bd27' : tipo === 'escolar' ? '#c3d62e' : tipo === 'pare' ? '#c92825' : tipo === 'chevronIzq' || tipo === 'chevronDer' ? '#f0ae24' : tipo === 'ledVelocidad' ? '#172023' : '#f3f1e8'; g.fillRect(0, 0, cw, ch);
       if (verde) {
         g.strokeStyle = '#f5f3e9'; g.lineWidth = 9; g.strokeRect(12, 12, cw - 24, ch - 24);
@@ -48,7 +52,7 @@ export function crearSenales(ctx) {
         g.lineWidth = cw * .045; g.lineCap = 'round'; g.beginPath(); g.moveTo(cw * .4, ch * .38); g.lineTo(cw * .35, ch * .59); g.lineTo(cw * .27, ch * .78); g.moveTo(cw * .35, ch * .59); g.lineTo(cw * .48, ch * .76); g.moveTo(cw * .38, ch * .43); g.lineTo(cw * .57, ch * .52); g.moveTo(cw * .61, ch * .41); g.lineTo(cw * .62, ch * .59); g.lineTo(cw * .55, ch * .76); g.moveTo(cw * .62, ch * .59); g.lineTo(cw * .73, ch * .74); g.stroke();
       } else if (circular) {
         g.fillStyle = tipo === 'noParquear' ? '#235692' : '#f5f3ec'; g.beginPath(); g.arc(cw / 2, ch / 2, cw * .46, 0, 7); g.fill(); g.strokeStyle = '#c92d27'; g.lineWidth = cw * .085; g.stroke();
-        if (/^vel/.test(tipo)) textoCentro(tipo.slice(3), cw / 2, ch * .52, ch * .46);
+        if (tipo.startsWith('vel')) textoCentro(tipo.slice(3), cw / 2, ch * .52, ch * .46);
         else if (tipo === 'altura490r') textoCentro('4,90', cw / 2, ch * .52, ch * .28);
         else if (tipo === 'noParquear') { textoCentro('E', cw / 2, ch * .51, ch * .47, '#f5f3ec'); g.strokeStyle = '#c92d27'; g.lineWidth = cw * .07; g.beginPath(); g.moveTo(cw * .22, ch * .22); g.lineTo(cw * .78, ch * .78); g.stroke(); }
         else { for (const [x, col] of [[.34, '#171914'], [.65, '#c92d27']]) { g.fillStyle = col; g.fillRect(cw * (x - .1), ch * .39, cw * .2, ch * .24); g.fillRect(cw * (x - .07), ch * .31, cw * .14, ch * .12); g.beginPath(); g.arc(cw * (x - .06), ch * .66, cw * .035, 0, 7); g.arc(cw * (x + .06), ch * .66, cw * .035, 0, 7); g.fill(); } }
@@ -59,7 +63,7 @@ export function crearSenales(ctx) {
     }, false);
     const m = std(0xffffff, { map: t, side: THREE.FrontSide, roughness: .58, emissive: tipo === 'ledVelocidad' ? 0x661109 : 0x000000, emissiveIntensity: tipo === 'ledVelocidad' ? .5 : 0 }); cacheMat.set(k, m); return m;
   };
-  const formaDe = tipo => /^curva|^sinuosa|^resalto|^angosta|^tunel|^bicicleta|^altura490$/.test(tipo) ? 'rombo' : tipo === 'escolar' ? 'pentagono' : /^vel|altura490r|noAdelantar|noParquear/.test(tipo) ? 'circulo' : tipo === 'pare' ? 'octagono' : tipo === 'cedaPaso' ? 'triangulo' : 'rect';
+  const formaDe = tipo => esRombo(tipo) ? 'rombo' : tipo === 'escolar' ? 'pentagono' : esCircular(tipo) ? 'circulo' : tipo === 'pare' ? 'octagono' : tipo === 'cedaPaso' ? 'triangulo' : 'rect';
   const panel = ({ s, base, tipo = 'verde', texto, w, h, altura, x = 0, postes = true, forma, materialPropio }) => {
     forma = forma || formaDe(tipo); const y = altura + h / 2, g = geometria(forma, w, h), mat = materialPropio || material(tipo, texto, w, h);
     lote.agregar(g, mat, s, local(base, x, y, .036), true); lote.agregar(g, gris, s, local(base, x, y, -.036, 0, Math.PI), true);
