@@ -160,7 +160,7 @@ export function crearMundo(escena, movil) {
     for (let s = a + 5; s < b - 3; s += 9) for (const d of [-3, 3]) {
       const p = punto(s, d, 5.6), m = new THREE.Mesh(lampara, lamparaMat); m.position.copy(p); m.rotation.x = Math.PI / 2; G.add(m);
       const sp = new THREE.Sprite(haloMat); sp.position.copy(punto(s, d, 5.1)); sp.scale.set(1.7, 1.7, 1); G.add(sp);
-      const piso = cinta(s - 3.5, s + 3.5, [[-2.8, .015], [2.8, .015]], new THREE.MeshBasicMaterial({ map: halo, color: 0x9fb4c8, transparent: true, opacity: .45, depthWrite: false, blending: THREE.AdditiveBlending }), { cada: 1 }), u = piso.geometry.attributes.uv, n = u.count / 2 - 1;
+      const piso = cinta(s - 3.5, s + 3.5, [[-2.8, .015], [2.8, .015]], new THREE.MeshBasicMaterial({ map: halo, color: 0x9fb4c8, transparent: true, opacity: .45, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), { cada: 1 }), u = piso.geometry.attributes.uv, n = u.count / 2 - 1;
       for (let i = 0; i < u.count; i++) u.setXY(i, i % 2, Math.floor(i / 2) / n);
       G.add(piso);
     }
