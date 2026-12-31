@@ -2,6 +2,14 @@
 // Cómo agregar una: sección "Versiones y notas" del README.
 export const VERSIONES = [
   {
+    version: '0.10.0', fecha: '2026-12-31T16:41:58-05:00', titulo: 'La música entra con la cuenta',
+    resumen: 'La música del show empieza bajito con la cuenta regresiva y a medianoche sube a todo volumen.',
+    cambios: [
+      { texto: 'Con los diez segundos de la cuenta regresiva empieza a sonar la música del show, muy bajito y subiendo poco a poco. A las 12:00 sube a todo volumen y arranca la fiesta, y el show dura lo que dura la canción.' },
+      { texto: 'Ya no hay que elegir un archivo: el botón Poner mi canción se quitó de la pantalla del show.' },
+    ],
+  },
+  {
     version: '0.9.0', fecha: '2026-12-31T16:27:48-05:00', titulo: 'Un show más largo y con tu música',
     resumen: 'El show de año nuevo dura casi tres minutos y puedes ponerle la canción que quieras desde tu equipo.',
     cambios: [

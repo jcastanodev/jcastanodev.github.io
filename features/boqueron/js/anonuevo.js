@@ -220,14 +220,15 @@ function crearSonido() {
     if (!listo()) return; let t = ac.currentTime + cuando; const b = .52;
     for (const [m, d] of MEL) { const fr = 440 * 2 ** ((m - 69) / 12); for (const [mul, a] of [[1, .07], [2, .025], [3, .012]]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = fr * mul; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(a * vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d * b * 2.2); o.connect(g); g.connect(sal); o.start(t); o.stop(t + d * b * 2.3); } t += d * b; }
   }
-  let fuente = null;
-  function cancion(buffer, desde) { // la canción que el jugador eligió en su equipo
-    para(); if (!ac || !buffer) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buffer; g.gain.value = .8 * vol; s.connect(g); g.connect(sal); s.start(0, Math.max(0, desde)); fuente = s;
+  let fuente = null, gFuente = null;
+  function cancion(buffer, desde) { // la música del show, desde el segundo `desde`
+    para(); if (!ac || !buffer) return false; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buffer; g.gain.value = .8 * vol; s.connect(g); g.connect(sal); s.start(0, Math.max(0, desde)); fuente = s; gFuente = g; return true;
   }
-  function para() { if (fuente) { try { fuente.stop(); } catch { } fuente = null; } }
+  function volCancion(desde, hasta, seg) { if (!gFuente) return; const t = ac.currentTime; gFuente.gain.cancelScheduledValues(t); gFuente.gain.setValueAtTime(desde * .8 * vol, t); gFuente.gain.linearRampToValueAtTime(hasta * .8 * vol, t + Math.max(.02, seg)); }
+  function para() { if (fuente) { try { fuente.stop(); } catch { } fuente = null; gFuente = null; } }
   async function decodifica(datos) { abre(); return ac ? await ac.decodeAudioData(datos.slice(0)) : null; }
   return {
-    abre, golpe, crepita, silba, tic, melodia, cancion, para, decodifica,
+    abre, golpe, crepita, silba, tic, melodia, cancion, volCancion, para, decodifica,
     get on() { return on; }, set on(v) { on = v; if (sal) sal._g.gain.value = v ? .9 : 0; },
     set vol(v) { vol = v; },
     reanuda() { abre(); if (ac && ac.state === 'suspended') ac.resume().catch(() => { }); },
@@ -243,11 +244,10 @@ function crearPantalla() {
     <div class="sfCuenta" aria-live="assertive"></div>
     <div class="sfTitulo"><small class="sfPre">Bienvenido</small><b class="sfAno"></b><em class="sfSub">Feliz año desde el Alto de Boquerón</em></div>
     <div class="sfViaje"><small>Viajando al</small><b class="sfViajeFecha"></b></div>
-    <div class="sfBotones"><button class="sfMusica">Poner mi canción</button><button class="sfSon">Silenciar</button><button class="sfSaltar">Saltar show</button></div>
-    <input class="sfArchivo" type="file" accept="audio/*" hidden>`;
+    <div class="sfBotones"><button class="sfSon">Silenciar</button><button class="sfSaltar">Saltar show</button></div>`;
   document.body.append(d);
   const q = s => d.querySelector(s);
-  return { d, flash: q('.sfFlash'), velo: q('.sfVelo'), reloj: q('.sfReloj'), fecha: q('.sfFecha'), cuenta: q('.sfCuenta'), titulo: q('.sfTitulo'), pre: q('.sfPre'), ano: q('.sfAno'), sub: q('.sfSub'), viaje: q('.sfViaje'), viajeFecha: q('.sfViajeFecha'), son: q('.sfSon'), saltar: q('.sfSaltar'), musica: q('.sfMusica'), archivo: q('.sfArchivo') };
+  return { d, flash: q('.sfFlash'), velo: q('.sfVelo'), reloj: q('.sfReloj'), fecha: q('.sfFecha'), cuenta: q('.sfCuenta'), titulo: q('.sfTitulo'), pre: q('.sfPre'), ano: q('.sfAno'), sub: q('.sfSub'), viaje: q('.sfViaje'), viajeFecha: q('.sfViajeFecha'), son: q('.sfSon'), saltar: q('.sfSaltar') };
 }
 
 /**
@@ -380,26 +380,30 @@ export function crearShow({ esc, punto, suelo, movil, pr = () => 1, alEmpezar, a
     return fov;
   }
 
-  // ---- canción propia: el jugador la elige en su equipo y se guarda solo en este navegador
-  let cancion = null; // { buffer, nombre }
-  const BD = 'boqueron-show', abreBD = () => new Promise((ok, no) => { const q = indexedDB.open(BD, 1); q.onupgradeneeded = () => q.result.createObjectStore('cancion'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
-  const guardaBD = async v => { try { const d = await abreBD(); d.transaction('cancion', 'readwrite').objectStore('cancion').put(v, 'una'); } catch { } };
-  const leeBD = async () => { try { const d = await abreBD(); return await new Promise(ok => { const q = d.transaction('cancion').objectStore('cancion').get('una'); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); }); } catch { return null; } };
-  async function ponCancion(datos, nombre) {
-    try { const buffer = await son.decodifica(datos); if (!buffer) return false; cancion = { buffer, nombre }; pinMusica(); if (activo) { fin = Math.max(30, buffer.duration + 1.5); armaTomas(); if (t >= 0) son.cancion(buffer, t); } return true; } catch { return false; }
+  // ---- música del show: si junto al juego hay un archivo musica.mp3, empieza bajito con la cuenta regresiva (t = -10),
+  // sube a todo volumen a medianoche y el show dura lo que dura la canción
+  const MUSICA = new URL('../musica.mp3', import.meta.url).href, ENTRA = 10;
+  let cancion = null, buscada = null, sonando = false, fuerte = false; // cancion: { buffer }
+  const finCancion = b => Math.max(30, b.duration - ENTRA + 1.5);
+  async function ponCancion(datos) {
+    try { const buffer = await son.decodifica(datos); if (!buffer) return false; cancion = { buffer }; if (activo) { fin = finCancion(buffer); armaTomas(); } return true; } catch { return false; }
   }
-  const pinMusica = () => { ui.musica.textContent = cancion ? 'Quitar mi canción' : 'Poner mi canción'; ui.musica.title = cancion ? cancion.nombre : 'Elige un archivo de audio de tu equipo; no se sube a ningún lado'; };
-  ui.musica.addEventListener('click', e => { e.currentTarget.blur(); if (cancion) { cancion = null; son.para(); guardaBD(null); pinMusica(); if (activo) { fin = Math.max(t + 20, FIN); armaTomas(); } } else ui.archivo.click(); });
-  ui.archivo.addEventListener('change', async () => { const f = ui.archivo.files[0]; ui.archivo.value = ''; if (!f) return; const datos = await f.arrayBuffer(); if (await ponCancion(datos, f.name)) guardaBD({ datos, nombre: f.name }); });
-  leeBD().then(v => { if (v?.datos) { cancion = { pendiente: v }; pinMusica(); } });
-  async function preparaCancion() { if (cancion?.pendiente) { const v = cancion.pendiente; cancion = null; await ponCancion(v.datos, v.nombre); } }
+  function sigueCancion() {
+    if (!cancion?.buffer || t < -ENTRA) return;
+    if (!sonando) { if (!son.cancion(cancion.buffer, t + ENTRA)) return; sonando = true; if (t < 0) son.volCancion(.04 + .26 * (t + ENTRA) / ENTRA, .3, -t); else { fuerte = true; son.volCancion(1, 1, .02); } }
+    if (t >= 0 && !fuerte) { fuerte = true; son.volCancion(.3, 1, .25); }
+  }
+  function preparaCancion() { // se pide una sola vez, al primer show
+    if (!buscada) buscada = fetch(MUSICA).then(r => r.ok && /audio|mpeg|octet/.test(r.headers.get('content-type') || '') ? r.arrayBuffer() : null).then(d => d && ponCancion(d)).catch(() => null);
+    return buscada;
+  }
 
   function iniciar({ automatico = false, segHastaMedianoche = PRE } = {}) {
     if (activo) return;
     const ahora = new Date(); ({ viejo, nuevo } = anos(ahora)); if (automatico) { viejo = ahora.getMonth() === 11 ? ahora.getFullYear() : ahora.getFullYear() - 1; nuevo = viejo + 1; }
     auto = automatico; prepara(); activo = true; t = -segHastaMedianoche; mediaNoche = Date.now() + segHastaMedianoche * 1000; titFinal = false; ultimoTic = 99; ultimaForma = ''; siguienteSalva = -1e9; pendientes.length = 0; flash = 0;
     son.abre(); son.reanuda(); ui.son.textContent = son.on ? 'Silenciar' : 'Sonido'; ultimaMelodia = -1e9;
-    fin = cancion?.buffer ? Math.max(30, cancion.buffer.duration + 1.5) : FIN; armaTomas(); preparaCancion().then(() => { if (activo && cancion?.buffer) { fin = Math.max(30, cancion.buffer.duration + 1.5); armaTomas(); if (t >= 0) son.cancion(cancion.buffer, t); } });
+    sonando = fuerte = false; fin = cancion?.buffer ? finCancion(cancion.buffer) : FIN; armaTomas(); preparaCancion();
     G.visible = true; polvora.limpia(); drones.coloca(CENTRO_DRONES, der, arriba, fondoDrones);
     ui.d.hidden = false; ui.titulo.classList.remove('ve'); ui.cuenta.textContent = ''; ui.fecha.textContent = `31 de diciembre de ${viejo}`;
     ui.viajeFecha.textContent = `31 de diciembre de ${viejo}, 11:59 p. m.`; ui.viaje.classList.toggle('ve', !automatico); ui.velo.style.opacity = automatico ? 0 : 1;
@@ -407,7 +411,7 @@ export function crearShow({ esc, punto, suelo, movil, pr = () => 1, alEmpezar, a
     guardado = alEmpezar?.() || null;
   }
   function terminar() {
-    if (!activo) return; activo = false; son.para(); G.visible = false; polvora.limpia(); drones.apaga(); refl.paso(0, 0);
+    if (!activo) return; activo = false; son.para(); sonando = fuerte = false; G.visible = false; polvora.limpia(); drones.apaga(); refl.paso(0, 0);
     ui.d.hidden = true; ui.titulo.classList.remove('ve'); ui.viaje.classList.remove('ve'); document.body.classList.remove('enShow');
     alTerminar?.(guardado); guardado = null;
   }
@@ -437,11 +441,11 @@ export function crearShow({ esc, punto, suelo, movil, pr = () => 1, alEmpezar, a
       const seg = 86400 + t; ui.reloj.textContent = fmtHora(seg); ui.fecha.textContent = t < 0 ? `31 de diciembre de ${viejo}` : `1 de enero de ${nuevo}`;
       const s = Math.ceil(-t);
       if (t < 0 && t >= -10) { if (s !== ultimoTic) { ultimoTic = s; son.tic(false); ui.cuenta.textContent = s; ui.cuenta.classList.remove('late'); void ui.cuenta.offsetWidth; ui.cuenta.classList.add('late'); } }
-      else if (t >= 0 && ultimoTic !== 0) { ultimoTic = 0; son.tic(true); ui.cuenta.textContent = ''; ui.pre.textContent = 'Bienvenido'; ui.ano.textContent = nuevo; ui.sub.textContent = 'Feliz año desde el Alto de Boquerón'; ui.titulo.classList.add('ve'); flashea(.6, C.oro); if (cancion?.buffer) son.cancion(cancion.buffer, t); else { son.melodia(3); ultimaMelodia = t; } }
+      else if (t >= 0 && ultimoTic !== 0) { ultimoTic = 0; son.tic(true); ui.cuenta.textContent = ''; ui.pre.textContent = 'Bienvenido'; ui.ano.textContent = nuevo; ui.sub.textContent = 'Feliz año desde el Alto de Boquerón'; ui.titulo.classList.add('ve'); flashea(.6, C.oro); if (!cancion?.buffer) { son.melodia(3); ultimaMelodia = t; } }
       if (!cancion?.buffer && t > 0 && t - ultimaMelodia > 48 && t < fin - 20) { ultimaMelodia = t; son.melodia(0); }
       if (t > 7 && t < fin - 8 && ui.titulo.classList.contains('ve')) ui.titulo.classList.remove('ve');
       if (t > fin - 8 && !titFinal) { titFinal = true; ui.pre.textContent = `Adiós ${viejo}`; ui.ano.textContent = nuevo; ui.sub.textContent = 'Gracias por correr en Boquerón'; ui.titulo.classList.add('ve'); }
-      guion(dt);
+      sigueCancion(); guion(dt);
       flash = Math.max(0, flash - dt * 1.6); ui.flash.style.opacity = flash.toFixed(3); ui.flash.style.background = `radial-gradient(ellipse at 40% 35%, rgba(${flashCol.map(v => Math.round(v * 255)).join(',')},.55), transparent 70%)`;
       if (t >= fin) terminar();
     },
