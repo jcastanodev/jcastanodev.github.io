@@ -239,17 +239,15 @@ export function crearStream(deps) {
     ui.sError.hidden = false;
   }
 
-  function guardaFormulario(claveUsada) {
-    const prev = leerConfig();
-    const canalNorm = normalizaCanal(ui.sCanal.value);
+  /** Guarda lo escrito tal como está, para que recargar la página no obligue a llenarlo otra vez. */
+  function guardaFormulario() {
+    const datos = leerConfig();
+    datos.fuente = ui.sFuente.value === 'sala' ? 'sala' : 'euler';
+    datos.canal = ui.sCanal.value.trim();
+    const clave = ui.sClave.value.trim();
+    if (clave) datos.clave = clave; else delete datos.clave;
     const limite = Number(ui.sLimite.value);
-    const datos = {
-      fuente: ui.sFuente.value === 'sala' ? 'sala' : 'euler',
-      canal: canalNorm || '',
-      limite: Number.isInteger(limite) && limite >= 1 && limite <= 100 ? limite : limitePorDefecto(),
-    };
-    if (claveUsada) datos.clave = claveUsada;
-    else if (typeof prev.clave === 'string' && prev.clave) datos.clave = prev.clave;
+    if (Number.isInteger(limite) && limite >= 1 && limite <= 100) datos.limite = limite;
     escribeConfig(datos);
   }
 
@@ -281,7 +279,7 @@ export function crearStream(deps) {
       ui.sClave.focus();
       return;
     }
-    guardaFormulario(fuente === 'euler' ? clave : '');
+    guardaFormulario();
     const d = ui.dStream;
     if (d.open) d.close();
     iniciar({
@@ -583,13 +581,14 @@ export function crearStream(deps) {
   if (ui.sFuente) {
     ui.sFuente.addEventListener('change', () => {
       actualizaFuenteConfig();
+      guardaFormulario();
       ui.sError.hidden = true;
       ui.sAviso.textContent = '';
     });
   }
-  ui.sCanal.addEventListener('input', () => { ui.sError.hidden = true; });
-  ui.sClave.addEventListener('input', () => { ui.sError.hidden = true; });
-  ui.sLimite.addEventListener('input', () => { ui.sError.hidden = true; });
+  ui.sCanal.addEventListener('input', () => { ui.sError.hidden = true; guardaFormulario(); });
+  ui.sClave.addEventListener('input', () => { ui.sError.hidden = true; guardaFormulario(); });
+  ui.sLimite.addEventListener('input', () => { ui.sError.hidden = true; guardaFormulario(); });
   ui.sEmpezar.addEventListener('click', () => validarYArrancar());
   ui.sProbar.addEventListener('click', () => validarYArrancar('simulador'));
   ui.sCerrar.addEventListener('click', () => { if (ui.dStream.open) ui.dStream.close(); });
