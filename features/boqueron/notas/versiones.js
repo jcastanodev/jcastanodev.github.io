@@ -2,6 +2,13 @@
 // Cómo agregar una: sección "Versiones y notas" del README.
 export const VERSIONES = [
   {
+    version: '0.6.1', fecha: '2026-12-30T20:17:23-05:00', titulo: 'Tus datos se quedan',
+    resumen: 'El modo stream recuerda lo que escribes en su formulario.',
+    cambios: [
+      { texto: 'Al recargar la página, el modo stream conserva la fuente, el canal, la clave y el número de corredores, aunque no hayas empezado la carrera. Se guardan solo en tu navegador, y Olvidar clave borra la clave.' },
+    ],
+  },
+  {
     version: '0.6.0', fecha: '2026-12-30T20:04:19-05:00', titulo: 'Modo stream',
     resumen: 'Tus espectadores de TikTok LIVE corren en Boquerón, y participar los hace avanzar.',
     cambios: [
