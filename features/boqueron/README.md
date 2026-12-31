@@ -29,10 +29,26 @@ Desde la raíz del sitio, `npx browser-sync start --server` y abrir `/features/b
 | `js/vueltas.js` | Contabilidad de vueltas y meta de cada punto de inicio |
 | `js/records.js` | Récords por vehículo e inicio, y sombra de la mejor vuelta |
 | `js/compartir.js` | Tarjeta de la mejor vuelta (canvas) y diálogo para compartirla o descargarla |
-| `pruebas/` | Pruebas sin dependencias: `node features/boqueron/pruebas/vueltas.mjs` y `node features/boqueron/pruebas/records.mjs` |
+| `js/stream/eventos.js` | Normaliza los mensajes de TikTok LIVE al contrato interno |
+| `js/stream/conexion.js` | Conexiones con Euler Stream, Sala del Live y el simulador; reintentos |
+| `js/stream/simulador.js` | Espectadores y eventos de prueba sin live |
+| `js/stream/carrera.js` | Puntos, formación, cupo, cola y rotación de los corredores |
+| `js/stream/director.js` | Elige al corredor enfocado y la toma de cámara |
+| `js/stream/corredores.js` | Corredores en 3D: modelos, etiquetas, estela de turbo y modelos sencillos |
+| `js/stream/tomas.js` | Cámaras del modo stream: frente, persecución, lateral, borde y dron |
+| `js/stream/stream.js` | Integración del modo stream: configuración, pantalla, menú e historial |
+| `pruebas/` | Pruebas sin dependencias: `node features/boqueron/pruebas/vueltas.mjs` y las demás `.mjs`; `pruebas/stream3d.html` es una prueba manual en el navegador |
 | `js/notas.js` | Notas de la versión en la portada |
 | `notas/` | **Contenido de las notas: `versiones.js` y `capturas/`** |
 | `datos/` | Generado por `herramientas/`. No editar a mano |
+
+### Modo stream
+
+En la portada, **Modo stream** abre la configuración. Con Euler Stream se escribe el @ del canal (o se pega el enlace de TikTok) y la clave propia, que se guarda solo en este navegador y se envía solo a Euler Stream; **Olvidar clave** la borra. También están Sala del Live local y **Probar sin live**, que usa el simulador de la página.
+
+Durante la carrera se ven los cinco primeros, el cupo, la cola, la última interacción y el estado de la conexión. El límite se cambia en vivo desde **Menú** y **Nueva carrera** pone los puntos a cero. **Ocultar** deja la vía limpia y se recupera tocando la pantalla o con H. El historial se guarda por canal cada 5 s y al salir.
+
+Para probar sin live, `?stream=demo&corredores=20` arranca directo con el simulador y 20 corredores en pista. El límite por defecto es 20 en escritorio y 10 en móvil; un número alto pide un PC más potente. `window.__juego.stream` expone `pista`, `cola` y `foco` para pruebas, sin la clave.
 
 ### Agregar un vehículo
 
