@@ -28,12 +28,11 @@ let vehId = almacen.lee('boqueron-vehiculo') || VEHICULOS[0].id;
 if (!VEHICULOS.some(v => v.id === vehId)) vehId = VEHICULOS[0].id;
 function creaVehiculo(id) {
   const f = VEHICULOS.find(v => v.id === id) || VEHICULOS[0];
-  if (!hechos.has(f.id)) hechos.set(f.id, f.crear());
-  return hechos.get(f.id);
+  const ligera = !!NIVELES[nivel].ligera, k = f.id + (ligera ? '|ligera' : ''); if (!hechos.has(k)) hechos.set(k, f.crear({ ligera })); return hechos.get(k);
 }
-let veh = creaVehiculo(vehId); esc.add(veh.raiz);
 // ---- calidad gráfica: la que elija el jugador, o automática según el equipo y los FPS medidos
-let autoCal = true, nivel = 0; const vigia = crearVigia(estima(ren, movil), movil ? 2 : 3);
+const almacenCal = new URLSearchParams(location.search).get('calidad') || almacen.lee('boqueron-calidad'), vigia = crearVigia(estima(ren, movil), movil ? 2 : 3);
+let autoCal = true, nivel = indice(almacenCal) < 0 ? vigia.nivel : indice(almacenCal), veh = creaVehiculo(vehId); esc.add(veh.raiz);
 const talla = () => { const pr = Math.max(.6, Math.min(devicePixelRatio * (NIVELES[nivel].pr < 1 ? NIVELES[nivel].pr : 1), NIVELES[nivel].pr)); ren.setPixelRatio(pr); ren.setSize(innerWidth, innerHeight, false); efectos.talla(innerWidth * pr, innerHeight * pr); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; addEventListener('resize', talla);
 
 // ---- tráfico, todo en el sentido de subida
@@ -629,7 +628,7 @@ function ponCalidad(id) {
   autoCal = indice(id) < 0; if (autoCal) id = NIVELES[vigia.nivel].id; aplicaNivel(indice(id)); const n = $('aCalidadNota'); if (n) n.textContent = autoCal ? `Ahora en ${NIVELES[nivel].nombre.toLowerCase()}. Se ajusta sola para que el juego vaya fluido.` : '';
 }
 function aplicaNivel(n) {
-  nivel = n; const q = NIVELES[n], sol = mundo.sol; sol.castShadow = q.sombra > 0; if (q.sombra && sol.shadow.mapSize.x !== q.sombra) { sol.shadow.mapSize.setScalar(q.sombra); sol.shadow.map?.dispose(); sol.shadow.map = null; }
+  nivel = n; const q = NIVELES[n], sol = mundo.sol, otro = creaVehiculo(vehId); if (otro !== veh) { caida.termina(); veh.raiz.removeFromParent(); veh = otro; esc.add(veh.raiz); luces.monta(veh); muestraVeh(); } sol.castShadow = q.sombra > 0; if (q.sombra && sol.shadow.mapSize.x !== q.sombra) { sol.shadow.mapSize.setScalar(q.sombra); sol.shadow.map?.dispose(); sol.shadow.map = null; }
   mundo.matas(q.matas * (movil ? .8 : 1)); mundo.horizonte.calidad(q.lejos, q.siluetas); mundo.pasto.calidad(q.pasto, q.alcance); efectos.calidad(q.efectos); luces.reflejos(q.reflejos); talla(); nAj = 0;
 }
 let largo = false, dat = [0, 0, 0, 0]; const puntoVer = () => { if (E.cam !== 3) return Math.round(vuelta(E.s)); let m = 1e12, k = 0; for (let i = 0; i < trazo.x.length; i++) { const d = (trazo.x[i] - V.pos.x) ** 2 + (trazo.z[i] - V.pos.z) ** 2; if (d < m) { m = d; k = i; } } return Math.round(k / trazo.x.length * LARGO); }; function pinRend() { const [f, p, t, c] = dat; $('rend').textContent = `Punto ${puntoVer()}, ${Math.round(f)} FPS` + (largo ? `\nCuadro más lento ${Math.round(p * 1000)} ms\n${(t / 1e6).toFixed(2)} M de triángulos, ${c} dibujos\nCalidad ${NIVELES[nivel].nombre.toLowerCase()}${autoCal ? ' (automática)' : ''}, ${ren.domElement.width} × ${ren.domElement.height}` : ''); }

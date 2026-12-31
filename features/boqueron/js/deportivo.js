@@ -159,7 +159,7 @@ export function crearDeportivo({ ligera = false } = {}) {
 
   // ---------- carrocería: pintura, forro interior, vidrio y negros de la jaula
   const q = cuerpo(ligera ? 2 : 3);
-  const qForro = ligera ? cuerpo(1) : q;
+  const qForro = cuerpo(ligera ? 1 : 2);
   const matPintura = new THREE.MeshPhysicalMaterial({ color: 0xff4a1c, roughness: .3, metalness: .35, clearcoat: 1, clearcoatRoughness: .05 });
   const matVidrio = new THREE.MeshPhysicalMaterial({ color: 0x0c1316, roughness: .04, metalness: 0, transparent: true, opacity: .5, depthWrite: false });
   const matNegro = new THREE.MeshStandardMaterial({ color: 0x151618, roughness: .82, metalness: .05 });

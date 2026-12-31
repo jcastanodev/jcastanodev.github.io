@@ -66,8 +66,8 @@ function cinta(s0, s1, perfil, mat, { cada = 4, uv = 8, sombra = false } = {}) {
 function tira(G, a, b, perfil, mat, o = {}) { if (b - a < .5) return; const n = Math.max(1, Math.round((b - a) / 160)); for (let i = 0; i < n; i++) G.add(cinta(mix(a, b, i / n), mix(a, b, (i + 1) / n), perfil, mat, o)); }
 
 export function crearMundo(escena, movil) {
-  const G = new THREE.Group(); escena.add(G);
-  const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .92, side: THREE.DoubleSide, ...o });
+  const G = new THREE.Group(), lomas = []; escena.add(G);
+  const w0 = new THREE.Vector3(), std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .92, side: THREE.DoubleSide, ...o });
 
   // --- terreno cercano, con huecos en las bocas del túnel
   const tPasto = lienzo(256, 256, (g, w, h) => grano(g, w, h, '214,214,206', .5, 9000));
@@ -91,7 +91,9 @@ export function crearMundo(escena, movil) {
     for (let j = 0; j < T.ny - 1; j++) for (let i = 0; i < T.nx - 1; i++) { const k = j * T.nx + i, l = k + T.nx; if (!hueco(k, k + 1, l)) idx.push(k, k + 1, l); if (!hueco(k + 1, l + 1, l)) idx.push(k + 1, l + 1, l); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
     const baldosas = new Map(), LB = 50; for (let i = 0; i < idx.length; i += 3) { const q = idx[i], k = (q % T.nx / LB | 0) + ',' + (q / T.nx / LB | 0); (baldosas.get(k) || baldosas.set(k, []).get(k)).push(idx[i], idx[i + 1], idx[i + 2]); }
-    for (const ix of baldosas.values()) { const mapa = new Map(), id2 = [], q = new THREE.BufferGeometry(), A = { position: [3, []], normal: [3, []], color: [3, []], uv: [2, []] }; for (const v of ix) { let w = mapa.get(v); if (w === undefined) { w = mapa.size; mapa.set(v, w); for (const k in A) for (let c = 0; c < A[k][0]; c++) A[k][1].push(g.attributes[k].array[v * A[k][0] + c]); } id2.push(w); } for (const k in A) q.setAttribute(k, new THREE.Float32BufferAttribute(A[k][1], A[k][0])); q.setIndex(id2); const m = new THREE.Mesh(q, matT); m.receiveShadow = true; G.add(m); }
+    for (const ix of baldosas.values()) { const mapa = new Map(), id2 = [], q = new THREE.BufferGeometry(), A = { position: [3, []], normal: [3, []], color: [3, []], uv: [2, []] }; for (const v of ix) { let w = mapa.get(v); if (w === undefined) { w = mapa.size; mapa.set(v, w); for (const k in A) for (let c = 0; c < A[k][0]; c++) A[k][1].push(g.attributes[k].array[v * A[k][0] + c]); } id2.push(w); } for (const k in A) q.setAttribute(k, new THREE.Float32BufferAttribute(A[k][1], A[k][0])); q.setIndex(id2); const m = new THREE.Mesh(q, matT); m.receiveShadow = true; G.add(m); q.computeBoundingSphere(); if (![...bocas].some(b => q.boundingSphere.center.distanceTo(w0.set(...b)) < q.boundingSphere.radius + 20)) lomas.push({ m, q, k: ix[0] }); }
+    // las baldosas lejanas usan una de cada dos o cinco filas; comparten bordes en múltiplos de 10, así que no dejan rendijas visibles
+    for (const b of lomas) { const i0 = Math.floor(b.k % T.nx / LB) * LB, j0 = Math.floor(b.k / T.nx / LB) * LB; b.g = [b.q, ...[2, 5].map(p => { const V = [], I = [], ni = Math.floor((Math.min(T.nx - 1, i0 + LB) - i0) / p) + 1, nj = Math.floor((Math.min(T.ny - 1, j0 + LB) - j0) / p) + 1, h = new THREE.BufferGeometry(); for (let j = 0; j < nj; j++) for (let i = 0; i < ni; i++) { V.push((j0 + j * p) * T.nx + i0 + i * p); if (i && j) { const k = j * ni + i; I.push(k - ni - 1, k - ni, k - 1, k - ni, k, k - 1); } } for (const n of ['position', 'normal', 'color', 'uv']) { const a = g.attributes[n], s = a.itemSize, o = new Float32Array(V.length * s); V.forEach((v, i) => { for (let c = 0; c < s; c++) o[i * s + c] = a.array[v * s + c]; }); h.setAttribute(n, new THREE.BufferAttribute(o, s)); } h.setIndex(I); h.boundingSphere = b.q.boundingSphere; return h; })]; }
   }
   // --- montañas lejanas
   {
@@ -117,7 +119,7 @@ export function crearMundo(escena, movil) {
   const libres = (a, b, lado) => { let l = [[a, b]]; for (const [p, q, w] of [...P.aberturas, ...P.abAccesos, ...ABERTURAS]) if (w === lado) l = l.flatMap(([c, d]) => q <= c || p >= d ? [[c, d]] : [[c, p], [q, d]].filter(z => z[1] - z[0] > 1)); return l; };
   // Un borde declarado apaga el automático solo en su lado y rango, también si cruza la meta.
   const sinPedidos = (a, b, lado) => { let l = [[a, b]]; for (const q of BORDES) if ((q.lado || 1) === lado) for (const [p, r] of q.hasta < q.desde ? [[q.desde, LARGO], [0, q.hasta]] : [[q.desde, q.hasta]]) l = l.flatMap(([c, d]) => r <= c || p >= d ? [[c, d]] : [[c, p], [r, d]].filter(z => z[1] - z[0] > .5)); return l; };
-  const def = std(0x8f9596, { metalness: .35, roughness: .68 }), gPoste = new THREE.BoxGeometry(.12, 1, .12), M0 = new THREE.Matrix4(), w0 = new THREE.Vector3();
+  const def = std(0x8f9596, { metalness: .35, roughness: .68 }), gPoste = new THREE.BoxGeometry(.12, 1, .12), M0 = new THREE.Matrix4();
   for (const [t, a0, b0] of P.tramos) {
     const a = a0 - (a0 > 0 ? 2 : 0), b = b0 + (b0 < LARGO - 3 ? 2 : 0);
     if (t === 1) {
@@ -244,6 +246,6 @@ export function crearMundo(escena, movil) {
   const hemi = new THREE.HemisphereLight(0xbfd3ea, 0x6a7046, 1.55); escena.add(hemi);
   const luz = new THREE.DirectionalLight(0xffcf9a, 3.4); luz.castShadow = true; luz.shadow.mapSize.setScalar(movil ? 1024 : 2048); const L = 85; Object.assign(luz.shadow.camera, { left: -L, right: L, top: L, bottom: -L, near: 10, far: 520 }); luz.shadow.bias = -.0006; luz.shadow.normalBias = .25; escena.add(luz, luz.target);
   G.traverse(o => { if (o !== G) { o.updateMatrix(); o.matrixAutoUpdate = false; } });
-  return { sol: luz, hemi, cielo, holo, holoA, ajusta: (p, f, todo) => { detalles.ajusta(p, f, todo); pasto.ajusta(p); }, matas: detalles.matas, pasto, neblina: mNeb, ventanas: lug.ventanas, ciudad: lug.ciudad, horizonte, ponMeta };
+  return { sol: luz, hemi, cielo, holo, holoA, ajusta: (p, f, todo) => { for (const b of lomas) { const d = b.q.boundingSphere.center.distanceTo(p) - b.q.boundingSphere.radius; b.m.geometry = b.g[d > 620 * f ? 2 : d > 240 * f ? 1 : 0]; } detalles.ajusta(p, f, todo); pasto.ajusta(p); }, matas: detalles.matas, pasto, neblina: mNeb, ventanas: lug.ventanas, ciudad: lug.ciudad, horizonte, ponMeta };
 }
 export const trazo = { x: px, z: pz };
