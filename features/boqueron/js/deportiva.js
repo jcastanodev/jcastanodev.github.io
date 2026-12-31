@@ -16,7 +16,7 @@ const PIVOTE = new THREE.Vector3(0, .92, -.42);
 const LANZ = 24 * Math.PI / 180;
 const EJE_DIR = new THREE.Vector3(0, Math.cos(LANZ), Math.sin(LANZ));
 const GRIP = { x: .29, y: .88, z: -.34 };
-const FARO = [0, .84, -.76], OJO = [0, 1.34, -.02];
+const FARO = [0, .84, -.76], OJO = [0, 1.33, .10];
 const PIE = [.17, .40, .42];
 
 // Paleta numérica: en las mallas fundidas el material solo aporta su color.
@@ -93,53 +93,29 @@ export function crearDeportiva() {
     }
   }
 
-  // carenado frontal, de la punta a z -.34
+  // carenado de una sola pieza: nariz afilada, costado que baja detrás de la rueda y quilla que se cierra hacia atrás.
+  // Media sección de abajo hacia arriba; la parte más ancha va arriba en la nariz y a media altura en el costado.
+  const lado = (x, yb, yt, alto = .62, abajo = .62) => { const h = yt - yb; return [[0, yb], [x * abajo * .6, yb + .01 * h], [x * abajo, yb + .07 * h], [x * (abajo + 1) * .5, yb + h * alto * .5], [x, yb + h * alto], [x * .93, yb + h * (alto + .12)], [x * .66, yt - .06 * h], [x * .3, yt - .005 * h], [0, yt]]; };
   sumarSuave(jaula([
-    { z: -.80, p: perfil8(.026, .782, .822) },
-    { z: -.74, p: perfil8(.108, .700, .876) },
-    { z: -.62, p: perfil8(.190, .620, .980) },
-    { z: -.48, p: perfil8(.242, .550, 1.02) },
-    { z: -.34, p: perfil8(.252, .500, .980) }
-  ], { etiqueta: () => 'pintura', tapas: 'pintura' }));
-
-  // carenado lateral y quilla, con la abertura lateral que deja ver radiador y motor
-  sumarSuave(jaula([
-    { z: -.44, p: perfilCostado(.225, .150, .190, .630) },
-    { z: -.30, p: perfilCostado(.232, .155, .175, .625) },
-    { z: -.14, p: perfilCostado(.235, .155, .165, .620) },
-    { z: .04, p: perfilCostado(.220, .145, .170, .610) },
-    { z: .18, p: perfilCostado(.195, .125, .190, .580) },
-    { z: .29, p: perfilCostado(.120, .085, .210, .400) },
-    { z: .35, p: perfilCostado(.020, .012, .245, .305) }
-  ], {
-    etiqueta: (i, j) => (j === 3 && i <= 1) ? null : 'pintura', tapas: 'pintura'
-  }));
+    { z: -.835, p: lado(.022, .775, .800, .5, .7) }, { z: -.78, p: lado(.105, .735, .842, .5, .6) }, { z: -.68, p: lado(.172, .690, .912, .5, .52) },
+    { z: -.56, p: lado(.215, .640, .985, .52, .5) }, { z: -.46, p: lado(.236, .530, 1.0, .58, .55) }, { z: -.385, p: lado(.240, .360, .965, .62, .6) },
+    { z: -.31, p: lado(.238, .215, .860, .64, .6) }, { z: -.2, p: lado(.232, .175, .770, .66, .6) }, { z: -.04, p: lado(.222, .165, .715, .66, .62) },
+    { z: .12, p: lado(.196, .175, .600, .64, .64) }, { z: .25, p: lado(.150, .195, .430, .6, .66) }, { z: .36, p: lado(.085, .220, .325, .55, .7) }, { z: .43, p: lado(.02, .245, .28, .5, .7) }
+  ], { etiqueta: (i, j) => i >= 6 && i <= 7 && j === 3 ? 'negro' : i >= 5 && j < 3 ? 'blanco' : 'pintura', tapas: 'pintura', filos: [['largo', 4, .8, 0, 9], ['largo', 3, 1.2, 5, 12], ['aro', 6, 1.4, 3, 4], ['aro', 8, 1.4, 3, 4]] }));
 
   // tanque: ancho delante, estrecho atrás para las rodillas
   sumarSuave(jaula([
-    { z: -.30, p: perfil7(.128, .760, .945) },
-    { z: -.22, p: perfil7(.166, .750, .985) },
-    { z: -.10, p: perfil7(.170, .740, 1.000) },
-    { z: .04, p: perfil7(.145, .750, .975) },
-    { z: .16, p: perfil7(.085, .765, .855) }
-  ], { etiqueta: () => 'pintura', tapas: 'pintura' }));
-
-  // sillín
+    { z: -.36, p: perfil7(.120, .800, .945) }, { z: -.28, p: perfil7(.172, .730, 1.000) }, { z: -.14, p: perfil7(.184, .700, 1.030) },
+    { z: .0, p: perfil7(.166, .700, 1.005) }, { z: .11, p: perfil7(.118, .710, .925) }, { z: .19, p: perfil7(.092, .720, .835) }
+  ], { etiqueta: () => 'pintura', tapas: 'pintura', filos: [['largo', 3, .8]] }));
+  // sillín en dos niveles, metido entre el tanque y el colín
   sumarSuave(jaula([
-    { z: .14, p: perfilTapa(.100, .772, .822) },
-    { z: .24, p: perfilTapa(.115, .765, .828) },
-    { z: .38, p: perfilTapa(.100, .765, .824) },
-    { z: .52, p: perfilTapa(.050, .790, .832) }
+    { z: .12, p: perfilTapa(.095, .740, .835) }, { z: .22, p: perfilTapa(.122, .735, .826) }, { z: .36, p: perfilTapa(.140, .735, .826) }, { z: .46, p: perfilTapa(.128, .745, .865) }, { z: .54, p: perfilTapa(.09, .77, .90) }
   ], { etiqueta: () => 'asiento', tapas: 'asiento' }));
-
-  // colín que sube y se afila hacia atrás, con franja blanca lateral
+  // colín: sale de debajo del sillín, sube y se afila; franja blanca a los lados
   sumarSuave(jaula([
-    { z: .46, p: perfil7(.100, .720, .825) },
-    { z: .58, p: perfil7(.125, .750, .935) },
-    { z: .70, p: perfil7(.105, .800, .990) },
-    { z: .82, p: perfil7(.072, .850, 1.000) },
-    { z: .92, p: perfil7(.022, .885, .965) }
-  ], { etiqueta: (i, j) => j === 3 && i >= 1 && i <= 3 ? 'blanco' : 'pintura', tapas: 'pintura' }));
+    { z: .20, p: perfil7(.080, .640, .735) }, { z: .32, p: perfil7(.140, .655, .800) }, { z: .46, p: perfil7(.150, .700, .872) }, { z: .60, p: perfil7(.128, .765, .952) }, { z: .74, p: perfil7(.100, .830, .996) }, { z: .86, p: perfil7(.066, .885, 1.010) }, { z: .95, p: perfil7(.026, .930, .990) }
+  ], { etiqueta: (i, j) => j === 3 && i >= 2 && i <= 4 ? 'blanco' : j < 2 ? 'negro' : 'pintura', tapas: 'pintura', filos: [['largo', 3, 1]] }));
 
   // resto estático: piezas mecánicas y detalles
   const est = grupoResto, k = kit(est);
@@ -236,9 +212,9 @@ export function crearDeportiva() {
     caja(k, .024, .07, .03, C.alumOsc, s * .145, .40, .42);
   }
   // tanque: tapa de gasolina cromada y almohadillas negras
-  cil(k, .036, .014, C.cromo, 0, .999, -.085, 0, 0, 0, 20);
-  cil(k, .030, .006, C.negro, 0, 1.008, -.085, 0, 0, 0, 20);
-  cil(k, .010, .008, C.cromo, .012, 1.012, -.085, 0, 0, 0, 8);
+  cil(k, .036, .014, C.cromo, 0, 1.034, -.13, 0, 0, 0, 20);
+  cil(k, .030, .006, C.negro, 0, 1.043, -.13, 0, 0, 0, 20);
+  cil(k, .010, .008, C.cromo, .012, 1.047, -.13, 0, 0, 0, 8);
   // entradas de aire del colín, stop y guardabarros trasero con placa
   for (const s of [-1, 1]) esf(k, .03, C.boca, s * .096, .893, .67, 1, 1.25, 2.4);
   {
@@ -367,7 +343,7 @@ export function crearDeportiva() {
   g.add(piloto, brazos);
 
   // ---------- animación ----------
-  let listo = false, incP = 0, giroP = 0, comp = 0, cabeceo = 0, torsoX = -.62, abreI = 0, abreD = 0;
+  let listo = false, incP = 0, giroP = 0, comp = 0, cabeceo = 0, torsoX = -.86, abreI = 0, abreD = 0;
   const _q = new THREE.Quaternion(), _qMano = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0, 'YXZ')), _v = new THREE.Vector3();
   const pose = {
     cadera: new THREE.Vector3(), rotCadera: new THREE.Euler(), torso: new THREE.Euler(), cabeza: new THREE.Euler(),
@@ -405,7 +381,7 @@ export function crearDeportiva() {
     ruedaTras.rotation.x -= vv * d / R_TRA;
 
     // pose del piloto
-    const torsoObj = clamp(-.62 - .36 * suave(0, 45, vv) + (freno ? .22 : 0), -1.12, -.36);
+    const torsoObj = clamp(-.86 - .26 * suave(6, 40, vv) + (freno ? .2 : 0), -1.14, -.5);
     torsoX = sua(torsoX, torsoObj, 6, d);
     const sIn = Math.sin(incP), abreObj = clamp((Math.abs(incP) - .25) / .45, 0, 1);
     abreI = sua(abreI, incP > 0 ? abreObj : 0, 7, d);
@@ -507,7 +483,7 @@ export function crearDeportiva() {
     id: 'kaze', nombre: 'Kaze 600 RR', raiz, g, piloto, brazos, direccion, freno, ruedas, tab,
     faro: FARO.slice(), medio: { ancho: .33, largo: 1 },
     fis: { acel: 11.5, vmax: 62, freno: 12.5, agarre: 11.2, giro: 5.2 },
-    camara: { atras: 5.2, alto: 2.05, ojo: OJO.slice(), baja: .12, ladeo: .6 },
+    camara: { atras: 5.2, alto: 2.05, ojo: OJO.slice(), baja: .27, ladeo: .6 },
     anima
   };
 }
