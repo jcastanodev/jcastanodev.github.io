@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { crearMundo, via, punto, trazo, suelo, vuelta, dist, LARGO, META, SALIDA, ALTO, LAZO, TUNEL, ANCHO } from './mundo.js';
+import { crearMundo, via, punto, trazo, suelo, vuelta, dist, LARGO, ALTO, LAZO, TUNEL, ANCHO } from './mundo.js';
 import { crearVehiculo } from './vehiculos.js';
 import { crearLuces } from './luces.js';
 import { crearVueltas, avance } from './vueltas.js';
@@ -11,6 +11,7 @@ import { crearFisica, estadoFisico } from './fisica.js';
 import { NIVELES, indice, estima, crearVigia } from './calidad.js';
 import { crearEfectos } from './efectos.js';
 import { crearGarajePanel } from './garaje-panel.js';
+import { crearHumo } from './humo.js';
 import { crearCaida } from './caida.js';
 import { TRAMOS, LAMPARAS, RESALTOS } from '../tramos/index.js';
 
@@ -54,7 +55,8 @@ for (const b of document.querySelectorAll('[data-h]')) b.addEventListener('click
 ponHora(); setInterval(() => { if (horaFija === null) ponHora(); }, 10000);
 
 // ---- estado
-const E = { modo: 'inicio', s: SALIDA, d: -1.8, v: 0, a: 0, giro: 0, inc: 0, t: 0, golpes: 0, cam: 0, sac: 0, vu: 0, parcial: 0, ultima: 0, valida: false, fre: false, vmax: 0, pausa: false, ...estadoFisico() };
+const PORTADA = 1800; // aquí la ciudad queda detrás del vehículo
+const E = { modo: 'inicio', s: PORTADA, d: -1.8, v: 0, a: 0, giro: 0, inc: 0, t: 0, golpes: 0, cam: 0, sac: 0, vu: 0, parcial: 0, ultima: 0, valida: false, fre: false, vmax: 0, pausa: false, ...estadoFisico() };
 let stream = null;
 const correrChk = $('correr');
 correrChk.checked = almacen.lee('boqueron-sombra') !== '0';
@@ -93,7 +95,7 @@ correrChk.addEventListener('change', () => {
 });
 function reinicia(auto) {
   const s0 = tramo().s; vu = crearVueltas(s0, LARGO); mundo.ponMeta(vu.meta);
-  Object.assign(E, { modo: auto ? 'auto' : 'juego', s: s0, d: -1.8, v: auto ? 14 : 0, a: 0, giro: 0, inc: 0, t: 0, golpes: 0, sac: 0, vu: 0, valida: false, parcial: 0, ultima: 0, corte: true, visto: {}, cam: E.cam === 3 ? 0 : E.cam, fre: false, vmax: 0, pausa: false, ...estadoFisico() }); caida.termina();
+  Object.assign(E, { modo: auto ? 'auto' : 'juego', s: s0, d: -1.8, v: auto ? 14 : 0, a: 0, giro: 0, inc: 0, t: 0, golpes: 0, sac: 0, vu: 0, valida: false, parcial: 0, ultima: 0, corte: true, visto: {}, cam: E.cam === 3 ? 0 : E.cam, fre: false, vmax: 0, pausa: false, ...estadoFisico() }); caida.termina(); humo.limpia();
   limpiaAvisos(); muestras = null; idxMuestra = 0; recVuelta = null; refVuelta = null; ocultaSombra(); ocultaCompHud();
   V.yaw = V.pit = 0; V.zoom = 1; $('tF').textContent = 'Freno'; $('tG').textContent = 'Gas'; ponTrafico(); for (const v of TR) if (Math.abs(dist(v.s, s0)) < 45) v.s = vuelta(v.s + 90); $('inicio').hidden = true; $('hud').hidden = false; document.body.classList.add('jugando'); cargaRecord(); if (!auto) avisa(tramo().nombre); if (!tactil) avisa('Esc para pausar', 1200);
 }
@@ -240,7 +242,7 @@ function salirPortada() {
   limpiaAvisos(); ocultaCompHud();
   muestras = null; idxMuestra = 0; recVuelta = null; refVuelta = null; ocultaSombra();
   vu = crearVueltas(tramo().s, LARGO); mundo.ponMeta(vu.meta);
-  Object.assign(E, { modo: 'inicio', s: SALIDA, d: -1.8, v: 0, a: 0, giro: 0, inc: 0, t: 0, golpes: 0, sac: 0, vu: 0, valida: false, parcial: 0, ultima: 0, visto: {}, fre: false, vmax: 0, corte: true, ...estadoFisico() }); caida.termina();
+  Object.assign(E, { modo: 'inicio', s: PORTADA, d: -1.8, v: 0, a: 0, giro: 0, inc: 0, t: 0, golpes: 0, sac: 0, vu: 0, valida: false, parcial: 0, ultima: 0, visto: {}, fre: false, vmax: 0, corte: true, ...estadoFisico() }); caida.termina();
   V.hay = false; V.yaw = V.pit = 0; V.zoom = 1;
   $('inicio').hidden = false; $('hud').hidden = true; document.body.classList.remove('jugando', 'limpio', 'modoStream');
   cargaRecord();
@@ -397,7 +399,7 @@ function paso(dt) {
   if (ev.mitad != null) { E.parcial = ev.mitad; if (E.modo === 'juego') { pinMejor(); avisa(`Mitad ${fmtRes(ev.mitad)}`); } }
   if (E.modo === 'juego') { const sv = vuelta(E.s); for (const [s, t] of [[TUNEL[0] - 25, 'Al túnel'], [LAZO[0] - 5, '¡El helicoidal!'], [ALTO - 6, 'El alto'], [LARGO - 420, 'La Romelia']]) if (sv > s && sv < s + 60 && !E.visto[t]) { E.visto[t] = 1; avisa(t); } }
 }
-const caida = crearCaida(esc);
+const caida = crearCaida(esc), humo = crearHumo(esc), tonoHumo = new THREE.Color(), EJES_CARRO = [[-.78, 1.24], [.78, 1.24]], EJE_MOTO = [[0, .69]];
 let tCh = 0; function choque(t) { const n = performance.now(); if (E.modo !== 'juego' || n - tCh < 700) return; tCh = n; E.golpes++; avisa(t); }
 
 // ---- grabación de la vuelta y sombra del mejor tiempo
@@ -551,7 +553,7 @@ function mapa() {
 
 // ---- dibujo
 const pC = new THREE.Vector3(), mira = new THREE.Vector3(), q1 = new THREE.Vector3(), q2 = new THREE.Vector3(), ojo = new THREE.Vector3(); let reloj = 0;
-const estVeh = { v: 0, inc: 0, giro: 0, a: 0, gas: false, freno: false };
+const BLANCO = new THREE.Color(0xffffff), estVeh = { v: 0, inc: 0, giro: 0, a: 0, gas: false, freno: false };
 let nAj = 0;
 function coloca(o, s, d, a = 0) { const w = via(s); punto(s, d, 0, o.position); o.rotation.set(0, 0, 0); o.rotation.order = 'YXZ'; o.rotation.y = w.r + a - Math.PI / 2; o.rotation.x = Math.atan(w.g); o.rotation.z = w.b * .9; }
 const brincoResalto = (s, v) => { for (const q of RESALTOS) { const L = q.largo || 4, x = dist(s, q.s); if (Math.abs(x) < L / 2) return Math.sin(Math.PI * (x / L + .5)) ** 2 * (.07 + .05 * clamp(v / 15, 0, 1)); } return 0; };
@@ -563,6 +565,7 @@ function dibuja(dt) {
     coloca(veh.raiz, E.s, E.d, E.a); veh.raiz.position.y += brincoResalto(E.s, E.v);
     estVeh.v = E.v; estVeh.inc = E.inc; estVeh.giro = E.giro; estVeh.a = E.a; estVeh.gas = gasUI; estVeh.freno = E.fre; estVeh.derrape = E.der; estVeh.rpm = E.rpm; estVeh.nitro = E.nitroOn;
     if (E.der) veh.raiz.rotation.y += E.der; veh.anima(estVeh, dt); caida.cuadro(veh, E, dt);
+    if (dt) { const carro = veh.medio.ancho > .5, pat = E.caida > 0 || E.modo === 'inicio' ? 0 : E.derT > 0 ? clamp(Math.abs(E.der) * 1.5, 0, 1) : E.fre && E.v > 14 ? .16 : carro && gasUI && E.v > .5 && E.v < 5 ? .5 : 0; tonoHumo.copy(esc.fog.color).lerp(BLANCO, .45).multiplyScalar(1.15 - .85 * luces.enc); veh.raiz.updateMatrixWorld(); humo.cuadro(dt, veh.raiz, carro ? EJES_CARRO : EJE_MOTO, pat, E.v, tonoHumo); }
     TR.forEach((v, i) => { coloca(v.g, v.s, v.d, v.ang || 0); const d = v.g.position.distanceTo(cam.position); v.g.visible = d < 900 && i < NIVELES[nivel].trafico && (E.modo !== 'inicio' || Math.abs(dist(v.s, E.s)) > 70); v.lejos?.(d > (nivel > 2 ? 110 : 60)); if (v.stops) for (const q of v.stops) q.visible = !!v.frena; });
   }
   mundo.holo.uniforms.t.value = reloj; mundo.holo.uniforms.moto.value.copy(veh.raiz.position);

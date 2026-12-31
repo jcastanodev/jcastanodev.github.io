@@ -81,6 +81,6 @@ export function crearLuces({ escena, ren, mundo, moto, trafico, lamparas, movil 
   const reune = veh => { de = veh; mats = []; const mira = o => { for (const m of [o.material].flat()) if (m?.isMeshStandardMaterial && !mats.includes(m)) { mats.push(m); if (!base.has(m)) base.set(m, m.envMapIntensity); m.envMap = nivR && rt ? rt.texture : null; m.needsUpdate = true; } }; veh.raiz.traverse(mira); for (const v of trafico) v.g.traverse(mira); };
   est.reflejos = n => { const cambia = !!n !== !!nivR || !rt; nivR = n; if (n && !rt) hornea(); if (cambia) de = null; };
   let atenua = 1; est.refleja = (veh, enTunel) => { if (veh !== de) reune(veh); const q = enTunel ? .12 : 1 - .45 * est.noche; if (Math.abs(q - atenua) > .01) atenua += (q - atenua) * .12; for (const m of mats) m.envMapIntensity = base.get(m) * atenua * .85; };
-  est.cuadro = (p, enTunel) => { const q = Math.max(est.enc, enTunel ? .75 : 0); faro.intensity += (q * (estudio ? 75 : 62) - faro.intensity) * .12; lam(p, est.enc); };
+  est.cuadro = (p, enTunel) => { const q = Math.max(est.enc, enTunel ? .75 : 0); faro.intensity += (q * (estudio ? 75 : 85) - faro.intensity) * .12; lam(p, est.enc); };
   return est;
 }
