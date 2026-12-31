@@ -25,7 +25,7 @@ export function crearPasto(G, { punto, suelo, altura, LARGO, azar, ruido, libre,
   const P = [], U = [], I = []; for (let k = 0; k < 2; k++) { const a = k * Math.PI / 2 + .3, x = Math.cos(a) * .5, z = Math.sin(a) * .5, b = P.length / 3; P.push(-x, 0, -z, x, 0, z, x, 1, z, -x, 1, -z); U.push(0, 0, 1, 0, 1, 1, 0, 1); I.push(b, b + 1, b + 2, b, b + 2, b + 3); }
   const trozos = [], q = new THREE.Vector3(), tono = new THREE.Color(), verde = new THREE.Color(.3, .46, .15), seco = new THREE.Color(.52, .5, .2), nT = Math.floor(LARGO / TROZO);
   for (let k = 0; k < nT; k++) for (const lado of [1, -1]) {
-    const S = [], M = [], T = [], caja = new THREE.Box3(), n = Math.round(620 * densidad);
+    const S = [], M = [], T = [], caja = new THREE.Box3(), n = Math.round(1050 * densidad);
     for (let i = 0; i < n; i++) {
       const s = (k + azar()) * TROZO, d = 6.35 + azar() ** 1.7 * 19; punto(s, lado * d, 0, q); if (ruido(q.x * 2.1, q.z * 2.1) < -.45 && azar() < .7) continue; if (!libre(s, lado, d, q.x, q.z)) continue;
       const r = ruido(q.x * 2.1, q.z * 2.1); const y = Math.max(suelo(q.x, q.z), altura(s, lado, d) ?? -1e9), esc = mezcla(.24, .62, azar()) * (d < 8 ? .7 : 1) * (1 + Math.max(0, r) * .5), tipo = azar() < .5 ? 0 : azar() < .6 ? 1 : azar() < .72 ? 2 : 3;

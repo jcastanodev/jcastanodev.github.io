@@ -12,9 +12,9 @@
 <link rel="stylesheet" href="./css/estilo.css">
 <style>
 /* Carga: solo transform y opacity, que siguen vivos mientras el hilo principal arma el mundo */
-#carga{position:fixed;inset:0;z-index:10;overflow:hidden;background:#0b0c0f;transition:opacity .7s}
+#carga{position:fixed;inset:0;z-index:10;overflow:hidden;background:linear-gradient(#0b0c0f 24%,#2b150c 52%,#0b0c0f 52%);transition:opacity .7s}
 #carga.lista{opacity:0;pointer-events:none}
-#carga .suelo{position:absolute;left:-20%;right:-20%;top:52%;height:120%;overflow:hidden;background:radial-gradient(60% 46% at 50% 0,#33180f 0,#14100f 42%,#0b0c0f 78%);transform:perspective(420px) rotateX(58deg);transform-origin:50% 0}
+#carga .suelo{position:absolute;left:-20%;right:-20%;top:52%;height:120%;overflow:hidden;background:radial-gradient(60% 46% at 50% 0,#4a2010 0,#1d1210 40%,#0b0c0f 76%);transform:perspective(420px) rotateX(58deg);transform-origin:50% 0}
 #carga .suelo i{position:absolute;top:-60%;width:14px;height:220%;margin-left:-7px;background:repeating-linear-gradient(#f4f1ea 0 110px,transparent 110px 330px);animation:corre .42s linear infinite;will-change:transform}
 #carga .suelo i:nth-child(1){left:50%}#carga .suelo i:nth-child(2),#carga .suelo i:nth-child(3){background:#ffc928;width:9px;animation:none}#carga .suelo i:nth-child(2){left:31%}#carga .suelo i:nth-child(3){left:69%}
 #carga .luz{position:absolute;top:52%;left:50%;width:6px;height:6px;border-radius:50%;opacity:0;animation:pasa 1.5s cubic-bezier(.7,0,.9,.4) infinite;will-change:transform,opacity}

@@ -11,9 +11,9 @@ export function solEn(hora, dia = new Date()) {
 // claves por altura del sol en grados
 const K = [
   [-14, { cen: 0x050a18, hor: 0x141c2e, sol: 0x000000, iS: 0, hs: 0x5470a8, hg: 0x1c2420, iH: .78, nA: 0x0b1120, nB: 0x182034, ex: 1.15 }],
-  [-7, { cen: 0x0c1836, hor: 0x4a3a50, sol: 0x40202a, iS: 0, hs: 0x5b74ac, hg: 0x2a2a28, iH: .8, nA: 0x1b1f38, nB: 0x4c3546, ex: 1.12 }],
-  [-1, { cen: 0x1c3566, hor: 0xc77a50, sol: 0xc04a20, iS: .1, hs: 0x8493be, hg: 0x4c443a, iH: .85, nA: 0x584660, nB: 0xc26a4a, ex: 1.06 }],
-  [6, { cen: 0x2d5788, hor: 0xe8a26c, sol: 0xff9c50, iS: 2.3, hs: 0xacbfe0, hg: 0x625f40, iH: 1.2, nA: 0x94727a, nB: 0xf2a878, ex: 1.03 }],
+  [-7, { cen: 0x0c1836, hor: 0x4a3a50, sol: 0x40202a, iS: 0, hs: 0x5b74ac, hg: 0x2a2a28, iH: .8, nA: 0x1b1f38, nB: 0x4c3546, ex: 1.24 }],
+  [-1, { cen: 0x1c3566, hor: 0xc77a50, sol: 0xc04a20, iS: .1, hs: 0x8493be, hg: 0x4c443a, iH: .85, nA: 0x584660, nB: 0xc26a4a, ex: 1.34 }],
+  [6, { cen: 0x2d5788, hor: 0xe8a26c, sol: 0xff9c50, iS: 2.3, hs: 0xacbfe0, hg: 0x625f40, iH: 1.2, nA: 0x94727a, nB: 0xf2a878, ex: 1.2 }],
   [20, { cen: 0x3a74b2, hor: 0xd8c4ac, sol: 0xffd9a8, iS: 3.3, hs: 0xbfd3ea, hg: 0x6a7046, iH: 1.45, nA: 0xa8a4ac, nB: 0xf4e0c8, ex: 1 }],
   [50, { cen: 0x2f78c4, hor: 0xb9d0e2, sol: 0xfff3de, iS: 3.7, hs: 0xc6dcf4, hg: 0x737a50, iH: 1.5, nA: 0xb4bcc6, nB: 0xffffff, ex: .94 }]
 ];
@@ -72,7 +72,7 @@ export function crearLuces({ escena, ren, mundo, moto, trafico, lamparas, movil 
     const d = solEn(hora), el = Math.asin(d.y) / R, k = clave(el), noche = Math.min(1, Math.max(0, (-el - 1) / 8)); est.enc = Math.min(1, Math.max(0, (4 - el) / 5)); est.noche = noche;
     const u = cielo.u; u.sol.value.copy(d); u.cen.value.copy(k.cen); u.hor.value.copy(k.hor); u.bri.value.copy(k.sol); u.nA.value.copy(k.nA); u.nB.value.copy(k.nB); u.noche.value = noche;
     if (el > -3) { luz.copy(d); luz.y = Math.max(luz.y, .07); luz.normalize(); sol.color.copy(k.sol); sol.intensity = k.iS; } else { luz.copy(u.luna.value); sol.color.set(0x9db6ff); sol.intensity = 1.05 * Math.min(1, Math.max(0, (-el - 3) / 6)); }
-    hemi.color.copy(k.hs); hemi.groundColor.copy(k.hg); hemi.intensity = k.iH; escena.fog.color.copy(k.hor).lerp(k.cen, .12); ren.toneMappingExposure = k.ex; neblina.color.copy(k.hor).lerp(cB.set(0xffffff), .35 * (1 - noche)); neblina.opacity = .5 - noche * .25; ventanas.emissiveIntensity = est.enc * 1.5; ciudad.opacity = est.enc * .5; ciudad.visible = est.enc > .01; mundo.horizonte.noche(est.enc); mCola.opacity = est.enc * .85; mPiso.opacity = est.enc * .3; if (elR === null || Math.abs(el - elR) > 1.2) { elR = el; hornea(); }
+    hemi.color.copy(k.hs); hemi.groundColor.copy(k.hg); hemi.intensity = k.iH; escena.fog.color.copy(k.hor).lerp(k.cen, .12); ren.toneMappingExposure = k.ex; neblina.color.copy(k.hor).lerp(cB.set(0xffffff), .35 * (1 - noche)); neblina.opacity = .5 - noche * .25; ventanas.emissiveIntensity = est.enc * 1.5; ciudad.opacity = est.enc * .85; ciudad.visible = est.enc > .01; mundo.horizonte.noche(est.enc); mCola.opacity = est.enc * .85; mPiso.opacity = est.enc * .3; if (elR === null || Math.abs(el - elR) > 1.2) { elR = el; hornea(); }
   };
   // reflejos: el cielo de la hora actual, prefiltrado, solo para los vehículos
   const pm = new THREE.PMREMGenerator(ren), escR = new THREE.Scene(), bola = new THREE.Mesh(new THREE.SphereGeometry(40, 32, 20), cielo.malla.material), piso = new THREE.Mesh(new THREE.CircleGeometry(39, 24), new THREE.MeshBasicMaterial({ color: 0x20261a, toneMapped: false })); piso.rotation.x = -Math.PI / 2; piso.position.y = -1.2; escR.add(bola, piso);
