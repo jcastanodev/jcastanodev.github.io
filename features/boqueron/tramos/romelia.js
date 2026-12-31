@@ -68,7 +68,7 @@ export default {
     { s: 6812, lado: 1, d: 9, especie: 'pastoAlto', escala: 1.5, n: 5, largo: 3 }, { s: 6830, lado: 1, d: 22, especie: 'arbusto', n: 14, largo: 60 },
     { s: 6800, lado: -1, d: 12, especie: 'enredadera', n: 36, largo: 60 }, { s: 6803, lado: -1, d: 11, especie: 'platano', escala: 1.6, n: 7, largo: 30 }, { s: 6805, lado: -1, d: 18, especie: 'bosque', n: 8, largo: 50 }, { s: 6845, lado: -1, d: 17, especie: 'palma', n: 9, largo: 55 }, { s: 6850, lado: -1, d: 12, especie: 'arbusto', n: 16, largo: 50 },
     // 6900-7032: jardines y palmas a la izquierda; bosque oscuro y guadual cerrado a la derecha
-    { s: 6935, lado: 1, d: 8.5, especie: 'palma', n: 5, largo: 36 }, { s: 6900, lado: 1, d: 12, especie: 'heliconia', n: 16, largo: 70 }, { s: 6990, lado: 1, d: 9.5, especie: 'heliconia', escala: .5, n: 50, largo: 38 },
+    { s: 6938, lado: 1, d: 8.4, especie: 'palma', n: 5, largo: 78 }, { s: 6900, lado: 1, d: 12, especie: 'heliconia', n: 16, largo: 70 }, { s: 6990, lado: 1, d: 9.5, especie: 'heliconia', escala: .5, n: 50, largo: 38 },
     { s: 6900, lado: -1, d: 12, especie: 'enredadera', n: 34, largo: 70 }, { s: 6900, lado: -1, d: 17, especie: 'bosque', n: 14, largo: 80 }, { s: 6922, lado: -1, d: 15, especie: 'yarumo', n: 2, largo: 12 },
     // glorieta: guadual tupido al sur
     { s: 14, lado: -1, d: 13, especie: 'guadual', n: 9, largo: 60 }, { s: 10, lado: -1, d: 18, especie: 'bosque', n: 9, largo: 80 }, { s: 10, lado: -1, d: 10, especie: 'arbusto', n: 18, largo: 90 }, { s: 34, lado: 1, d: 24, especie: 'saman', n: 5, largo: 60 }, { s: 20, lado: 1, d: 20, especie: 'arbusto', n: 20, largo: 60 },
