@@ -99,7 +99,7 @@ export function crearStream(deps) {
   let estadoConexion = { estado: 'conectando', texto: 'Conectando…' };
   const avisos = [], porId = new Map(); // lo que se ve en la lista de eventos y junto a cada nombre
   const filasGente = new Map(); let tGente = 0;
-  let mallasVeh = null, traficoVisible = null, metaAnterior = null;
+  let vehOculto = null, mallasVeh = [], traficoVisible = null, metaAnterior = null;
   let tUI = 0, dirty = false, tGuardado = 0, tLimite = 0;
   let relleno = null;
   const estFaro = { v: 0, inc: 0, giro: 0, a: 0, gas: false, freno: false };
@@ -416,6 +416,17 @@ export function crearStream(deps) {
     marcaUI();
   }
 
+  // El vehículo del jugador va sobre el corredor enfocado para prestarle las luces, sin verse. Se esconde por capas
+  // y no con `visible`, porque el juego prende `piloto.visible` en cada cuadro.
+  function escondeVeh(veh) {
+    vehOculto = veh;
+    veh.raiz.traverse(o => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) { mallasVeh.push([o, o.layers.mask]); o.layers.set(31); } });
+  }
+  function muestraVeh() {
+    for (const [o, capas] of mallasVeh) o.layers.mask = capas;
+    mallasVeh = []; vehOculto = null;
+  }
+
   function iniciar({ fuente = 'simulador', canal = '', clave = '', limite, inicio = INICIO_STREAM, cantidadDemo = 0 }) {
     if (activo) detener();
     fuenteActual = fuente;
@@ -448,14 +459,7 @@ export function crearStream(deps) {
     metaAnterior = deps.metaActual();
     deps.ponMeta(inicioActual);
 
-    const veh = deps.getVeh();
-    mallasVeh = [];
-    veh.raiz.traverse(o => {
-      if (o.isMesh || o.isPoints || o.isLine || o.isSprite) {
-        mallasVeh.push([o, o.visible]);
-        o.visible = false;
-      }
-    });
+    escondeVeh(deps.getVeh());
     traficoVisible = deps.trafico.map(v => {
       const par = [v.g, v.g.visible];
       v.g.visible = false;
@@ -520,10 +524,7 @@ export function crearStream(deps) {
       try { deps.escena.remove(relleno); relleno.dispose(); } catch { /* nada */ }
       relleno = null;
     }
-    if (mallasVeh) {
-      for (const [o, vis] of mallasVeh) { try { o.visible = vis; } catch { /* nada */ } }
-      mallasVeh = null;
-    }
+    muestraVeh();
     if (traficoVisible) {
       for (const [g, vis] of traficoVisible) { try { g.visible = vis; } catch { /* nada */ } }
       traficoVisible = null;
@@ -560,6 +561,7 @@ export function crearStream(deps) {
     }
     corredores.cuadro(enVia, dt, deps.cam, focoId, letreros);
     const veh = deps.getVeh();
+    if (veh !== vehOculto) { muestraVeh(); escondeVeh(veh); } // cambiar la calidad arma otro vehículo
     const f = focoCorredor;
     if (f) deps.coloca(veh.raiz, f.s, f.d, f.a);
     else deps.coloca(veh.raiz, inicioActual - 6, 0, 0);
