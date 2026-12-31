@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { crearMundo, via, punto, trazo, suelo, vuelta, dist, LARGO, ALTO, LAZO, TUNEL, ANCHO } from './mundo.js';
+import { crearMundo, via, punto, trazo, suelo, sueloLejos, vuelta, dist, LARGO, ALTO, LAZO, TUNEL, ANCHO } from './mundo.js';
 import { crearVehiculo } from './vehiculos.js';
 import { crearLuces } from './luces.js';
 import { crearVueltas, avance } from './vueltas.js';
@@ -14,6 +14,7 @@ import { crearGarajePanel } from './garaje-panel.js';
 import { crearHumo } from './humo.js';
 import { crearCaida } from './caida.js';
 import { TRAMOS, LAMPARAS, RESALTOS } from '../tramos/index.js';
+import { crearShow, botonVisible } from './anonuevo.js';
 
 const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), sua = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 const tactil = matchMedia('(pointer:coarse)').matches, movil = tactil || innerWidth < 700;
@@ -57,6 +58,29 @@ ponHora(); setInterval(() => { if (horaFija === null) ponHora(); }, 10000);
 const PORTADA = 1800; // aquí la ciudad queda detrás del vehículo
 const E = { modo: 'inicio', s: PORTADA, d: -1.8, v: 0, a: 0, giro: 0, inc: 0, t: 0, golpes: 0, cam: 0, sac: 0, vu: 0, parcial: 0, ultima: 0, valida: false, fre: false, vmax: 0, pausa: false, ...estadoFisico() };
 let stream = null;
+// ---- show de año nuevo: botón "Viaja al fin del año" y medianoche del 31 de dic. y del 1, 2 y 3 de enero
+const show = crearShow({
+  esc, punto, suelo: sueloLejos, movil, pr: () => ren.getPixelRatio(),
+  alEmpezar() {
+    const g = { horaFija, s: E.s, d: E.d, a: E.a, v: E.v, cam: E.cam };
+    if (E.pausa) reanudar();
+    for (const k in T) T[k] = false;
+    $('hPan').hidden = true; $('reloj').setAttribute('aria-expanded', 'false');
+    for (const id of ['dAjustes', 'dCompartir', 'dBorrar']) { const d = $(id); if (d?.open) d.close(); }
+    horaFija = 23 + 59.5 / 60; ponHora();
+    if (E.modo !== 'stream') { E.s = show.mirador.s - 3; E.d = show.mirador.lado * 3.1; E.a = 0; E.v = 0; }
+    volumenMotor(); return g;
+  },
+  alTerminar(g) {
+    if (g) { horaFija = g.horaFija; ponHora(); if (E.modo !== 'stream') { E.s = g.s; E.d = g.d; E.a = g.a; E.v = g.v; } }
+    E.corte = true; acum = 0; ant = performance.now(); volumenMotor(); if (son?.on) motor(gasUI);
+    if (E.pausa || E.modo === 'inicio') dibuja(0);
+  },
+});
+const viajaFin = () => { show.sonido = true; show.iniciar(); };
+for (const id of ['bFin', 'bFinPanel']) $(id)?.addEventListener('click', e => { viajaFin(); e.currentTarget.blur(); });
+const pinBotonFin = () => { for (const id of ['bFin', 'bFinPanel']) { const b = $(id); if (b) b.hidden = !botonVisible(); } }; pinBotonFin();
+setInterval(() => { pinBotonFin(); show.vigila(() => { show.sonido = !!son?.on || E.modo === 'inicio'; return true; }); }, 500);
 const correrChk = $('correr');
 correrChk.checked = almacen.lee('boqueron-sombra') !== '0';
 let rec = null, recVuelta = null, refSombra = null, refVuelta = null, muestras = null, idxMuestra = 0, fantasma = null;
@@ -212,7 +236,7 @@ function llenaPausa() {
   $('pCompNota').textContent = rec ? '' : 'Aún no tienes un récord que compartir.';
 }
 function pausar(mostrarMenu = true) {
-  if (E.modo === 'inicio' || E.modo === 'stream' || E.pausa) return;
+  if (E.modo === 'inicio' || E.modo === 'stream' || E.pausa || show.activo) return;
   E.pausa = true;
   for (const k in T) T[k] = false;
   V.id = null; vista.style.cursor = 'grab';
@@ -348,7 +372,7 @@ let son; function sonido(on) {
   } catch { }
 }
 function volumenMotor() { // el motor se calla en pausa sin cambiar la preferencia de sonido
-  if (son) son.sal.gain.setTargetAtTime(son.on && !E.pausa ? .55 * volumen : 0, son.c.currentTime, E.pausa ? .04 : .08);
+  if (son) son.sal.gain.setTargetAtTime(son.on && !E.pausa && !show.activo ? .55 * volumen : 0, son.c.currentTime, E.pausa ? .04 : .08);
 }
 function motor(gas) {
   if (!son?.on) return;
@@ -571,26 +595,29 @@ function dibuja(dt) {
   }
   mundo.holo.uniforms.t.value = reloj; mundo.holo.uniforms.moto.value.copy(veh.raiz.position);
   const casco = !enStream && E.cam === 1 && E.modo !== 'inicio', cm = veh.camara; veh.piloto.visible = !casco; let fov = 62;
-  if (enStream) { if (stream) stream.camara(dt, cam, pC); }
+  const enShow = show.activo;
+  if (enShow) { veh.piloto.visible = true; fov = show.camara(dt, cam, pC); if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); } }
+  else if (enStream) { if (stream) stream.camara(dt, cam, pC); }
   else if (E.modo === 'inicio') { camaraPortada(dt); fov = 40; }
   else if (E.cam === 3) { vuela(dt); fov = 62; }
   else if (E.cam === 2) { const w = via(E.s), sv = vuelta(E.s), enT = sv > TUNEL[0] - 30 && sv < TUNEL[1] + 12, a = reloj * .12; if (enT) punto(E.s - 11, E.d * .5, 3.4, ojo); else { ojo.set(w.x + Math.cos(a) * 46, w.y + 34, w.z + Math.sin(a) * 46); ojo.y = Math.max(ojo.y, suelo(ojo.x, ojo.z) + 14); } if (E.dT !== enT) { E.dT = enT; E.corte = true; } cam.position.lerp(ojo, E.corte ? 1 : 1 - Math.exp(-3 * dt)); punto(E.s + 3, E.d, 1, mira); pC.lerp(mira, E.corte ? 1 : 1 - Math.exp(-9 * dt)); fov = 55; }
   else if (casco) { veh.g.updateWorldMatrix(true, false); cam.position.copy(veh.g.localToWorld(q1.set(cm.ojo[0], cm.ojo[1], cm.ojo[2]))); punto(E.s + 9 + E.v * .35, E.d * .72 + E.a * 5, 1.05, pC); fov = 72 + E.v * .25; }
   else { const at = cm.atras + E.v * .035; punto(E.s - at, E.d * .8 - Math.sin(E.a) * 2.2, cm.alto, ojo); cam.position.lerp(ojo, E.corte ? 1 : 1 - Math.exp(-14 * dt)); punto(E.s + 6 + E.v * .16, E.d * .62, 1.05, mira); pC.lerp(mira, E.corte ? 1 : 1 - Math.exp(-10 * dt)); fov = 60 + E.v * .36 + (E.nitroOn ? 9 : 0); }
-  if (!enStream) {
+  if (enShow) cam.lookAt(pC);
+  else if (!enStream) {
     if (innerWidth < innerHeight) fov += 10; if (E.modo !== 'inicio') fov *= V.zoom; if (E.modo !== 'inicio') { if (Math.abs(cam.fov - fov) > .05) { cam.fov = E.corte ? fov : sua(cam.fov, fov, 5, dt); cam.updateProjectionMatrix(); } } else if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); } E.corte = false;
     if (E.modo !== 'inicio' && E.cam !== 3) { V.base.copy(cam.position); V.baseC.copy(pC); V.hay = true; mira360(casco, dt); }
     if (sacude && E.cam !== 3) { const q = E.sac * .22 + (E.nitroOn ? .02 : 0) + Math.max(0, E.v - 38) * .0007; if (q) { cam.position.x += (Math.random() - .5) * q; cam.position.y += (Math.random() - .5) * q; } }
     cam.lookAt(pC); if (casco) { const baja = cm.baja || 0; if (baja) cam.rotateX(-baja); cam.rotateZ(E.inc * cm.ladeo); } else if (E.cam === 0 && E.modo !== 'inicio') cam.rotateZ(E.inc * .13);
   } else cam.lookAt(pC);
-  const foco = enStream ? (focoStream ? q1.copy(veh.raiz.position) : q1.copy(pC)) : E.cam === 3 && E.modo !== 'inicio' ? q1.copy(V.pos).addScaledVector(v1.set(-Math.sin(V.ry), 0, -Math.cos(V.ry)), 30) : q1.copy(veh.raiz.position);
-  const R = enStream ? 70 : E.modo === 'inicio' ? 14 : NIVELES[nivel].radio, sc = mundo.sol.shadow.camera; if (sc.right !== R) { sc.left = sc.bottom = -R; sc.right = sc.top = R; sc.updateProjectionMatrix(); } mundo.sol.target.position.copy(foco); mundo.sol.position.copy(foco).addScaledVector(luces.dir, 260); mundo.cielo.malla.position.copy(cam.position);
+  const foco = enShow ? q1.copy(cam.position).addScaledVector(v1.subVectors(pC, cam.position).normalize(), 40) : enStream ? (focoStream ? q1.copy(veh.raiz.position) : q1.copy(pC)) : E.cam === 3 && E.modo !== 'inicio' ? q1.copy(V.pos).addScaledVector(v1.set(-Math.sin(V.ry), 0, -Math.cos(V.ry)), 30) : q1.copy(veh.raiz.position);
+  const R = enShow ? 60 : enStream ? 70 : E.modo === 'inicio' ? 14 : NIVELES[nivel].radio, sc = mundo.sol.shadow.camera; if (sc.right !== R) { sc.left = sc.bottom = -R; sc.right = sc.top = R; sc.updateProjectionMatrix(); } mundo.sol.target.position.copy(foco); mundo.sol.position.copy(foco).addScaledVector(luces.dir, 260); mundo.cielo.malla.position.copy(cam.position);
   const enT2 = enStream ? !!(focoStream && (vuelta(focoStream.s) > TUNEL[0] - 8 && vuelta(focoStream.s) < TUNEL[1] + 6)) : (vuelta(E.s) > TUNEL[0] - 8 && vuelta(E.s) < TUNEL[1] - 6);
-  luces.cuadro(foco, enT2 && E.modo !== 'inicio'); luces.estudio(E.modo === 'inicio', veh); luces.refleja(veh, enT2, NIVELES[nivel].reflejos); mundo.holo.uniforms.f.value = 1 - .6 * luces.enc;
+  luces.cuadro(foco, enT2 && E.modo !== 'inicio'); luces.estudio(E.modo === 'inicio' && !enShow, veh); luces.refleja(veh, enT2, NIVELES[nivel].reflejos); mundo.holo.uniforms.f.value = 1 - .6 * luces.enc;
   const dHolo = enStream ? (focoStream ? Math.abs(focoStream.d) : 0) : Math.abs(E.d);
   mundo.holoA.uniforms.f.value = clamp((dHolo - 2.6) / 1.4, 0, 1) * (1 - .6 * luces.enc);
   mundo.pasto.cuadro(reloj, veh.raiz.position, E.v);
-  if (nAj++ % 12 === 0 || E.corte) mundo.ajusta(cam.position, NIVELES[nivel].veg, E.cam === 2 || (enStream && stream && stream.toma === 'dron'));
+  if (nAj++ % 12 === 0 || E.corte) mundo.ajusta(cam.position, NIVELES[nivel].veg, enShow || E.cam === 2 || (enStream && stream && stream.toma === 'dron'));
   if (enStream) { if (fantasma) fantasma.raiz.visible = false; } else actualizaSombra(dt);
   golpeNitro = Math.max(0, golpeNitro - dt * 2.2); const corre = E.modo === 'juego' || E.modo === 'auto';
   estEf.vel = !desenfoque || !corre || E.cam === 3 ? 0 : clamp((E.v - 16) / 44, 0, 1); estEf.nitro = desenfoque && corre ? sua(estEf.nitro, E.nitroOn ? 1 : 0, 6, dt) : 0; estEf.noche = luces.enc; estEf.golpe = Math.max(golpeNitro, corre && sacude ? E.sac * .6 : 0);
@@ -608,6 +635,7 @@ function ciclo(t) {
   requestAnimationFrame(ciclo); const real = (t - ant) / 1000, dt = Math.min(.05, real || 0); ant = t;
   if (document.hidden) { if ((E.modo === 'juego' || E.modo === 'auto') && !E.pausa) pausar(); return; }
   if (E.pausa) return;
+  if (show.activo) { show.paso(dt); if (E.modo === 'stream' && stream) stream.paso(dt); mide(real); dibuja(dt); return; }
   if (E.modo === 'stream') { if (stream) stream.paso(dt); }
   else if (E.modo !== 'inicio' && E.cam === 3) { acum = 0; motor(false); }
   else if (E.modo !== 'inicio') { leeMando(); acum += dt; while (acum >= 1 / 120) { trafico2(); paso(1 / 120); acum -= 1 / 120; } motor(gasUI); }
@@ -642,7 +670,7 @@ ponTrafico();
 // ---- ajustes del jugador
 const ajusta = (id, clave, def, f) => { const e = $(id), v = almacen.lee(clave) ?? def; f(v); if (!e) return; if (e.type === 'checkbox') e.checked = v !== '0'; else e.value = v; e.addEventListener(e.type === 'range' ? 'input' : 'change', () => { const n = e.type === 'checkbox' ? (e.checked ? '1' : '0') : e.value; almacen.pon(clave, n); f(n); if (E.pausa || E.modo === 'inicio') dibuja(0); }); };
 const pideCal = new URLSearchParams(location.search).get('calidad');
-ajusta('aCalidad', 'boqueron-calidad', 'auto', v => ponCalidad(pideCal || v)); ajusta('aVolumen', 'boqueron-volumen', '80', v => { volumen = v / 80; volumenMotor(); });
+ajusta('aCalidad', 'boqueron-calidad', 'auto', v => ponCalidad(pideCal || v)); ajusta('aVolumen', 'boqueron-volumen', '80', v => { volumen = v / 80; show.volumen = volumen; volumenMotor(); });
 ajusta('aDesenfoque', 'boqueron-desenfoque', matchMedia('(prefers-reduced-motion:reduce)').matches ? '0' : '1', v => { desenfoque = v !== '0'; }); ajusta('aSacude', 'boqueron-sacude', '1', v => { sacude = v !== '0'; });
 const abreAjustes = () => { const d = $('dAjustes'); if (d && !d.open) d.showModal(); }; for (const id of ['bAjustes', 'pAjustes']) $(id)?.addEventListener('click', abreAjustes); $('aCerrar')?.addEventListener('click', () => $('dAjustes').close()); $('dAjustes')?.addEventListener('click', e => { if (e.target === $('dAjustes')) $('dAjustes').close(); });
 stream = crearStream({
@@ -673,5 +701,5 @@ window.__juego = {
   pausar, reanudar, salirPortada, esc, stream,
   estadisticas: () => rec || records.lee(vehId, tramo().id),
   ponCalidad, get nivel() { return NIVELES[nivel].id; }, info: efectos.info, fisica,
-  get veh() { return veh; }, get sombra() { return fantasma; },
+  get veh() { return veh; }, get sombra() { return fantasma; }, show,
 }; // para pruebas

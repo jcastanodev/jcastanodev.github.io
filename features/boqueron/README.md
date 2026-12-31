@@ -68,6 +68,7 @@ node features/boqueron/herramientas/captura.mjs "nombre=dia,s=3800" "nombre=noch
 | `js/stream/stream.js` | Integración del modo stream: configuración, pantalla, menú e historial |
 | `pruebas/` | Pruebas sin dependencias: `vueltas.mjs`, `records.mjs`, `cruces.mjs` (nada estorba en el carril), `fisica.mjs`, `suave.mjs` y las del modo stream (`eventos.mjs`, `conexion.mjs`, `carrera.mjs`, `director.mjs`): `node features/boqueron/pruebas/<archivo>`. `stream3d.html` es una prueba manual en el navegador |
 | `js/notas.js` | Notas de la versión en la portada |
+| `js/anonuevo.js` | Show de año nuevo: botón "Viaja al fin del año", cuenta regresiva, drones, pólvora, reflectores y sonido desde el mirador del alto. Arranca solo a la medianoche del 31 de dic. y del 1, 2 y 3 de enero; `__juego.show` lo expone para pruebas |
 | `notas/` | **Contenido de las notas: `versiones.js` y `capturas/`** |
 | `herramientas/` | Capturas en lote (`captura.mjs`) y generación de la pista |
 | `datos/` | Generado por `herramientas/`. No editar a mano |

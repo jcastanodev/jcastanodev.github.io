@@ -51,6 +51,7 @@
   <div class="recuerdoFila"><p class="recuerdo"><span id="recuerdo">Aún no tienes vuelta aquí</span><span id="recuerdoVuelta" class="recuerdoVuelta"></span></p><span class="botonesRecuerdo"><button id="bCompartir" hidden>Compartir</button><button id="bBorrar" class="sec" hidden>Borrar</button></span></div>
   <label class="casilla"><input type="checkbox" id="correr" checked> Correr contra mi mejor vuelta</label>
   <div class="fila"><button class="pri" id="btnIr">Arrancar</button></div>
+  <button id="bFinPanel" class="fin finPanel" hidden>Viaja al fin del año</button>
   <div class="fila"><button id="btnVer" class="sec">Solo mirar</button><button id="btnStream" class="sec">Stream</button><button id="bAjustes" class="sec">Ajustes</button></div>
   <div class="teclas"><span><kbd>WASD</kbd>manejar</span><span><kbd>Espacio</kbd>freno de mano</span><span><kbd>Shift</kbd>nitro</span><span><kbd>C</kbd>cámara</span><span><kbd>Esc</kbd>pausa</span></div>
   <small id="ayuda"></small>
@@ -120,7 +121,8 @@
   </div>
 </div>
 <div id="horas"><button id="reloj" aria-expanded="false" aria-controls="hPan" title="Cambiar la hora del día"><span id="hTxt">12:00</span><small id="hSub">Hora real</small></button>
-  <div id="hPan" hidden><input id="hRan" type="range" min="0" max="1439" step="5" aria-label="Hora del día"><div><button data-h="6.25">Amanecer</button><button data-h="12">Mediodía</button><button data-h="17.6">Atardecer</button><button data-h="21">Noche</button><button class="real" data-h="">Volver a la hora real</button></div></div></div>
+  <div id="hPan" hidden><input id="hRan" type="range" min="0" max="1439" step="5" aria-label="Hora del día"><div><button data-h="6.25">Amanecer</button><button data-h="12">Mediodía</button><button data-h="17.6">Atardecer</button><button data-h="21">Noche</button><button class="real" data-h="">Volver a la hora real</button></div></div>
+  <button id="bFin" class="fin" hidden title="Cuenta regresiva y show de pólvora y drones desde el Alto de Boquerón">Viaja al fin del año</button></div>
 <dialog id="dPausa" class="signo" aria-labelledby="pausaTit">
   <h2 id="pausaTit">En pausa</h2>
   <dl class="datosPausa">
