@@ -8,8 +8,8 @@ Una vista es "clave=valor,clave=valor" entre comillas:
   "s=3800,alto=3,d=2,giro=30"       cámara libre a 3 m sobre la vía, 2 m a la izquierda, girada 30° a la izquierda
   "x=9303,y=7985,alto=110"          desde arriba, norte arriba (coordenadas de datos/pista.js); imprime metros por píxel
   "x=9303,y=7985,alto=3,rumbo=90"   a esa altura, mirando al rumbo (0 norte, 90 este)
-Comunes: nombre, hora (0 a 24, por defecto 11), ancho, altura (1280 x 720), vehiculo (xpulse | e36),
-  formato (png | webp; webp baja la calidad hasta 150 KB), trafico=1, interfaz=1, movil=1
+Comunes: nombre, hora (0 a 24, por defecto 11), ancho, altura (1280 x 720), vehiculo (kitsune | kaze | e36 | xpulse),
+  formato (png | webp; webp baja la calidad hasta 150 KB), trafico=1, interfaz=1, movil=1, calidad (minima | baja | media | alta | ultra; por defecto alta)
 
 Modelo suelto, sin cargar el mundo (1 s): "modelo=e36.js:crearE36" muestra seis ángulos en una sola imagen e imprime
   triángulos y medidas. args=[...] no cabe aquí por las comas: usar --plan. ver=tres+lado+atras elige los ángulos
@@ -24,7 +24,7 @@ import http from 'node:http'; import fs from 'node:fs'; import path from 'node:p
 
 const RAIZ = path.resolve(import.meta.dirname, '../../..'), PESO = 150 * 1024, CAMARAS = ['persecucion', 'casco', 'dron'];
 const NUMEROS = ['s', 'd', 'alto', 'giro', 'x', 'y', 'rumbo', 'hora', 'ancho', 'altura', 'espera', 'v', 'inc'], SI_NO = ['trafico', 'interfaz', 'movil', 'lejos', 'freno'];
-const CLAVES = [...NUMEROS, ...SI_NO, 'cam', 'nombre', 'vehiculo', 'formato', 'consulta', 'js', 'hasta', 'modelo', 'args', 'ver'];
+const CLAVES = [...NUMEROS, ...SI_NO, 'cam', 'nombre', 'vehiculo', 'formato', 'consulta', 'js', 'hasta', 'modelo', 'args', 'ver', 'calidad'];
 const sale = m => { console.error(m); process.exit(2); }, duerme = ms => new Promise(r => setTimeout(r, ms));
 
 function revisa(v, i) {
@@ -71,7 +71,7 @@ async function posa(v) {
   if (v.vehiculo) { const e = document.getElementById('vehiculo'); if (![...e.options].some(o => o.value === v.vehiculo)) throw Error(`no existe el vehículo ${v.vehiculo}`); e.value = v.vehiculo; e.dispatchEvent(new Event('change', { bubbles: true })); }
   const h = document.getElementById('hRan'); h.value = v.hora * 60; h.dispatchEvent(new Event('input'));
   J.TR.length = 0; if (v.trafico) J.TR.push(...todos); else todos.forEach(t => { t.g.visible = false; });
-  J.reinicia(); J.E.v = 0; J.V.yaw = J.V.pit = 0; J.V.zoom = 1;
+  J.ponCalidad(v.calidad ?? 'alta'); J.reinicia(); J.E.v = 0; J.V.yaw = J.V.pit = 0; J.V.zoom = 1;
   const info = {};
   if ('x' in v || 'alto' in v) {
     if (J.E.cam !== 3) { J.E.cam = 2; J.camara(); }
@@ -87,7 +87,7 @@ async function posa(v) {
   J.E.pausa = true;
   for (let i = 0; i < 13; i++) J.dibuja(1 / 60); // la vegetación cercana se ajusta cada 12 cuadros
   await new Promise(k => requestAnimationFrame(() => { J.dibuja(0); requestAnimationFrame(k); }));
-  return { s: Math.round(J.E.s), triangulos: J.ren.info.render.triangles, dibujos: J.ren.info.render.calls, fov: J.cam.fov, ...info };
+  return { s: Math.round(J.E.s), triangulos: J.info.triangles, dibujos: J.info.calls, calidad: J.nivel, fov: J.cam.fov, ...info };
 }
 
 const MIME = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', webp: 'image/webp', png: 'image/png', json: 'application/json', svg: 'image/svg+xml' };

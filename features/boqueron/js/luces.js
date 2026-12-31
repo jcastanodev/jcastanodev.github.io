@@ -1,5 +1,6 @@
 // Hora del día: posición real del sol sobre Boquerón, cielo, luna, farola de la moto y lámparas.
 import * as THREE from 'three';
+import { CORDILLERA } from './horizonte.js';
 const LAT = 4.86 * Math.PI / 180, LON = -75.64, R = Math.PI / 180;
 /** Dirección del sol (x este, y arriba, z sur) para una hora de Colombia (0 a 24). */
 export function solEn(hora, dia = new Date()) {
@@ -23,13 +24,14 @@ export function crearCielo(escena) {
   const c = () => ({ value: new THREE.Color() }), u = { sol: { value: new THREE.Vector3(0, 1, 0) }, luna: { value: new THREE.Vector3(.42, .72, -.55).normalize() }, cen: c(), hor: c(), bri: c(), nA: c(), nB: c(), noche: { value: 0 } };
   const m = new THREE.Mesh(new THREE.SphereGeometry(7600, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: u, vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 d;uniform vec3 sol,luna,cen,hor,bri,nA,nB;uniform float noche;
     float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){float a=.5,r=0.;for(int i=0;i<5;i++){r+=a*n(p);p=p*2.03+7.;a*=.5;}return r;}
+    ${CORDILLERA}
     void main(){vec3 v=normalize(d);float y=max(v.y,0.),s=max(dot(v,sol),0.);vec3 c=mix(hor,cen,pow(y,.45));c+=bri*(pow(s,7.)*.4+pow(s,500.)*4.);
     // resplandor de Pereira y Dosquebradas al suroccidente
     float g=max(dot(normalize(v.xz+1e-5),vec2(-.74,.67)),0.);c+=noche*vec3(.34,.2,.1)*pow(g,2.5)*exp(-y*7.);
     vec2 q=v.xz/(y+.13);float k=smoothstep(.46,.8,fb(q*1.25))*smoothstep(.02,.2,y);
     vec2 e=vec2(atan(v.z,v.x)*90.,v.y*140.),ce=floor(e);float r=h(ce);vec2 of=vec2(h(ce+3.1),h(ce+7.7))*.6+.2;c+=noche*step(.972,r)*smoothstep(.16,.0,length(fract(e)-of))*smoothstep(.05,.3,y)*(.4+r*8.-7.6)*vec3(.9,.95,1.1);
     float l=dot(v,luna);c+=noche*(vec3(.95,.96,1.)*smoothstep(.99955,.99968,l)*1.6+vec3(.25,.32,.5)*pow(max(l,0.),90.)*.5);
-    c=mix(c,mix(nA,nB,smoothstep(-.1,.9,s+y*.4)),k*.85);gl_FragColor=vec4(c,1.);
+    c=mix(c,mix(nA,nB,smoothstep(-.1,.9,s+y*.4)),k*.85);if(v.y<.13)c=cordillera(c,v,hor,cen,bri,noche);gl_FragColor=vec4(c,1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
     }` })); escena.add(m); return { malla: m, u };
@@ -51,7 +53,7 @@ function crearLamparas(escena, puntos, movil) {
 }
 
 export function crearLuces({ escena, ren, mundo, moto, trafico, lamparas, movil }) {
-  const { sol, hemi, cielo, neblina, ventanas, ciudad } = mundo, lam = crearLamparas(escena, lamparas, movil);
+  const est0 = {}, { sol, hemi, cielo, neblina, ventanas, ciudad } = mundo, lam = crearLamparas(escena, lamparas, movil);
   const faro = new THREE.SpotLight(0xfff0d4, 0, 170, .5, .9, 1.1); faro.target.position.set(0, .15, -20);
   const monta = veh => {
     if (faro.parent) faro.parent.remove(faro, faro.target);
@@ -59,17 +61,26 @@ export function crearLuces({ escena, ren, mundo, moto, trafico, lamparas, movil 
     veh.g.add(faro, faro.target);
   };
   monta(moto);
+  // en la portada la farola se vuelve luz de estudio: alumbra al vehículo desde la cámara, sin costo extra
+  let estudio = false; est0.estudio = (si, veh) => { if (si === estudio && !si) return; estudio = si; if (si) { faro.position.set(-4.5, 4.2, -6.5); faro.target.position.set(0, .4, 0); } else { monta(veh); faro.target.position.set(0, .15, -20); } };
   // luces de los demás vehículos: brillo atrás y charco de luz adelante
-  const mCola = new THREE.SpriteMaterial(suma({ color: 0xff2412, opacity: 0 })), mPiso = new THREE.MeshBasicMaterial(suma({ color: 0xffe2b0, opacity: 0 }));
-  for (const v of trafico) { for (const x of [-1, 1]) { const q = new THREE.Sprite(mCola); q.scale.setScalar(1.5); q.position.set(x * (v.w / 2 - .3), v.t === 'carro' ? .82 : 1.2, v.l / 2 + .12); v.g.add(q); } const p = new THREE.Mesh(new THREE.PlaneGeometry(7, 24), mPiso); p.rotation.x = -Math.PI / 2; p.position.set(0, .1, -v.l / 2 - 11); v.g.add(p); }
-  const luz = new THREE.Vector3(), est = { dir: luz, enc: 0, monta };
+  const mCola = new THREE.SpriteMaterial(suma({ color: 0xff2412, opacity: 0 })), mStop = new THREE.SpriteMaterial(suma({ color: 0xff3018, opacity: .8 })), mPiso = new THREE.MeshBasicMaterial(suma({ color: 0xffe2b0, opacity: 0 }));
+  for (const v of trafico) { for (const x of [-1, 1]) { const q = new THREE.Sprite(mCola); q.scale.setScalar(1.5); q.position.set(x * (v.w / 2 - .3), v.t === 'carro' ? .82 : 1.2, v.l / 2 + .12); v.g.add(q); } v.stops = [-1, 1].map(x => { const q = new THREE.Sprite(mStop); q.scale.setScalar(1.9); q.position.set(x * (v.w / 2 - .3), v.t === 'carro' ? .84 : 1.2, v.l / 2 + .16); q.visible = false; v.g.add(q); return q; }); const p = new THREE.Mesh(new THREE.PlaneGeometry(7, 24), mPiso); p.rotation.x = -Math.PI / 2; p.position.set(0, .1, -v.l / 2 - 11); v.g.add(p); }
+  const luz = new THREE.Vector3(), est = Object.assign(est0, { dir: luz, enc: 0, monta });
   /** Aplica una hora (0 a 24). */
   est.pon = hora => {
     const d = solEn(hora), el = Math.asin(d.y) / R, k = clave(el), noche = Math.min(1, Math.max(0, (-el - 1) / 8)); est.enc = Math.min(1, Math.max(0, (4 - el) / 5)); est.noche = noche;
     const u = cielo.u; u.sol.value.copy(d); u.cen.value.copy(k.cen); u.hor.value.copy(k.hor); u.bri.value.copy(k.sol); u.nA.value.copy(k.nA); u.nB.value.copy(k.nB); u.noche.value = noche;
     if (el > -3) { luz.copy(d); luz.y = Math.max(luz.y, .07); luz.normalize(); sol.color.copy(k.sol); sol.intensity = k.iS; } else { luz.copy(u.luna.value); sol.color.set(0x9db6ff); sol.intensity = 1.05 * Math.min(1, Math.max(0, (-el - 3) / 6)); }
-    hemi.color.copy(k.hs); hemi.groundColor.copy(k.hg); hemi.intensity = k.iH; escena.fog.color.copy(k.hor).lerp(k.cen, .12); ren.toneMappingExposure = k.ex; neblina.color.copy(k.hor).lerp(cB.set(0xffffff), .35 * (1 - noche)); neblina.opacity = .5 - noche * .25; ventanas.emissiveIntensity = est.enc * 1.5; ciudad.opacity = est.enc * .5; ciudad.visible = est.enc > .01; mCola.opacity = est.enc * .85; mPiso.opacity = est.enc * .3;
+    hemi.color.copy(k.hs); hemi.groundColor.copy(k.hg); hemi.intensity = k.iH; escena.fog.color.copy(k.hor).lerp(k.cen, .12); ren.toneMappingExposure = k.ex; neblina.color.copy(k.hor).lerp(cB.set(0xffffff), .35 * (1 - noche)); neblina.opacity = .5 - noche * .25; ventanas.emissiveIntensity = est.enc * 1.5; ciudad.opacity = est.enc * .5; ciudad.visible = est.enc > .01; mundo.horizonte.noche(est.enc); mCola.opacity = est.enc * .85; mPiso.opacity = est.enc * .3; if (elR === null || Math.abs(el - elR) > 1.2) { elR = el; hornea(); }
   };
-  est.cuadro = (p, enTunel) => { const q = Math.max(est.enc, enTunel ? .75 : 0); faro.intensity += (q * 105 - faro.intensity) * .12; lam(p, est.enc); };
+  // reflejos: el cielo de la hora actual, prefiltrado, solo para los vehículos
+  const pm = new THREE.PMREMGenerator(ren), escR = new THREE.Scene(), bola = new THREE.Mesh(new THREE.SphereGeometry(40, 32, 20), cielo.malla.material), piso = new THREE.Mesh(new THREE.CircleGeometry(39, 24), new THREE.MeshBasicMaterial({ color: 0x20261a, toneMapped: false })); piso.rotation.x = -Math.PI / 2; piso.position.y = -1.2; escR.add(bola, piso);
+  let nivR = 1, rt = null, elR = null, mats = [], de = null; const base = new WeakMap();
+  const hornea = () => { if (!nivR) return; piso.material.color.set(0x39402f).multiplyScalar(Math.max(.03, 1 - est.noche)); const n = pm.fromScene(escR, 0, .1, 100); rt?.dispose(); rt = n; for (const m of mats) m.envMap = rt.texture; };
+  const reune = veh => { de = veh; mats = []; const mira = o => { for (const m of [o.material].flat()) if (m?.isMeshStandardMaterial && !mats.includes(m)) { mats.push(m); if (!base.has(m)) base.set(m, m.envMapIntensity); m.envMap = nivR && rt ? rt.texture : null; m.needsUpdate = true; } }; veh.raiz.traverse(mira); for (const v of trafico) v.g.traverse(mira); };
+  est.reflejos = n => { const cambia = !!n !== !!nivR || !rt; nivR = n; if (n && !rt) hornea(); if (cambia) de = null; };
+  let atenua = 1; est.refleja = (veh, enTunel) => { if (veh !== de) reune(veh); const q = enTunel ? .12 : 1 - .45 * est.noche; if (Math.abs(q - atenua) > .01) atenua += (q - atenua) * .12; for (const m of mats) m.envMapIntensity = base.get(m) * atenua * .85; };
+  est.cuadro = (p, enTunel) => { const q = Math.max(est.enc, enTunel ? .75 : 0); faro.intensity += (q * (estudio ? 75 : 62) - faro.intensity) * .12; lam(p, est.enc); };
   return est;
 }

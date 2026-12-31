@@ -1,6 +1,6 @@
 // Motor de detalles declarados por los tramos: pintura, vegetación y lotes estáticos por 160 m.
 import * as THREE from 'three';
-import { PINTURA, MARCAS, RESALTOS, TACHES, ARBOLES, LIMPIAR } from '../tramos/index.js';
+import { PINTURA, MARCAS, RESALTOS, TACHES, ARBOLES, LIMPIAR, MUROS } from '../tramos/index.js';
 import * as Especies from './especies.js';
 import { crearBordes, alturaTalud } from './bordes.js';
 import { crearSenales } from './senales.js';
@@ -222,13 +222,14 @@ export function crearDetalles(G, base) {
       agregarArbol(nombre, p.x, baseY - .12, p.z, e, azar() * Math.PI * 2, mix(.85, 1.15, azar()), s, lado);
     }
   }
+  const muroEn = (s, lado, d) => MUROS.some(q => (q.lado || 1) === lado && enRango(s, q) && d < (q.d ?? 5.6) + (q.inclina || 0) + 1.2);
   const parcelas = [], T = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Vector3(), pos = new THREE.Vector3(), eY = new THREE.Vector3(0, 1, 0), color = new THREE.Color();
   for (const { nombre, lista } of celdas.values()) {
     if (!lista.length) continue; const e = disponible(nombre), im = new THREE.InstancedMesh(e.cerca, matV, lista.length); if (profundidadV) im.customDepthMaterial = profundidadV;
     lista.forEach(([x, y, z, esc, giro, tono], i) => { im.setMatrixAt(i, T.compose(pos.set(x, y, z), Q.setFromAxisAngle(eY, giro), E.set(esc, esc, esc))); im.setColorAt(i, color.setRGB(tono * 1.02, tono * .93, tono * .8)); });
-    im.receiveShadow = true; im.computeBoundingSphere(); G.add(im);
+    im.receiveShadow = true; im.computeBoundingSphere(); im.count = lista.length; G.add(im);
     const c = { g: [e.cerca, e.lejos], ver: e.ver || 500, cerca: Math.min(170, (e.ver || 500) * .24), sombra: e.sombra !== false };
-    parcelas.push({ im, c, o: im.boundingSphere.center.clone() });
+    parcelas.push({ im, n: lista.length, c, o: im.boundingSphere.center.clone() });
   }
   const ajusta = (p, f = 1, todo = false) => {
     const visibles = [];
@@ -238,5 +239,8 @@ export function crearDetalles(G, base) {
     visibles.sort((a, b) => a[0] - b[0]); const limite = Math.round((movil ? 170 : 300) * (f < .8 ? .8 : 1));
     for (let i = 0; i < Math.min(limite, visibles.length); i++) { const [d, q] = visibles[i]; q.im.visible = true; q.im.geometry = q.c.g[d > q.c.cerca * f ? 1 : 0]; q.im.castShadow = q.c.sombra && d < 110; }
   };
-  return { ajusta, reservas: cosas.reservas || [], materialMarca };
+  return { ajusta, reservas: cosas.reservas || [], materialMarca, especies, matV,
+    /** Fracción de matas que se dibuja en cada parcela. */
+    matas: f => { for (const q of parcelas) q.im.count = Math.max(1, Math.round(q.n * Math.min(1, f))); },
+    ocupado: (s, lado, d, x, z) => muroEn(mod(s, LARGO), lado, d) || !base.libre(x, z, .4) || (cosas.reservas || []).some(q => Math.hypot(x - q[0], z - q[1]) < q[2]) || (dentroContorno(x, z) && !enIslaPasto(x, z)) };
 }

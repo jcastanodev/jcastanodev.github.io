@@ -1,134 +1,73 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<title>Boquerón: circuito completo</title>
+<title>Reto Boquerón: carreras en la vía real</title>
 <meta name="robots" content="noindex">
 <link rel="shortcut icon" href="/assets/favicon.ico" type="image/x-icon">
-<meta name="description" content="Juego de motos en el navegador sobre la vía Boquerón, entre Dosquebradas y Santa Rosa de Cabal, Colombia. Vueltas contrarreloj de siete kilómetros: subida por el túnel y el puente helicoidal, retorno en El Tambo y bajada a La Romelia, esquivando tractomulas. La luz sigue la hora real, de día o de noche. cámara de persecución, de casco y de dron. Prototipo de carreras 3D con trazado real.">
+<meta name="description" content="Reto Boquerón: carreras en el navegador sobre la vía real entre Dosquebradas y Santa Rosa de Cabal, Colombia. Deportivos y motos, derrapes, nitro y tráfico pesado en siete kilómetros con túnel y puente helicoidal, con la luz de la hora real.">
+<meta name="theme-color" content="#0b0c0f">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,800&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@900&text=%E3%83%9C%E3%82%B1%E3%83%AD%E3%83%B3&display=swap">
+<link rel="stylesheet" href="./css/estilo.css">
 <style>
-:root{color-scheme:dark;--verde:#0b6b3f;--blanco:#fbfaf3;--ambar:#ffc928;--tinta:#10201a}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;overflow:hidden;background:#10201a;color:var(--blanco);font:16px/1.45 Barlow,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
-canvas{display:block}#vista{cursor:grab;position:fixed;inset:0;width:100%;height:100%}
-h1,h2,.num,button{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
-button{font-size:20px;font-weight:600;min-height:46px;padding:8px 20px;border:0;border-radius:8px;background:var(--blanco);color:var(--tinta);cursor:pointer}
-button:focus-visible{outline:3px solid var(--ambar);outline-offset:2px}
-[hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-#carga{position:fixed;inset:0;z-index:10;overflow:hidden;background:linear-gradient(#17324a 0,#54667a 26%,#d99a6c 50%,#f0bd85 58%);transition:opacity .6s}
+/* Carga: solo transform y opacity, que siguen vivos mientras el hilo principal arma el mundo */
+#carga{position:fixed;inset:0;z-index:10;overflow:hidden;background:#0b0c0f;transition:opacity .7s}
 #carga.lista{opacity:0;pointer-events:none}
-#carga .sierra{position:absolute;left:0;width:100%;bottom:38%;height:34%;display:block}
-#carga .campo{position:absolute;inset:62% 0 0;overflow:hidden;background:linear-gradient(#20402a,#10201a);perspective:240px;perspective-origin:50% 0}
-#carga .via{position:absolute;left:50%;top:0;width:560px;height:900px;margin-left:-280px;overflow:hidden;background:linear-gradient(90deg,#fbfaf3 0 0) 14px 0/9px 100% no-repeat,linear-gradient(90deg,#fbfaf3 0 0) calc(100% - 14px) 0/9px 100% no-repeat,#3f4244;transform-origin:50% 0;transform:rotateX(62deg)}
-#carga .via i{position:absolute;left:50%;top:-240px;bottom:0;width:12px;margin-left:-6px;background:repeating-linear-gradient(#fbfaf3 0 80px,transparent 80px 240px);animation:rueda .75s linear infinite;will-change:transform}
-#carga .moto{position:absolute;left:50%;bottom:9%;width:clamp(84px,13vh,128px);height:auto;margin-left:calc(clamp(84px,13vh,128px)*.35);animation:ladea 3.2s ease-in-out infinite alternate;transform-origin:50% 100%;will-change:transform}
-#carga .aviso{position:absolute;left:50%;top:clamp(24px,13vh,130px);transform:translateX(-50%);width:min(400px,calc(100vw - 48px));padding:18px 24px 20px;text-align:center;background:var(--verde);border:3px solid var(--blanco);outline:5px solid var(--verde);border-radius:14px}
-#carga .aviso b{display:block;font:700 clamp(44px,9vw,60px)/.95 "Barlow Condensed","Arial Narrow",sans-serif}
-#carga .aviso p{margin:8px 0 0;font-size:17px}
-#carga .aviso button{margin-top:14px;background:var(--ambar)}
-@keyframes rueda{to{transform:translateY(240px)}}
-@keyframes ladea{from{transform:translateX(-10px) rotate(-5deg)}to{transform:translateX(10px) rotate(5deg)}}
-@media(max-height:480px){#carga .aviso{top:14px;padding:10px 20px 12px}#carga .aviso b{font-size:38px}#carga .aviso p{font-size:15px;margin-top:4px}}
-@media (prefers-reduced-motion:reduce){#carga i,#carga .moto{animation:none}}
+#carga .suelo{position:absolute;left:-20%;right:-20%;top:52%;height:120%;overflow:hidden;background:radial-gradient(60% 46% at 50% 0,#33180f 0,#14100f 42%,#0b0c0f 78%);transform:perspective(420px) rotateX(58deg);transform-origin:50% 0}
+#carga .suelo i{position:absolute;top:-60%;width:14px;height:220%;margin-left:-7px;background:repeating-linear-gradient(#f4f1ea 0 110px,transparent 110px 330px);animation:corre .42s linear infinite;will-change:transform}
+#carga .suelo i:nth-child(1){left:50%}#carga .suelo i:nth-child(2),#carga .suelo i:nth-child(3){background:#ffc928;width:9px;animation:none}#carga .suelo i:nth-child(2){left:31%}#carga .suelo i:nth-child(3){left:69%}
+#carga .luz{position:absolute;top:52%;left:50%;width:6px;height:6px;border-radius:50%;opacity:0;animation:pasa 1.5s cubic-bezier(.7,0,.9,.4) infinite;will-change:transform,opacity}
+#carga .luz.a{background:#ffb04a;box-shadow:0 0 14px 5px #ff8a2a}#carga .luz.b{background:#ff3a22;box-shadow:0 0 14px 5px #ff2a12}
+#carga .centro{position:absolute;left:50%;top:50%;width:min(620px,calc(100vw - 72px));transform:translate(-50%,-56%)}
+#carga .logo{font-size:clamp(68px,17vw,150px)}
+#carga svg{display:block;width:min(400px,70vw);height:auto;margin:clamp(16px,4vh,36px) 0 0 auto;overflow:visible}
+#carga path{fill:none;stroke-linejoin:round;stroke-linecap:round;stroke-width:9}#cBase{stroke:#ffffff24}#cHuella{stroke:#ff4a1c;stroke-dasharray:1 1.02;stroke-dashoffset:1}
+#cEst{margin:0;position:absolute;left:4px;bottom:4px;font-size:18px;color:#d9d8d2;max-width:min(300px,62vw)}
+#carga button{position:absolute;left:8px;bottom:-62px}
+@keyframes corre{to{transform:translateY(330px)}}
+@keyframes pasa{0%{transform:translate(0,0) scale(.2);opacity:0}15%{opacity:1}100%{transform:translate(var(--x),46vh) scale(5);opacity:.9}}
+@media(max-height:480px){#carga .logo{font-size:74px}#carga svg{width:210px;margin-top:-20px}}
+@media (prefers-reduced-motion:reduce){#carga i,#carga .luz{animation:none!important}}
 </style></head><body>
 <div id="carga">
-  <svg class="sierra" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path fill="#6b6f7c" d="M0 170 140 95l110 55 170-110 150 90 130-70 170 95 120-60 210 90v135H0z"/><path fill="#3f5a4c" d="M0 225l180-75 150 60 190-95 160 85 180-60 150 70 190-65v155H0z"/><path fill="#20402a" d="M0 262l230-42 240 40 260-58 210 52 260-40v86H0z"/></svg>
-  <div class="campo" aria-hidden="true"><div class="via"><i></i></div></div>
-  <svg class="moto" viewBox="0 0 100 160" aria-hidden="true"><rect x="42" y="98" width="16" height="60" rx="7" fill="#15181a"/><path fill="#22282b" d="M30 78h40l-5 38H35z"/><rect x="38" y="84" width="24" height="9" rx="3" fill="#ff3a22"/><rect x="39" y="98" width="22" height="13" rx="2" fill="#ffc928"/><path fill="#1d2326" d="M24 48q26-20 52 0l10 26-9 5-9-16 1 24H31l1-24-9 16-9-5z"/><path fill="#ffc928" d="M37 46h26l-2 34H39z"/><circle cx="50" cy="24" r="17" fill="#fbfaf3"/><path fill="#c8321f" d="M46 7h8v34h-8z"/></svg>
-  <div class="aviso"><b>Boquerón</b><p id="cEst" role="status">Calentando el motor</p><button id="cRe" hidden>Volver a intentar</button></div>
+  <div class="suelo" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div aria-hidden="true"><span class="luz a" style="--x:-46vw;animation-delay:0s"></span><span class="luz a" style="--x:-58vw;animation-delay:0.35s"></span><span class="luz b" style="--x:44vw;animation-delay:0.2s"></span><span class="luz b" style="--x:57vw;animation-delay:0.75s"></span><span class="luz a" style="--x:-50vw;animation-delay:0.95s"></span><span class="luz b" style="--x:49vw;animation-delay:1.2s"></span></div>
+  <div class="centro">
+    <div class="logo" role="img" aria-label="Reto Boquerón"><span class="reto">Reto</span><span class="nom">Boquerón</span><span class="kana" aria-hidden="true">ボケロン</span></div>
+    <svg viewBox="0 0 620 361" aria-hidden="true"><path id="cBase" d="M26 131L39 132L51 137L61 144L71 152L81 160L91 168L101 175L110 183L121 190L132 196L144 199L157 201L169 201L182 198L194 195L206 192L219 189L231 186L243 182L255 178L267 175L279 171L291 167L304 166L316 169L325 177L331 188L332 201L327 212L319 222L309 229L298 235L287 242L276 248L265 254L254 261L243 268L233 274L222 281L211 288L203 297L198 309L198 321L202 333L210 343L221 349L233 351L245 347L254 339L262 329L270 319L279 310L290 303L301 299L313 294L325 290L337 286L349 282L361 279L374 278L386 277L399 277L412 277L424 278L437 279L449 281L460 287L467 297L469 310L467 322L460 332L448 337L436 336L426 329L420 317L421 305L427 294L438 288L451 288L462 294L470 303L479 312L488 321L498 328L510 331L522 328L534 323L547 321L559 319L571 314L580 306L588 296L596 286L604 276L610 265L608 253L600 243L593 233L590 221L590 208L591 195L589 183L587 170L583 158L576 148L564 145L552 142L543 134L533 127L521 121L509 117L497 114L486 109L480 98L478 85L475 73L470 61L462 52L455 41L451 29L443 20L431 22L419 26L406 27L394 28L381 31L369 33L357 38L350 48L341 56L328 57L316 55L311 44L312 31L317 19L314 10L304 18L295 27L284 31L271 34L261 41L251 49L243 59L235 68L224 75L216 84L213 96L208 108L203 120L199 131L199 144L201 156L195 167L184 174L173 172L163 164L155 154L153 142L146 133L135 138L123 142L112 137L104 127L97 117L87 109L75 110L62 111L53 103L48 91L39 83L27 85L18 94L12 106L10 118L17 128z"/><path id="cHuella" pathLength="1" d="M26 131L39 132L51 137L61 144L71 152L81 160L91 168L101 175L110 183L121 190L132 196L144 199L157 201L169 201L182 198L194 195L206 192L219 189L231 186L243 182L255 178L267 175L279 171L291 167L304 166L316 169L325 177L331 188L332 201L327 212L319 222L309 229L298 235L287 242L276 248L265 254L254 261L243 268L233 274L222 281L211 288L203 297L198 309L198 321L202 333L210 343L221 349L233 351L245 347L254 339L262 329L270 319L279 310L290 303L301 299L313 294L325 290L337 286L349 282L361 279L374 278L386 277L399 277L412 277L424 278L437 279L449 281L460 287L467 297L469 310L467 322L460 332L448 337L436 336L426 329L420 317L421 305L427 294L438 288L451 288L462 294L470 303L479 312L488 321L498 328L510 331L522 328L534 323L547 321L559 319L571 314L580 306L588 296L596 286L604 276L610 265L608 253L600 243L593 233L590 221L590 208L591 195L589 183L587 170L583 158L576 148L564 145L552 142L543 134L533 127L521 121L509 117L497 114L486 109L480 98L478 85L475 73L470 61L462 52L455 41L451 29L443 20L431 22L419 26L406 27L394 28L381 31L369 33L357 38L350 48L341 56L328 57L316 55L311 44L312 31L317 19L314 10L304 18L295 27L284 31L271 34L261 41L251 49L243 59L235 68L224 75L216 84L213 96L208 108L203 120L199 131L199 144L201 156L195 167L184 174L173 172L163 164L155 154L153 142L146 133L135 138L123 142L112 137L104 127L97 117L87 109L75 110L62 111L53 103L48 91L39 83L27 85L18 94L12 106L10 118L17 128z"/></svg>
+    <p id="cEst" role="status">Calentando el motor</p><button id="cRe" class="pri" hidden>Volver a intentar</button>
+  </div>
 </div>
 <noscript><style>#carga{display:none}</style><p style="padding:20px">El juego necesita JavaScript para funcionar.</p></noscript>
 <canvas id="vista" aria-label="Vista 3D de la carretera"></canvas>
-<style>
-.portada{position:fixed;left:max(20px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));width:min(430px,calc(100vw - 40px));max-height:calc(100dvh - 44px);display:flex;flex-direction:column;gap:17px}
-.panel{flex:none;background:var(--verde);border:3px solid var(--blanco);outline:5px solid var(--verde);border-radius:14px;padding:20px 22px}
-.panel h1{font-size:clamp(44px,9vw,60px);line-height:.95;margin:0;font-weight:700}
-.panel h2{font-size:40px;line-height:1;margin:0 0 8px}
-.panel p{margin:8px 0 14px}.fila{display:flex;gap:10px;flex-wrap:wrap}.fila .pri{background:var(--ambar);flex:1}
-.sel{display:block;margin:0 0 12px}.sel select{font:600 17px "Barlow Condensed","Arial Narrow",sans-serif;min-height:44px;width:100%;padding:6px 10px;margin-top:4px;border:0;border-radius:8px;background:var(--blanco);color:var(--tinta)}
-.panel small{display:block;margin-top:14px;font-size:13px;line-height:1.4}.panel a{color:inherit}
-.selectores{display:grid}
-.recuerdoFila{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:0 0 10px}
-.recuerdo{margin:0!important;font-size:15px;line-height:1.3;flex:1 1 auto;min-width:0}
-.recuerdoVuelta{display:block;margin-top:2px;font-size:13px;line-height:1.25;color:#d3dcd5}
-.recuerdoVuelta:empty{display:none}
-.botonesRecuerdo{display:flex;flex:none;gap:6px;margin-left:auto}
-#bCompartir{flex:none;background:var(--ambar);color:var(--tinta);font-size:16px;min-height:36px;padding:4px 12px}
-#bBorrar{flex:none;background:transparent;color:var(--blanco);border:1.5px solid #fbfaf366;font-size:15px;font-weight:500;min-height:36px;padding:4px 10px}
-.casilla{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:15px;line-height:1.25;cursor:pointer}
-.casilla input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--ambar)}
-@media(max-height:480px){.portada{bottom:14px;gap:8px;max-height:calc(100dvh - 24px)}.panel{padding:9px 18px}.panel h1{font-size:38px}.panel p{margin:3px 0 5px;font-size:14px;line-height:1.3}.selectores{grid-template-columns:1fr 1.15fr;gap:0 12px}.sel{display:flex;gap:8px;align-items:center;margin-bottom:6px}.sel select{flex:1;min-width:0;margin:0}.panel small{margin-top:8px}.recuerdoFila{margin:0 0 4px}.recuerdo{font-size:13px}.recuerdoVuelta{font-size:12px}#bCompartir{min-height:32px;font-size:14px;padding:3px 10px}#bBorrar{min-height:32px;font-size:13px;padding:3px 8px}.casilla{margin:0 0 6px;font-size:13px}.casilla input{width:17px;height:17px}.fila button{min-height:40px;padding:6px 16px}}
-.notas{display:flex;flex-direction:column;min-height:48px;margin:0 -5px;background:#10201aee;border-radius:14px;overflow:hidden}
-.jugando .notas{display:none}
-.notas::details-content{display:flex;flex-direction:column;min-height:0}
-.notas:not([open])::details-content{display:none}
-.notas summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none}
-.notas summary::-webkit-details-marker{display:none}
-.notas summary::after{content:"";flex:none;width:9px;height:9px;margin:0 4px;border:solid var(--ambar);border-width:0 3px 3px 0;transform:rotate(45deg);transition:transform .2s}
-.notas details[open]>summary::after,.notas[open]>summary::after{transform:rotate(225deg)}
-.notas summary:focus-visible,.notas a:focus-visible{outline:3px solid var(--ambar);outline-offset:-3px;border-radius:10px}
-.notas>summary{flex:none;padding:9px 18px}
-.notas b{display:block;font:600 20px/1.2 "Barlow Condensed","Arial Narrow",sans-serif}
-.notas small{display:block;font-size:14px;line-height:1.35;color:#d3dcd5}
-#nLista{min-height:0;max-height:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:2px 12px 12px;display:grid;gap:10px;align-content:start}
-.version{background:#fbfaf314;border-radius:10px}
-.version summary{padding:12px 14px}.version .resumen{display:block;margin-top:5px;font-size:15px;line-height:1.4}
-.version ul{list-style:none;margin:0 14px;padding:0 0 14px}
-.version li{padding:12px 0;border-top:1px solid #fbfaf333}.version li p{margin:0;font-size:15px;line-height:1.45}
-.version li a{display:block;margin-top:10px}.version img{display:block;width:100%;height:auto;max-height:340px;object-fit:contain;object-position:left;border-radius:6px}
-@supports not selector(::details-content){.notas{overflow-y:auto;touch-action:pan-y}}
-@media(max-height:880px){.portada:has(.notas[open]){z-index:4}.notas{flex:none}.panel{flex:0 1 auto;min-height:0;overflow-y:auto;touch-action:pan-y}.notas[open]{position:fixed;top:14px;bottom:14px;left:max(15px,env(safe-area-inset-left));width:min(440px,calc(100vw - 30px));margin:0;background:#10201a}}
-@media(max-width:480px){.portada{max-height:calc(100dvh - 92px)}}
-@media(max-width:480px) and (min-height:481px){.panel{padding:12px 14px}.panel p{margin:6px 0 10px}.panel small{margin-top:10px}.sel{margin-bottom:8px}.recuerdoFila{gap:6px 8px;margin-bottom:8px}.recuerdo{font-size:14px}.botonesRecuerdo{gap:4px}#bCompartir{font-size:14px;padding:4px 8px;min-height:34px}#bBorrar{font-size:13px;padding:4px 7px;min-height:34px}.casilla{margin-bottom:8px}}
-@media(max-height:480px){.notas{min-height:44px}.notas>summary{padding:4px 18px;min-height:44px}.notas:not([open])>summary>span{display:flex;gap:10px;align-items:baseline;white-space:nowrap}.notas:not([open])>summary b{font-size:18px}.notas:not([open])>summary small{font-size:13px}}
-</style>
+<div class="velo" aria-hidden="true"></div>
 <div class="portada">
+<section class="panel" id="inicio">
+  <h1><span class="logo"><span class="reto">Reto</span><span class="nom">Boquerón</span><span class="kana" aria-hidden="true">ボケロン</span></span></h1>
+  <p class="intro">Siete kilómetros de montaña: túnel, helicoidal y bajada, con mulas de por medio. Derrapa, roza el tráfico y gánate el nitro.</p>
+  <label class="sel">Empezar en <select id="tramo"></select></label>
+  <label class="sel" hidden>Vehículo <select id="vehiculo"></select></label>
+  <div class="recuerdoFila"><p class="recuerdo"><span id="recuerdo">Aún no tienes vuelta aquí</span><span id="recuerdoVuelta" class="recuerdoVuelta"></span></p><span class="botonesRecuerdo"><button id="bCompartir" hidden>Compartir</button><button id="bBorrar" class="sec" hidden>Borrar</button></span></div>
+  <label class="casilla"><input type="checkbox" id="correr" checked> Correr contra mi mejor vuelta</label>
+  <div class="fila"><button class="pri" id="btnIr">Arrancar</button></div>
+  <div class="fila"><button id="btnVer" class="sec">Solo mirar</button><button id="btnStream" class="sec">Stream</button><button id="bAjustes" class="sec">Ajustes</button></div>
+  <div class="teclas"><span><kbd>WASD</kbd>manejar</span><span><kbd>Espacio</kbd>freno de mano</span><span><kbd>Shift</kbd>nitro</span><span><kbd>C</kbd>cámara</span><span><kbd>Esc</kbd>pausa</span></div>
+  <small id="ayuda"></small>
+  <small>Las carreras, aquí y no en la vía. Trazado © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), relieve Mapzen y AWS Terrain Tiles, datos procesados por <a href="https://github.com/sebachoh/pereira-tgv" target="_blank" rel="noopener">pereira-tgv</a>.</small>
+</section>
 <details class="notas" id="notas" hidden>
   <summary><span><b id="nVer"></b><small id="nFecha"></small></span></summary>
   <div id="nLista"></div>
 </details>
-<section class="panel" id="inicio">
-  <h1>Boquerón</h1>
-  <p>De La Romelia al retorno de El Tambo por el helicoidal, y de vuelta por la bajada. Siete kilómetros por vuelta.</p>
-  <div class="selectores">
-    <label class="sel">Empezar en <select id="tramo"></select></label>
-    <label class="sel">Vehículo <select id="vehiculo"></select></label>
-  </div>
-  <div class="recuerdoFila"><p class="recuerdo"><span id="recuerdo">Aún no tienes vuelta aquí</span><span id="recuerdoVuelta" class="recuerdoVuelta"></span></p><span class="botonesRecuerdo"><button id="bCompartir" hidden>Compartir</button><button id="bBorrar" hidden>Borrar</button></span></div>
-  <label class="casilla"><input type="checkbox" id="correr" checked> Correr contra mi mejor vuelta</label>
-  <div class="fila"><button class="pri" id="btnIr">Arrancar</button><button id="btnVer">Solo mirar</button></div>
-  <button id="btnStream">Modo stream</button>
-  <small id="ayuda">Flechas o WASD para manejar. Mantén el clic y arrastra para mirar, y acerca con la rueda. C cambia la cámara, H oculta los controles, R reinicia y Esc pausa y abre el menú. En la cámara Libre vuelas con las mismas teclas, Q baja y E sube.</small>
-  <small>Prototipo. Las carreras, aquí y no en la vía. Trazado © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), relieve Mapzen y AWS Terrain Tiles, datos procesados por <a href="https://github.com/sebachoh/pereira-tgv" target="_blank" rel="noopener">pereira-tgv</a>.</small>
-</section>
 </div>
-<style>
-#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 6px #0009;--mapaAncho:190px}
-#hud button{pointer-events:auto;text-shadow:none}
-.hudIzq{position:absolute;top:max(14px,env(safe-area-inset-top));left:max(18px,env(safe-area-inset-left));right:calc(max(12px,env(safe-area-inset-right)) + var(--mapaAncho) + 12px);display:flex;flex-direction:column;align-items:flex-start;gap:8px}
-.crono{font-size:40px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;max-width:100%}
-.crono small{display:block;font:500 15px/1.35 Barlow,sans-serif}
-.delta{min-height:1.05em;font-size:24px;line-height:1.05;font-variant-numeric:tabular-nums}
-.vel{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));font-size:76px;line-height:.85;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
-.vel small{display:block;font-size:19px;line-height:1.3;font-weight:500}
-#mapa{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:190px;height:130px}
-#rend{white-space:pre-line;text-align:left;font:500 14px/1.35 Barlow,sans-serif;font-variant-numeric:tabular-nums}
-#hud #rend{background:none;color:var(--blanco);padding:4px 0;min-height:36px;text-shadow:0 1px 6px #0009}
-#aviso{position:absolute;top:22%;left:0;right:0;text-align:center;font-size:clamp(34px,8vw,58px);line-height:1;font-weight:700;opacity:0;transition:opacity .25s;padding:0 16px}
-.ops{display:flex;gap:8px;flex-wrap:wrap;max-width:100%}
-.ops button{font-size:16px;min-height:44px;padding:4px 12px;background:#10201acc;color:var(--blanco)}
-.tac{display:none}.tactil .tac{display:block}
-.tac button{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));width:84px;height:84px;border-radius:50%;padding:0;background:#fbfaf344;color:var(--blanco);border:2px solid #fbfaf3aa}
-.tac svg{width:36px;height:36px;display:block;margin:auto;pointer-events:none}
-#tI{left:18px}#tD{left:116px}#tG{right:18px}#tF{right:116px}
-.tactil .vel{bottom:122px;font-size:56px}
-@media(max-width:480px),(max-height:480px){#mapa{width:150px;height:103px}#hud{--mapaAncho:150px}}
-@media(max-width:480px){.hudIzq{right:calc(max(12px,env(safe-area-inset-right)) + 150px + 10px);gap:6px}.tac button{width:76px;height:76px}#tD{left:102px}#tF{right:102px}.ops{gap:6px}.ops button{padding:4px 8px;font-size:15px;min-height:42px}#rend{font-size:13px}#aviso{top:37%}}
-@media(max-height:480px){#aviso{top:40%}.crono{font-size:32px}.ops button{min-height:40px;padding:4px 10px;font-size:15px}#rend{font-size:13px}}
-.limpio .ops,.limpio .tac button,.limpio #mapa,.limpio #rend,.limpio #horas,.limpio #bHudComp{opacity:0}
-.compHud{font-size:15px;min-height:36px;padding:4px 12px;background:var(--verde);color:var(--blanco);border:2px solid var(--blanco)}
-</style>
+<section class="garaje" id="garaje" aria-label="Elegir vehículo">
+  <p class="clase" id="gClase"></p>
+  <h2 id="gNombre" aria-live="polite"></h2>
+  <div class="barras"><div>Aceleración<i id="gAcel"></i></div><div>Velocidad<i id="gVel"></i></div><div>Agarre<i id="gAga"></i></div><div>Freno<i id="gFre"></i></div></div>
+  <div class="garajeOps"><span class="colores" id="gColores" role="group" aria-label="Color"></span><span class="puntosVeh" id="gPuntos" aria-hidden="true"></span>
+    <button class="flecha" id="gAnt" aria-label="Vehículo anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M15 4 7 12l8 8"/></svg></button><button class="flecha" id="gSig" aria-label="Vehículo siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="m9 4 8 8-8 8"/></svg></button></div>
+</section>
 <div id="hud" hidden>
   <div id="streamHud" hidden>
     <section class="streamPanel" aria-label="Modo stream">
@@ -166,56 +105,20 @@ button:focus-visible{outline:3px solid var(--ambar);outline-offset:2px}
   </div>
   <canvas id="mapa" aria-hidden="true"></canvas>
   <div id="aviso" class="num" role="status"></div>
-  <div class="vel num"><span id="v">0</span><small>km/h</small></div>
+  <div id="estilo" class="num" role="status"></div>
+  <div class="estiloCaja"><b id="puntos">0</b><b id="combo"></b><span>Puntos de estilo</span></div>
+  <div class="tacometro">
+    <svg viewBox="0 0 252 216" aria-hidden="true"><path class="fondo" d="M46 196A104 104 0 1 1 206 196"/><path class="zona" pathLength="100" stroke-dasharray="11 100" stroke-dashoffset="-89" d="M46 196A104 104 0 1 1 206 196"/><path id="rpmArco" pathLength="100" d="M46 196A104 104 0 1 1 206 196"/></svg>
+    <div class="vel num"><span id="v">0</span><small>km/h</small></div><span id="marcha" class="num">1</span><span class="nitro" aria-hidden="true"><i id="nitroNivel"></i></span>
+  </div>
   <div class="tac">
     <button id="tI" aria-label="Izquierda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M15 4 7 12l8 8"/></svg></button>
     <button id="tD" aria-label="Derecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m9 4 8 8-8 8"/></svg></button>
-    <button id="tF">Freno</button><button id="tG">Gas</button>
+    <button id="tF">Freno</button><button id="tG">Gas</button><button id="tN">Nitro</button><button id="tM">Mano</button>
   </div>
 </div>
-<style>
-#horas{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 134px);right:max(12px,env(safe-area-inset-right));display:flex;flex-direction:column;align-items:flex-end;gap:8px;z-index:3}
-body:not(.jugando) #horas{top:max(14px,env(safe-area-inset-top))}
-#reloj{background:#10201acc;color:var(--blanco);font-size:23px;line-height:1;padding:7px 14px;text-align:right;font-variant-numeric:tabular-nums}
-#reloj small{display:block;font:500 13px/1.3 Barlow,sans-serif;margin-top:2px}
-#hPan{width:min(290px,calc(100vw - 24px));background:#10201aee;border-radius:10px;padding:14px}
-#hRan{width:100%;height:32px;margin:0 0 10px;accent-color:var(--ambar)}
-#hPan div{display:grid;grid-template-columns:1fr 1fr;gap:8px}#hPan button{font-size:17px;min-height:44px;padding:4px 8px}#hPan .real{grid-column:1/-1;background:var(--ambar)}
-@media(max-width:480px),(max-height:480px){#horas{top:calc(max(10px,env(safe-area-inset-top)) + 106px)}#reloj{font-size:20px;padding:5px 12px}#reloj small{margin:0}}
-</style>
 <div id="horas"><button id="reloj" aria-expanded="false" aria-controls="hPan" title="Cambiar la hora del día"><span id="hTxt">12:00</span><small id="hSub">Hora real</small></button>
   <div id="hPan" hidden><input id="hRan" type="range" min="0" max="1439" step="5" aria-label="Hora del día"><div><button data-h="6.25">Amanecer</button><button data-h="12">Mediodía</button><button data-h="17.6">Atardecer</button><button data-h="21">Noche</button><button class="real" data-h="">Volver a la hora real</button></div></div></div>
-<style>
-dialog.signo{background:var(--verde);color:var(--blanco);border:3px solid var(--blanco);outline:5px solid var(--verde);border-radius:14px;padding:24px;width:min(430px,calc(100vw - 28px));max-height:calc(100dvh - 24px);overflow-y:auto;box-shadow:0 18px 60px #000a}
-dialog.signo::backdrop{background:#0a1511c4}
-dialog.signo h2{font-size:48px;line-height:1;margin:0 0 12px;font-weight:700}
-.datosPausa{display:grid;gap:4px;margin:0 0 16px;padding:12px 14px;background:#ffffff16;border-radius:10px}
-.datosPausa div{display:flex;justify-content:space-between;align-items:baseline;gap:14px}
-.datosPausa dt{font-size:14px;color:#d3dcd5}
-.datosPausa dd{margin:0;font:600 20px "Barlow Condensed","Arial Narrow",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
-.pMejorVuelta{display:block;font:500 12px/1.3 Barlow,sans-serif;color:#d3dcd5}
-.pMejorVuelta:empty{display:none}
-.botonesPausa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.botonesPausa button{min-height:46px;padding:6px 8px;font-size:19px}
-.botonesPausa button:disabled{opacity:.45;cursor:not-allowed}
-#pSeguir{grid-column:1/-1;background:var(--ambar)}
-#pComp,#pBorrar,#pCompNota,#pSalir{grid-column:1/-1}
-#pBorrar{background:transparent;color:var(--blanco);border:1.5px solid #fbfaf366;font-weight:500}
-#pSalir{background:transparent;color:var(--blanco);border:2px solid #fbfaf3aa}
-.nota{margin:0;font-size:14px;line-height:1.35;color:#d3dcd5}
-.notaPausa{margin-top:12px}
-@media(max-height:480px){
-  dialog.signo{padding:12px 18px;width:min(620px,calc(100vw - 24px))}
-  dialog.signo h2{font-size:30px;margin-bottom:6px}
-  .datosPausa{grid-template-columns:1fr 1fr;gap:2px 18px;padding:7px 12px;margin-bottom:8px}
-  .datosPausa dt{font-size:12px}.datosPausa dd{font-size:16px}
-  .botonesPausa{grid-template-columns:repeat(3,1fr);gap:6px}
-  .botonesPausa button{min-height:38px;font-size:16px;padding:4px 10px}
-  #pSeguir{grid-column:auto}#pComp{grid-column:span 2}#pSalir{grid-column:1/-1}
-  #pCompNota{grid-column:1/-1;font-size:12px}
-  .notaPausa{display:none}
-}
-</style>
 <dialog id="dPausa" class="signo" aria-labelledby="pausaTit">
   <h2 id="pausaTit">En pausa</h2>
   <dl class="datosPausa">
@@ -225,164 +128,51 @@ dialog.signo h2{font-size:48px;line-height:1;margin:0 0 12px;font-weight:700}
     <div><dt>Mejor</dt><dd><span id="pMejor"></span><small id="pMejorVuelta" class="pMejorVuelta"></small></dd></div>
   </dl>
   <div class="botonesPausa">
-    <button id="pSeguir" autofocus>Seguir</button>
+    <button id="pSeguir" class="pri" autofocus>Seguir</button>
     <button id="pRei">Reiniciar</button>
     <button id="pCam">Cámara</button>
     <button id="pSon">Silenciar</button>
+    <button id="pAjustes">Ajustes</button>
     <button id="pComp" disabled>Compartir mi mejor vuelta</button>
-    <button id="pBorrar" hidden>Borrar mi mejor vuelta</button>
+    <button id="pBorrar" class="sec" hidden>Borrar mi mejor vuelta</button>
     <p id="pCompNota" class="nota">Aún no tienes un récord que compartir.</p>
-    <button id="pSalir">Salir a la portada</button>
+    <button id="pSalir" class="sec">Salir a la portada</button>
   </div>
   <p class="nota notaPausa">Salir a la portada anula esta vuelta y te deja cambiar de vehículo o de inicio.</p>
 </dialog>
-<style>
-#dCompartir{width:min(740px,calc(100vw - 28px));padding:20px 24px}
-#dCompartir h2{font-size:38px;margin:0 0 12px}
-.compCajon{display:flex;flex-direction:column;gap:12px}
-#cImg{display:block;width:auto;max-width:100%;max-height:min(53dvh,560px);height:auto;margin:0 auto;object-fit:contain;border-radius:10px;border:2px solid #fbfaf3;background:#074427}
-.compResumen{margin:0;font-size:15px;line-height:1.4;color:#eef4ef;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
-.compBotones{display:flex;flex-wrap:wrap;gap:8px}
-.compBotones button{font-size:18px;min-height:44px;padding:6px 14px}
-#cShare{background:var(--ambar)}
-#cCerrar{background:transparent;color:var(--blanco);border:2px solid #fbfaf3aa}
-@media(max-width:480px){#dCompartir{padding:16px 20px}#cImg{max-height:min(43dvh,560px)}}
-@media(max-height:560px){
-  #dCompartir{width:min(820px,calc(100vw - 24px));padding:12px 18px}
-  #dCompartir h2{font-size:28px;margin-bottom:6px}
-  .compCajon{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
-  #cImg{max-height:255px;max-width:100%}
-  .compResumen{font-size:13px}
-  .compBotones button{font-size:16px;min-height:38px;padding:4px 10px}
-  #cEstado{font-size:12px}
-}
-</style>
+<dialog id="dAjustes" class="signo" aria-labelledby="ajTit">
+  <h2 id="ajTit">Ajustes</h2>
+  <label class="ajuste">Calidad gráfica <select id="aCalidad"><option value="auto">Automática</option><option value="minima">Mínima</option><option value="baja">Baja</option><option value="media">Media</option><option value="alta">Alta</option><option value="ultra">Ultra</option></select><small id="aCalidadNota"></small></label>
+  <label class="ajuste">Volumen <input type="range" id="aVolumen" min="0" max="100" step="5"></label>
+  <label class="ajuste">Desenfoque de velocidad <input type="checkbox" id="aDesenfoque"><small>Se ve en calidad Alta y Ultra.</small></label>
+  <label class="ajuste">Sacudida de cámara <input type="checkbox" id="aSacude"></label>
+  <button id="aCerrar" class="pri">Listo</button>
+</dialog>
 <dialog id="dCompartir" class="signo" aria-labelledby="compTit">
   <h2 id="compTit">Compartir mi mejor vuelta</h2>
   <div class="compCajon">
-    <img id="cImg" alt="Tarjeta de mi mejor vuelta en Boquerón">
+    <img id="cImg" alt="Tarjeta de mi mejor vuelta en Reto Boquerón">
     <div class="compLado">
       <p id="cResumen" class="compResumen"></p>
       <div class="compBotones">
-        <button id="cShare" hidden>Compartir</button>
+        <button id="cShare" class="pri" hidden>Compartir</button>
         <button id="cCopiar">Copiar texto</button>
         <button id="cBajar">Descargar imagen</button>
-        <button id="cCerrar">Cerrar</button>
+        <button id="cCerrar" class="sec">Cerrar</button>
       </div>
       <p id="cEstado" class="nota" role="status" aria-live="polite"></p>
     </div>
   </div>
 </dialog>
-<style>
-#dBorrar h2{font-size:36px;margin-bottom:10px}
-.borrarTexto{margin:0;font-size:18px;line-height:1.45;overflow-wrap:anywhere}
-#borrarError{margin:12px 0 0;font-size:15px;line-height:1.4;color:var(--ambar);font-weight:500}
-.botonesDialogo{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
-.botonesDialogo button{flex:1 1 0;max-width:170px;min-height:44px}
-#bCancelar{background:transparent;color:var(--blanco);border:2px solid #fbfaf3aa}
-#bConfirmar{background:#c8321f;color:var(--blanco)}
-@media(max-height:480px){
-  #dBorrar{padding:12px 18px;width:min(620px,calc(100vw - 24px))}
-  #dBorrar h2{font-size:28px;margin-bottom:6px}
-  .borrarTexto{font-size:15px;line-height:1.35}
-  #borrarError{margin-top:8px;font-size:13px}
-  .botonesDialogo{margin-top:10px}
-  .botonesDialogo button{min-height:38px;font-size:16px;padding:4px 12px}
-}
-</style>
 <dialog id="dBorrar" class="signo" aria-labelledby="borrarTit borrarTexto">
   <h2 id="borrarTit">¿Borrar tu mejor vuelta?</h2>
   <p id="borrarTexto" class="borrarTexto"></p>
   <p id="borrarError" class="nota" role="alert" hidden></p>
   <div class="botonesDialogo">
-    <button id="bCancelar" autofocus>Cancelar</button>
+    <button id="bCancelar" class="sec" autofocus>Cancelar</button>
     <button id="bConfirmar">Borrar</button>
   </div>
 </dialog>
-<style>
-#btnStream{display:block;width:100%;margin-top:10px;background:transparent;color:var(--blanco);border:2px solid #fbfaf3aa;font-size:19px}
-#streamHud{position:absolute;top:max(14px,env(safe-area-inset-top));left:max(18px,env(safe-area-inset-left));width:min(440px,calc(100vw - 250px));pointer-events:none}
-.streamPanel{background:#0b6b3ff2;border:3px solid var(--blanco);outline:4px solid var(--verde);border-radius:14px;padding:12px 14px 11px;color:var(--blanco);box-shadow:0 10px 30px #0007}
-.streamCab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
-.streamEstadoCaja{display:flex;align-items:center;gap:8px;min-width:0}
-.streamSenal{flex:none;width:11px;height:11px;border-radius:50%;background:var(--ambar);box-shadow:0 0 0 3px #ffc92855}
-.streamEstadoCaja[data-estado="conectado"] .streamSenal{background:#83ffab;box-shadow:0 0 0 3px #83ffab44}
-.streamEstadoCaja[data-estado="error"] .streamSenal{background:#ff9f87;box-shadow:0 0 0 3px #ff9f8744}
-#stEstado{font:700 24px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.streamOps{display:flex;gap:6px;flex:none}
-.streamOps button{font-size:16px;min-height:34px;padding:3px 11px;background:var(--blanco);color:var(--tinta)}
-.streamDetalle{margin:1px 0 5px;font-size:14px;line-height:1.25;color:#eaf2ec;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.streamDetalle:empty,.streamDetalle[hidden]{display:none}
-.streamSin{margin:6px 0 2px;padding:7px 9px;border:2px solid var(--ambar);border-radius:8px;background:#10201a66;color:var(--ambar);font:700 23px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;text-align:center}
-.streamErrorCaja{margin:5px 0 6px;padding:8px 9px;border:2px solid #ffd09a;border-radius:8px;background:#10201a80}
-.streamErrorCaja p{margin:0 0 6px;color:#fff1df;font-size:15px;line-height:1.3}
-.streamErrorCaja button{width:100%;font-size:18px;min-height:38px;padding:4px 10px;background:var(--ambar);color:var(--tinta)}
-.streamTabla{width:100%;border-collapse:collapse;table-layout:fixed}
-.streamTabla th{font:600 12px/1.1 Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#d3dcd5;text-align:left;padding:2px 4px 4px}
-.streamTabla th:first-child{width:26px}.streamTabla th:last-child{width:64px;text-align:right}
-.streamTabla td{padding:3px 4px;border-top:1px solid #fbfaf32e;font-size:16px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.streamTabla td:first-child{color:var(--ambar);font:700 18px/1 "Barlow Condensed","Arial Narrow",sans-serif;width:26px}
-.streamTabla td:last-child{text-align:right;font:700 19px/1 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums;width:64px}
-.streamTabla tr:first-child td{font-weight:600}
-.streamCupo,.streamCola,.streamInter{margin:4px 0 0;font-size:14px;line-height:1.3;color:#eef5ef;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.streamCupo{font:600 17px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--blanco);margin-top:5px}
-.streamAyuda{margin:7px 0 0;font:600 16px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--ambar);letter-spacing:.01em}
-.modoStream .hudIzq,.modoStream .vel,.modoStream .tac{display:none}
-.limpio .streamOps,.limpio .streamDetalle,.modoStream.limpio #horas{display:none}
-@media (orientation:portrait){
-  #streamHud{width:min(580px,calc(100vw - 220px))}
-  .streamPanel{padding:14px 17px 12px}
-  #stEstado{font-size:28px}
-  .streamTabla th{font-size:13px}
-  .streamTabla td{font-size:19px;padding:4px 5px}
-  .streamTabla td:first-child{font-size:21px;width:30px}
-  .streamTabla td:last-child{font-size:22px;width:74px}
-  .streamTabla th:last-child{width:74px}
-  .streamCupo{font-size:20px}.streamCola,.streamInter{font-size:16px}.streamAyuda{font-size:19px}
-  .streamDetalle{font-size:15px}.streamSin{font-size:27px}
-}
-@media (orientation:portrait) and (min-width:900px){
-  #streamHud{width:700px}
-  #stEstado{font-size:40px}
-  .streamTabla th{font-size:18px}
-  .streamTabla td{font-size:31px;padding:6px 6px}
-  .streamTabla td:first-child{font-size:33px;width:46px}
-  .streamTabla td:last-child{font-size:34px;width:120px}
-  .streamTabla th:first-child{width:46px}
-  .streamTabla th:last-child{width:120px}
-  .streamCupo{font-size:31px}
-  .streamCola,.streamInter{font-size:25px}
-  .streamAyuda{font-size:30px}
-  .streamDetalle{font-size:22px}
-  .streamOps button{font-size:22px}
-}
-@media (max-width:600px){#streamHud{top:calc(max(10px,env(safe-area-inset-top)) + 112px);width:calc(100vw - 24px)}}
-@media (max-height:480px){#btnStream{min-height:38px;margin-top:6px;font-size:17px;padding:4px 12px}}
-dialog#dStream,dialog#dStreamMenu{width:min(470px,calc(100vw - 28px));padding:22px 24px}
-#dStream .sel,#dStreamMenu .sel{margin:0 0 10px}
-#dStream .sel input,#dStreamMenu .sel input{font:600 19px "Barlow Condensed","Arial Narrow",sans-serif;min-height:44px;width:100%;padding:7px 11px;margin-top:4px;border:0;border-radius:8px;background:var(--blanco);color:var(--tinta)}
-#dStream .sel input[type=password]{font-family:Barlow,system-ui,sans-serif;font-weight:500;letter-spacing:.06em}
-#dStream .nota,#dStreamMenu .nota{font-size:14px;line-height:1.35;color:#d3dcd5;margin:0 0 10px}
-#dStream a{color:var(--ambar)}
-.enlaceBoton{background:transparent;border:0;padding:0;min-height:0;color:var(--ambar);font:inherit;text-decoration:underline;cursor:pointer}
-.streamError{margin:4px 0 10px!important;color:#ffe0b8!important;font-weight:500}
-.botonesStream{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
-.botonesStream button{min-height:44px;font-size:18px;padding:5px 10px}
-#sEmpezar{background:var(--ambar);grid-column:1/-1}
-#sCerrar{background:transparent;color:var(--blanco);border:2px solid #fbfaf3aa}
-.botonesMenuStream{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.botonesMenuStream button{min-height:44px;font-size:18px;padding:5px 10px}
-#smSeguir{grid-column:1/-1;background:var(--ambar)}
-#smSalir{grid-column:1/-1;background:transparent;color:var(--blanco);border:2px solid #fbfaf3aa}
-@media(max-height:480px){
-  dialog#dStream,dialog#dStreamMenu{padding:12px 18px;width:min(620px,calc(100vw - 24px))}
-  #dStream .sel,#dStreamMenu .sel{margin-bottom:6px}
-  #dStream .sel input,#dStreamMenu .sel input{min-height:38px;font-size:17px;padding:4px 9px;margin-top:2px}
-  #dStream .nota,#dStreamMenu .nota{font-size:12px;margin-bottom:6px}
-  .botonesStream,.botonesMenuStream{gap:6px}
-  .botonesStream button,.botonesMenuStream button{min-height:38px;font-size:16px;padding:4px 10px}
-}
-</style>
 <dialog id="dStream" class="signo" aria-labelledby="streamTit">
   <h2 id="streamTit">Modo stream</h2>
   <p class="nota">Tus espectadores de TikTok LIVE corren en la vía.</p>
@@ -402,9 +192,9 @@ dialog#dStream,dialog#dStreamMenu{width:min(470px,calc(100vw - 28px));padding:22
   <p id="sLimiteAyuda" class="nota">Un número alto pide un PC más potente.</p>
   <p id="sError" class="nota streamError" role="alert" hidden></p>
   <div class="botonesStream">
-    <button id="sEmpezar" type="button">Empezar</button>
+    <button id="sEmpezar" class="pri" type="button">Empezar</button>
     <button id="sProbar" type="button">Probar sin live</button>
-    <button id="sCerrar" type="button">Cancelar</button>
+    <button id="sCerrar" class="sec" type="button">Cancelar</button>
   </div>
   <p id="sAviso" class="nota" role="status" aria-live="polite"></p>
 </dialog>
@@ -417,9 +207,9 @@ dialog#dStream,dialog#dStreamMenu{width:min(470px,calc(100vw - 28px));padding:22
   <p class="nota">Un número alto pide un PC más potente. El cambio se aplica al instante; quien sale pasa a la cola y conserva sus puntos.</p>
   <p id="smAviso" class="nota" role="status" aria-live="polite"></p>
   <div class="botonesMenuStream">
-    <button id="smSeguir" type="button" autofocus>Seguir</button>
+    <button id="smSeguir" class="pri" type="button" autofocus>Seguir</button>
     <button id="smNueva" type="button">Nueva carrera</button>
-    <button id="smSalir" type="button">Salir a la portada</button>
+    <button id="smSalir" class="sec" type="button">Salir a la portada</button>
   </div>
 </dialog>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js"}}</script>

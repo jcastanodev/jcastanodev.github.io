@@ -6,6 +6,9 @@ import { crearCielo } from './luces.js';
 import { BORDES } from '../tramos/index.js';
 import { CRUCES } from '../tramos/cruces/index.js';
 import { crearDetalles } from './detalles.js';
+import { crearPasto } from './pasto.js';
+import { alturaTalud } from './bordes.js';
+import { crearHorizonte, vistePaisaje } from './horizonte.js';
 import { crearAlturaCruce, ajustarTerrenoCruces, crearCruces, ABERTURAS, recorteRamal } from './cruces.js';
 
 export const N = P.x.length, PASO = P.paso, LARGO = N * PASO, META = 46, SALIDA = 34, ALTO = P.alto, ENLACE = P.enlace;
@@ -37,6 +40,11 @@ const leeSuelo = (d, x, z) => {
   return mix(mix(d[k], d[k + 1], a), mix(d[k + T.nx], d[k + T.nx + 1], a), b) / 20;
 };
 export const suelo = (x, z) => leeSuelo(TD, x, z);
+// Terreno en cualquier parte: el detallado cerca de la vía y el de 90 m más allá.
+const sueloLejos = (x, z) => {
+  const X = x + OX, Y = -z + OY; if (X > T.x0 + 45 && X < T.x0 + (T.nx - 1) * T.paso - 45 && Y > T.y0 + 45 && Y < T.y0 + (T.ny - 1) * T.paso - 45) return suelo(x, z);
+  const u = clamp((X - F.x0) / F.paso, 0, F.nx - 1.001), v = clamp((Y - F.y0) / F.paso, 0, F.ny - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * F.nx + i; return mix(mix(FD[k], FD[k + 1], a), mix(FD[k + F.nx], FD[k + F.nx + 1], a), b) - 3;
+};
 const ruido = (x, z) => Math.sin(x * .021 + Math.sin(z * .017) * 2) * .5 + Math.sin(z * .043 + Math.sin(x * .037) * 1.7) * .3 + Math.sin((x + z) * .11) * .2;
 
 function lienzo(w, h, f, rep = true) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; }
@@ -63,7 +71,7 @@ export function crearMundo(escena, movil) {
 
   // --- terreno cercano, con huecos en las bocas del túnel
   const tPasto = lienzo(256, 256, (g, w, h) => grano(g, w, h, '214,214,206', .5, 9000));
-  const matT = std(0xffffff, { vertexColors: true, map: tPasto, roughness: 1, side: THREE.FrontSide });
+  const matT = vistePaisaje(std(0xffffff, { vertexColors: true, map: tPasto, roughness: 1, side: THREE.FrontSide }), 70, 340);
   // altura única de los cruces y ajuste del terreno antes de construir la malla
   const alturaCruce = crearAlturaCruce({ via, suelo: (x, z) => leeSuelo(TD0, x, z) });
   ajustarTerrenoCruces(TD, T, alturaCruce);
@@ -90,7 +98,7 @@ export function crearMundo(escena, movil) {
     const pos = [], col = [], idx = [], c = new THREE.Color(), dentro = (x, z) => { const X = x + OX, Y = -z + OY; return X > T.x0 + 45 && X < T.x0 + (T.nx - 1) * T.paso - 45 && Y > T.y0 + 45 && Y < T.y0 + (T.ny - 1) * T.paso - 45; };
     for (let j = 0; j < F.ny; j++) for (let i = 0; i < F.nx; i++) { const x = F.x0 + i * F.paso - OX, z = -(F.y0 + j * F.paso - OY); pos.push(x, FD[j * F.nx + i] - (dentro(x, z) ? 45 : 3), z); color(x, 0, z, .2, c); c.multiplyScalar(.8); col.push(c.r, c.g, c.b); }
     for (let j = 0; j < F.ny - 1; j++) for (let i = 0; i < F.nx - 1; i++) { const k = j * F.nx + i, l = k + F.nx; idx.push(k, k + 1, l, k + 1, l + 1, l); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); G.add(new THREE.Mesh(g, std(0xffffff, { vertexColors: true, roughness: 1, side: THREE.FrontSide })));
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); G.add(new THREE.Mesh(g, vistePaisaje(std(0xffffff, { vertexColors: true, roughness: 1, side: THREE.FrontSide }), 1, 2)));
   }
 
   // --- calzada: asfalto gris medio sin pintura; las líneas las pone detalles.js
@@ -208,6 +216,9 @@ export function crearMundo(escena, movil) {
   const cercaInfo = (x, z) => { let m = 1e9, mv = 1e9, s = 0; for (let i = 0; i < N; i += 3) { const d = (px[i] - x) ** 2 + (pz[i] - z) ** 2; if (d < mv) { mv = d; s = i * PASO; } } m = mv; for (let i = 0; i < rampos.length; i += 3) { const d = (rampos[i][0] - x) ** 2 + (rampos[i][1] - z) ** 2; if (d < m) m = d; } return { d: Math.sqrt(m), via: Math.sqrt(mv), s }; };
   const cerca = (x, z) => cercaInfo(x, z).d, bx = T.x0 - OX, bz = -(T.y0 - OY), aX = (T.nx - 1) * T.paso, aZ = (T.ny - 1) * T.paso;
   const detalles = crearDetalles(G, { via, punto, suelo, cinta, tira, lienzo, grano, azar, movil, A, LARGO, LAZO, TUNEL, pista: P, libres, std, con, conOsc, def, ventanas: lug.ventanas, libre: lug.libre, cerca, cercaInfo, ruido, bx, bz, aX, aZ, alturaCruce });
+  const horizonte = crearHorizonte(G, { OX, OY, suelo: sueloLejos, azar, cerca, limites: [bx + 45, bx + aX - 45, bz - aZ + 45, bz - 45], especies: detalles.especies, matV: detalles.matV });
+  const partesT = (a, b) => b < a ? [[a, LARGO], [0, b]] : [[a, b]], altT = { A, punto, suelo, partes: partesT }, enPuente = s => P.tramos.some(([t, a, b]) => t !== 0 && s > a - 3 && s < b + 3);
+  const pasto = crearPasto(G, { punto, suelo, altura: (s, lado, d) => alturaTalud(altT, vuelta(s), lado, d), LARGO, azar, ruido, densidad: movil ? .5 : 1, libre: (s, lado, d, x, z) => !enPuente(vuelta(s)) && !detalles.ocupado(s, lado, d, x, z) && cerca(x, z) > 6.1 && Math.abs(suelo(x, z) - punto(s, lado * d, 0).y) < 14 });
   if (CRUCES.length) crearCruces(G, { altura: alturaCruce, std, lienzo, tAsf, materialMarca: detalles.materialMarca, matT, color });
   // meta: se rehace cuando cambia el punto de inicio
   const tMeta = lienzo(1024, 64, (c, w, h) => { for (let i = 0; i < 32; i++) for (let j = 0; j < 2; j++) { c.fillStyle = (i + j) % 2 ? '#111' : '#f5f2e8'; c.fillRect(i * 32, j * 32, 32, 32); } }, false);
@@ -224,13 +235,13 @@ export function crearMundo(escena, movil) {
 
   // --- cielo y neblina
   const cielo = crearCielo(escena);
-  escena.fog = new THREE.FogExp2(0xd3a583, .00042);
+  escena.fog = new THREE.FogExp2(0xd3a583, .00024);
   const tN = lienzo(128, 128, (g, w, h) => { const q = g.createRadialGradient(64, 64, 4, 64, 64, 62); q.addColorStop(0, 'rgba(255,236,215,.5)'); q.addColorStop(1, 'rgba(255,236,215,0)'); g.fillStyle = q; g.fillRect(0, 0, w, h); }, false);
   const mNeb = new THREE.SpriteMaterial({ map: tN, transparent: true, opacity: .5, depthWrite: false, fog: false });
   for (let i = 0; i < 26; i++) { const a = azar() * 6.28, r = 330 + azar() * 900, x = Math.cos(a) * r, z = Math.sin(a) * r, cer = cerca(x, z); if (cer < 190) continue; const m = new THREE.Sprite(mNeb); m.position.set(x, suelo(x, z) + 8, z); m.scale.set(300 + azar() * 260, 55 + azar() * 45, 1); escena.add(m); }
   const hemi = new THREE.HemisphereLight(0xbfd3ea, 0x6a7046, 1.55); escena.add(hemi);
   const luz = new THREE.DirectionalLight(0xffcf9a, 3.4); luz.castShadow = true; luz.shadow.mapSize.setScalar(movil ? 1024 : 2048); const L = 85; Object.assign(luz.shadow.camera, { left: -L, right: L, top: L, bottom: -L, near: 10, far: 520 }); luz.shadow.bias = -.0006; luz.shadow.normalBias = .25; escena.add(luz, luz.target);
   G.traverse(o => { if (o !== G) { o.updateMatrix(); o.matrixAutoUpdate = false; } });
-  return { sol: luz, hemi, cielo, holo, holoA, ajusta: detalles.ajusta, neblina: mNeb, ventanas: lug.ventanas, ciudad: lug.ciudad, ponMeta };
+  return { sol: luz, hemi, cielo, holo, holoA, ajusta: (p, f, todo) => { detalles.ajusta(p, f, todo); pasto.ajusta(p); }, matas: detalles.matas, pasto, neblina: mNeb, ventanas: lug.ventanas, ciudad: lug.ciudad, horizonte, ponMeta };
 }
 export const trazo = { x: px, z: pz };
