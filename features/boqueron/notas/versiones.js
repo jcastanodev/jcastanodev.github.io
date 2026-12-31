@@ -2,6 +2,17 @@
 // Cómo agregar una: sección "Versiones y notas" del README.
 export const VERSIONES = [
   {
+    version: '0.8.0', fecha: '2026-12-31T15:51:56-05:00', titulo: 'Viaja al fin del año',
+    resumen: 'Un botón te lleva a las 11:59 p. m. del 31 de diciembre para ver el año nuevo desde el Alto de Boquerón: cuenta regresiva, drones, pólvora y reflectores sobre Pereira y Dosquebradas.',
+    cambios: [
+      { texto: 'Nuevo botón Viaja al fin del año, junto al reloj. El reloj salta a las 11:59 p. m. del 31 de diciembre y tu vehículo se parquea en el mirador del Alto de Boquerón, con las luces de Pereira y Dosquebradas abajo.', capturas: [{ archivo: 'boton.webp', alt: 'Portada con el botón dorado Viaja al fin del año debajo del reloj' }] },
+      { texto: 'Cuenta regresiva de diez segundos con los números dibujados por cientos de drones de luz, y la hora corriendo hasta las 12:00 a. m.', capturas: [{ archivo: 'cuenta.webp', alt: 'Los drones forman el número 3 sobre el valle de noche, con el deportivo parqueado en el mirador' }] },
+      { texto: 'A medianoche, una gran salva de pólvora y los drones escriben 2027. Después viene más de un minuto de show: peonías, anillos, sauces dorados, palmeras, destellos y corazones, reflectores desde la ciudad y figuras de drones: Feliz año nuevo, una esfera, un corazón, Reto Boquerón, una moto, la bandera de Colombia y Gracias 2026, hasta un gran final.', capturas: [{ archivo: 'medianoche.webp', alt: 'Salva de pólvora de colores a medianoche con el letrero Bienvenido 2027' }, { archivo: 'bandera.webp', alt: 'Los drones forman la bandera de Colombia ondeando, con pólvora a los lados y el deportivo en primer plano' }] },
+      { texto: 'El show suena con estallidos, silbidos y crepitar, y una cajita de música toca Auld Lang Syne. Puedes silenciarlo o saltarlo, y al terminar vuelves a donde estabas, con tu hora y tu carrera como las dejaste.' },
+      { texto: 'Si estás jugando a la medianoche del 31 de diciembre, o del 1, 2 o 3 de enero, el show empieza solo, sincronizado con el reloj de tu equipo. También funciona en el modo stream.' },
+    ],
+  },
+  {
     version: '0.7.0', fecha: '2026-12-31T08:32:03-05:00', titulo: 'Ahora es Reto Boquerón',
     resumen: 'Nombre e imagen nuevos, un deportivo y una moto de carreras, derrapes con humo, nitro y un paisaje que sigue hasta la ciudad.',
     cambios: [
