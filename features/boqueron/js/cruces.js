@@ -223,14 +223,17 @@ function normalesMuestras(m) {
   return out;
 }
 
-function crearLote(mat, color = true) { return { mat, pos: [], uv: [], col: color ? [] : null }; }
+function crearLote(mat, color = true, orden = 0) { return { mat, pos: [], uv: [], col: color ? [] : null, orden }; }
 function pushTri(lote, a, b, c, ua, ub, uc, color) {
   lote.pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
   lote.uv.push(ua[0], ua[1], ub[0], ub[1], uc[0], uc[1]);
-  if (lote.col) for (const v of [color || COL.blanca, color || COL.blanca, color || COL.blanca]) lote.col.push(v[0], v[1], v[2]);
+  if (lote.col) {
+    if (Array.isArray(color?.[0])) for (const v of color) lote.col.push(v[0], v[1], v[2]);
+    else for (let i = 0; i < 3; i++) { const v = color || COL.blanca; lote.col.push(v[0], v[1], v[2]); }
+  }
 }
 
-function crearDibujante(altura) {
+function crearDibujante(altura, colorTerreno) {
   const infoPunto = (x, z) => altura.info ? altura.info(x, z) : { y: altura(x, z), d: Infinity };
   const offPintura = (d, off) => {
     if (!off || typeof off !== 'object') return off;
@@ -269,6 +272,31 @@ function crearDibujante(altura) {
     const idx = triangulos(pts);
     for (const [a, b, c] of idx) triMap(lote, pts[a], pts[b], pts[c], yOff, color, maxEdge);
   };
+  const cTmp = new THREE.Color();
+  const triPasto = (lote, P1, P2, P3, yOff, maxEdge = 0, prof = 0) => {
+    const s = (P2[0] - P1[0]) * (P3[1] - P1[1]) - (P2[1] - P1[1]) * (P3[0] - P1[0]);
+    if (Math.abs(s) < 1e-7) return;
+    if (maxEdge && prof < 6) {
+      const l1 = Math.hypot(P1[0] - P2[0], P1[1] - P2[1]), l2 = Math.hypot(P2[0] - P3[0], P2[1] - P3[1]), l3 = Math.hypot(P3[0] - P1[0], P3[1] - P1[1]);
+      if (Math.max(l1, l2, l3) > maxEdge) {
+        const M12 = [(P1[0] + P2[0]) / 2, (P1[1] + P2[1]) / 2], M23 = [(P2[0] + P3[0]) / 2, (P2[1] + P3[1]) / 2], M31 = [(P3[0] + P1[0]) / 2, (P3[1] + P1[1]) / 2];
+        triPasto(lote, P1, M12, M31, yOff, maxEdge, prof + 1); triPasto(lote, M12, P2, M23, yOff, maxEdge, prof + 1);
+        triPasto(lote, M31, M23, P3, yOff, maxEdge, prof + 1); triPasto(lote, M12, M23, M31, yOff, maxEdge, prof + 1); return;
+      }
+    }
+    if (s < 0) [P2, P3] = [P3, P2];
+    const vs = [P1, P2, P3].map(P => {
+      const [w] = punto(P[0], P[1], yOff);
+      colorTerreno(w[0], w[1], w[2], .2, cTmp);
+      return { w, uv: [w[0] / 9, w[2] / 9], c: [cTmp.r, cTmp.g, cTmp.b] };
+    });
+    pushTri(lote, vs[0].w, vs[1].w, vs[2].w, vs[0].uv, vs[1].uv, vs[2].uv, vs.map(v => v.c));
+  };
+  const poligonoPasto = (lote, poly, yOff, maxEdge = 2) => {
+    const pts = limpia(poly); if (pts.length < 3) return;
+    const idx = triangulos(pts);
+    for (const [a, b, c] of idx) triPasto(lote, pts[a], pts[b], pts[c], yOff, maxEdge);
+  };
   const tira = (lote, pts, ancho, yOff, color, { cerrado = false, maxEdge = 0 } = {}) => {
     const ps = limpia(pts); if (ps.length < 2) return;
     const ns = normalesMap(ps, cerrado), m = ps.length, h = ancho / 2, n = cerrado ? m : m - 1;
@@ -294,7 +322,7 @@ function crearDibujante(altura) {
     const uv = [[0, 0], [0, 0], [0, 0], [0, 0]];
     pushTri(lote, a, b, c, uv[0], uv[1], uv[2], color); pushTri(lote, a, c, d, uv[0], uv[2], uv[3], color);
   };
-  return { punto, triMap, triConUV, poligono, tira, tiraDesp, cara3D };
+  return { punto, triMap, triConUV, poligono, poligonoPasto, tira, tiraDesp, cara3D };
 }
 
 function intervalos(ranges, trazo, vacio) {
@@ -316,15 +344,22 @@ function tramoLinea(pts, a, b) {
     if (p.s >= a && p.s <= b) out.push([p.X, p.Y]);
     if (p.s < b && q.s > b) { const t = (b - p.s) / (q.s - p.s); out.push([mix(p.X, q.X, t), mix(p.Y, q.Y, t)]); }
   }
+  const ult = pts[pts.length - 1];
+  if (b >= ult.s) {
+    const q = out[out.length - 1];
+    if (!q || Math.hypot(ult.X - q[0], ult.Y - q[1]) > 1e-9) out.push([ult.X, ult.Y]);
+  }
   return out;
 }
 
 function dibujarCruce(cr, G, ctx) {
-  const { altura, materialMarca } = ctx;
-  const dib = crearDibujante(altura);
-  const lCalzada = crearLote(ctx.matAsfCalzada, false), lRelleno = crearLote(ctx.matAsfRelleno, false), lPint = crearLote(ctx.matPint), lSol = crearLote(ctx.matSol);
+  const { altura, materialMarca, color: colorTerreno } = ctx;
+  const dib = crearDibujante(altura, colorTerreno);
+  const lCalzada = crearLote(ctx.matAsfCalzada, false), lRelleno = crearLote(ctx.matAsfRelleno, false);
+  const lFondo = crearLote(ctx.matFondo, true, 1), lPint = crearLote(ctx.matPint, true, 2), lSol = crearLote(ctx.matSol);
+  const lPasto = crearLote(ctx.matT);
   const lMarcas = new Map();
-  const lotes = [lCalzada, lRelleno, lPint, lSol];
+  const lotes = [lCalzada, lRelleno, lFondo, lPint, lSol, lPasto];
   const densaPoligono = (pts, paso = 2) => {
     const out = []; const n = pts.length;
     for (let i = 0; i < n; i++) {
@@ -372,7 +407,7 @@ function dibujarCruce(cr, G, ctx) {
 
   // líneas sueltas
   for (const l of cr.lineas || []) {
-    const ms = muestreaLinea(l.puntos, 2); if (ms.length < 2) continue;
+    const ms = l.suave ? catmull(l.puntos, 0, 1) : muestreaLinea(l.puntos, 2); if (ms.length < 2) continue;
     const color = l.color === 'amarilla' ? COL.amarilla : COL.blanca, total = ms[ms.length - 1].s;
     const ints = l.tipo === 'discontinua' ? intervalos([[0, total]], l.trazo ?? 1, l.vacio ?? 1) : [[0, total]];
     for (const [a, b] of ints) { const tp = tramoLinea(ms, a, b); if (tp.length >= 2) dib.tira(lPint, tp, l.ancho ?? .15, PINT_LINEA, color); }
@@ -380,11 +415,13 @@ function dibujarCruce(cr, G, ctx) {
 
   // islas
   for (const isla of cr.islas || []) {
-    const pts = limpia(isla.borde || []); if (pts.length < 3) continue;
+    const base = limpia(isla.borde || []); if (base.length < 3) continue;
+    const pts = isla.suave ? limpia(catmull([...base, base[0]], 0, 1).map(m => [m.X, m.Y])) : base;
+    if (pts.length < 3) continue;
     const area = areaFirmada(pts), signo = area >= 0 ? 1 : -1;
     const densa = densaPoligono(pts, 2);
     if (isla.tipo === 'pasto') {
-      dib.poligono(lSol, pts, .118, COL.pasto, 2);
+      dib.poligonoPasto(lPasto, pts, .118, 2);
       dib.tiraDesp(lSol, densa, 0, signo * .15, .12, COL.concreto, { cerrado: true });
       for (let i = 0; i < densa.length; i++) {
         const j = (i + 1) % densa.length;
@@ -395,7 +432,7 @@ function dibujarCruce(cr, G, ctx) {
     } else {
       const color = isla.color === 'blanca' ? COL.blanca : COL.amarilla, franja = isla.franja ?? .6, paso = isla.paso ?? 2.2, ang = (isla.angulo ?? 45) * DEG;
       const nx = -Math.sin(ang), ny = Math.cos(ang);
-      if (isla.fondo) dib.poligono(lPint, pts, PINT_FONDO, COL.fondo, 2);
+      if (isla.fondo) dib.poligono(lFondo, pts, PINT_FONDO, COL.fondo, 2);
       const tris = triangulos(pts);
       let cmin = 1e30, cmax = -1e30; for (const p of pts) { const c = p[0] * nx + p[1] * ny; cmin = Math.min(cmin, c); cmax = Math.max(cmax, c); }
       const k0 = Math.floor((cmin - paso) / paso), k1 = Math.ceil((cmax + paso) / paso);
@@ -432,7 +469,7 @@ function dibujarCruce(cr, G, ctx) {
   for (const mk of cr.marcas || []) {
     if (!materialMarca) continue;
     const mat = materialMarca(mk.tipo, mk.texto || '', mk.color || '');
-    let bu = lMarcas.get(mat); if (!bu) { bu = crearLote(mat, false); lMarcas.set(mat, bu); lotes.push(bu); }
+    let bu = lMarcas.get(mat); if (!bu) { bu = crearLote(mat, false, 3); lMarcas.set(mat, bu); lotes.push(bu); }
     const r = (mk.rumbo ?? 0) * DEG, dirx = Math.sin(r), diry = Math.cos(r), lx = -Math.cos(r), ly = Math.sin(r);
     const L = mk.largo ?? (mk.tipo === 'texto' ? 4.8 : 4.5), W = mk.ancho ?? (mk.tipo === 'texto' ? 1.35 : 1.6);
     const nt = Math.max(1, Math.ceil(L / 2)), nu = Math.max(1, Math.ceil(W / 2));
@@ -458,7 +495,7 @@ function dibujarCruce(cr, G, ctx) {
     g.setAttribute('uv', new THREE.Float32BufferAttribute(lote.uv, 2));
     if (lote.col) g.setAttribute('color', new THREE.Float32BufferAttribute(lote.col, 3));
     g.computeVertexNormals(); g.computeBoundingSphere();
-    const m = new THREE.Mesh(g, lote.mat); m.receiveShadow = true; G.add(m);
+    const m = new THREE.Mesh(g, lote.mat); m.receiveShadow = true; m.renderOrder = lote.orden; G.add(m);
   }
 }
 
@@ -473,7 +510,7 @@ function recortaCorte(poly, nx, ny, c, signo) {
   return out;
 }
 
-export function crearCruces(G, { altura, std, lienzo, tAsf, materialMarca }) {
+export function crearCruces(G, { altura, std, lienzo, tAsf, materialMarca, matT, color }) {
   if (!CRUCES.length) return;
   const texCal = tAsf.clone(); texCal.repeat.set(1, 1); texCal.needsUpdate = true;
   const matAsfCalzada = std(0xffffff, { map: texCal, roughness: .93 });
@@ -487,7 +524,9 @@ export function crearCruces(G, { altura, std, lienzo, tAsf, materialMarca }) {
   texRelleno.repeat.set(1 / 9.4, 1 / 12);
   const matAsfRelleno = std(0xffffff, { map: texRelleno, roughness: .93 });
   const matPint = std(0xffffff, { vertexColors: true, roughness: .86, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+  const matFondo = matPint.clone();
+  matFondo.depthWrite = false; matFondo.polygonOffset = true; matFondo.polygonOffsetFactor = -1; matFondo.polygonOffsetUnits = -1;
   const matSol = std(0xffffff, { vertexColors: true, roughness: .94 });
-  const ctx = { altura, tAsf, materialMarca, matAsfCalzada, matAsfRelleno, matPint, matSol };
+  const ctx = { altura, tAsf, materialMarca, matAsfCalzada, matAsfRelleno, matPint, matFondo, matSol, matT, color };
   for (const cr of CRUCES) dibujarCruce(cr, G, ctx);
 }

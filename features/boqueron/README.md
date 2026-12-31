@@ -158,6 +158,7 @@ export default {
   asfalto: [[[X, Y], ...]],  // polígonos de relleno (narices, ampliaciones), pueden ser cóncavos
   islas: [{
     borde: [[X, Y], ...],
+    suave: false,            // opcional: borde suavizado con Catmull-Rom cerrado (~1 m), con el primer punto como esquina viva
     tipo: 'achurado',        // 'achurado' | 'pasto'
     color: 'amarilla',       // 'amarilla' | 'blanca' (franjas de achurado)
     fondo: false,            // achurado: pinta el interior de amarillo oscuro
@@ -166,8 +167,8 @@ export default {
   }],
   // achurado: contorno de 15 cm + franjas diagonales recortadas contra el polígono.
   // pasto: isla de césped con sardinel de concreto de 15 cm alrededor.
-  lineas: [{ puntos: [[X, Y], ...], color: 'blanca', tipo: 'continua', ancho: .15, trazo: 1, vacio: 1 }],
-  // color: 'blanca' | 'amarilla'; tipo: 'continua' | 'discontinua'.
+  lineas: [{ puntos: [[X, Y], ...], color: 'blanca', tipo: 'continua', ancho: .15, trazo: 1, vacio: 1, suave: false }],
+  // color: 'blanca' | 'amarilla'; tipo: 'continua' | 'discontinua'; suave: true suaviza los puntos con Catmull-Rom (~1 m).
   marcas: [{ en: [X, Y], rumbo: 0, tipo: 'flecha', texto: '', largo: 4, ancho: 1.6 }],
   // rumbo en grados de brújula del sentido de marcha (0 = norte, 90 = este).
   // tipos: los de materialMarca de detalles.js ('flecha', 'flechaIzq', 'flechaRectaIzq',

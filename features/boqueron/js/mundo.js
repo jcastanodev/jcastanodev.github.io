@@ -208,7 +208,7 @@ export function crearMundo(escena, movil) {
   const cercaInfo = (x, z) => { let m = 1e9, mv = 1e9, s = 0; for (let i = 0; i < N; i += 3) { const d = (px[i] - x) ** 2 + (pz[i] - z) ** 2; if (d < mv) { mv = d; s = i * PASO; } } m = mv; for (let i = 0; i < rampos.length; i += 3) { const d = (rampos[i][0] - x) ** 2 + (rampos[i][1] - z) ** 2; if (d < m) m = d; } return { d: Math.sqrt(m), via: Math.sqrt(mv), s }; };
   const cerca = (x, z) => cercaInfo(x, z).d, bx = T.x0 - OX, bz = -(T.y0 - OY), aX = (T.nx - 1) * T.paso, aZ = (T.ny - 1) * T.paso;
   const detalles = crearDetalles(G, { via, punto, suelo, cinta, tira, lienzo, grano, azar, movil, A, LARGO, LAZO, TUNEL, pista: P, libres, std, con, conOsc, def, ventanas: lug.ventanas, libre: lug.libre, cerca, cercaInfo, ruido, bx, bz, aX, aZ, alturaCruce });
-  if (CRUCES.length) crearCruces(G, { altura: alturaCruce, std, lienzo, tAsf, materialMarca: detalles.materialMarca });
+  if (CRUCES.length) crearCruces(G, { altura: alturaCruce, std, lienzo, tAsf, materialMarca: detalles.materialMarca, matT, color });
   // meta: se rehace cuando cambia el punto de inicio
   const tMeta = lienzo(1024, 64, (c, w, h) => { for (let i = 0; i < 32; i++) for (let j = 0; j < 2; j++) { c.fillStyle = (i + j) % 2 ? '#111' : '#f5f2e8'; c.fillRect(i * 32, j * 32, 32, 32); } }, false);
   const mMeta = std(0xffffff, { map: tMeta, polygonOffset: true, polygonOffsetFactor: -2 });
