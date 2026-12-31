@@ -207,9 +207,8 @@ export function crearStream(deps) {
   function actualizaFuenteConfig() {
     const esEuler = ui.sFuente.value === 'euler';
     if (ui.sClaveFila) ui.sClaveFila.hidden = !esEuler;
-    const recomendado = limitePorDefecto();
     if (ui.sLimiteAyuda) {
-      ui.sLimiteAyuda.textContent = `Un número alto pide un PC más potente. En este dispositivo se recomiendan hasta ${recomendado} corredores.`;
+      ui.sLimiteAyuda.textContent = 'De 1 a 100. Un número alto pide un PC más potente: si se ve lento, bájalo.';
     }
   }
 
@@ -291,7 +290,7 @@ export function crearStream(deps) {
       clave: fuente === 'euler' ? clave : '',
       limite,
       inicio: INICIO_STREAM,
-      cantidadDemo: 0,
+      cantidadDemo: fuente === 'simulador' ? Math.min(limite, 12) : 0,
     });
   }
 
