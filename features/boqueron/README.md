@@ -62,7 +62,7 @@ node features/boqueron/herramientas/captura.mjs "nombre=dia,s=3800" "nombre=noch
 
 En la portada, **Modo stream** abre la configuración. Con Euler Stream se escribe el @ del canal (o se pega el enlace de TikTok) y la clave propia, que se guarda solo en este navegador y se envía solo a Euler Stream; **Olvidar clave** la borra. También están Sala del Live local y **Probar sin live**, que usa el simulador de la página.
 
-Durante la carrera se ven los cinco primeros, el cupo, la cola, la última interacción y el estado de la conexión. El límite se cambia en vivo desde **Menú** y **Nueva carrera** pone los puntos a cero. **Ocultar** deja la vía limpia y se recupera tocando la pantalla o con H. El historial se guarda por canal cada 5 s y al salir.
+Durante la carrera se ven los cinco primeros, el cupo, la cola, la última interacción y el estado de la conexión. El límite se cambia en vivo desde **Menú** y **Nueva carrera** pone los puntos a cero. **Ocultar** quita los botones y el reloj, y deja la tabla y los nombres; se recupera tocando la pantalla o con H. El historial se guarda por canal cada 5 s y al salir, salvo con el simulador.
 
 Para probar sin live, `?stream=demo&corredores=20` arranca directo con el simulador y 20 corredores en pista. El límite por defecto es 20 en escritorio y 10 en móvil; un número alto pide un PC más potente. `window.__juego.stream` expone `pista`, `cola` y `foco` para pruebas, sin la clave.
 

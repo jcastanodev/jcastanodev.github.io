@@ -2,6 +2,18 @@
 // Cómo agregar una: sección "Versiones y notas" del README.
 export const VERSIONES = [
   {
+    version: '0.5.0', fecha: '2026-12-30T19:30:00-05:00', titulo: 'Modo stream',
+    resumen: 'Tus espectadores de TikTok LIVE corren en Boquerón, y participar los hace avanzar.',
+    cambios: [
+      { texto: 'Modo stream: escribe el @ de tu canal y tu clave gratis de Euler Stream, y cada persona que entra al live recibe un vehículo con su nombre. La clave se guarda solo en tu navegador. También se conecta con Sala del Live en tu PC, sin clave.', capturas: [{ archivo: 'configurar.webp', alt: 'Ventana del modo stream con la fuente, el canal de TikTok, la clave de Euler, el número de corredores y los botones Empezar y Probar sin live' }] },
+      { texto: 'Comentarios, taps y regalos suman puntos y adelantan puestos, sin que nadie se quede muy atrás ni se escape. Quien vuelve recupera sus puntos, su vehículo y su color.', capturas: [{ archivo: 'carrera.webp', alt: 'La líder vista de frente con el grupo detrás, y la tabla con los cinco primeros, sus puntos y la cola' }] },
+      { texto: 'La cámara enfoca a la última persona que participó. Cuando no hay interacciones, recorre a los corredores con cinco tomas: de frente, persecución, lateral, borde de la vía y dron.', capturas: [{ archivo: 'persecucion.webp', alt: 'Un carro verde agua enfocado desde atrás, con su nombre en ámbar y otros corredores adelante' }, { archivo: 'dron.webp', alt: 'El grupo de corredores visto desde el dron, cada uno con su nombre' }] },
+      { texto: 'Tú eliges cuántos corren a la vez, de 1 a 100; los demás esperan en la cola. Se cambia en plena carrera desde el menú.' },
+      { texto: 'De noche una luz sigue al corredor enfocado para que se distinga su color.', capturas: [{ archivo: 'noche.webp', alt: 'Treinta corredores de noche, con la líder en un carro verde iluminado y motos a los lados' }] },
+      { texto: 'Probar sin live arranca la carrera con espectadores simulados.' },
+    ],
+  },
+  {
     version: '0.4.1', fecha: '2026-12-30T19:06:52-05:00', titulo: 'Mejoras internas',
     resumen: 'Cambios por dentro para preparar más rápido las próximas versiones.',
     cambios: [
