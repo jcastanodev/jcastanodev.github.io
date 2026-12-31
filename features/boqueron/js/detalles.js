@@ -5,6 +5,7 @@ import * as Especies from './especies.js';
 import { crearBordes, alturaTalud } from './bordes.js';
 import { crearSenales } from './senales.js';
 import { crearObjetos } from './objetos.js';
+import { dentroContorno, enIslaPasto, apagadoCruce, abiertoPorCruce, SIN_LINEAS } from './cruces.js';
 
 const mod = (n, m) => ((n % m) + m) % m;
 const mix = (a, b, t) => a + (b - a) * t;
@@ -93,11 +94,12 @@ export function crearDetalles(G, base) {
   const pBlanca = std(0xe5e2d6, { map: pintura, ...opcPintura }), pAmarilla = std(0xe2ad25, { map: pintura, ...opcPintura });
   const solidaBlanca = mat(0xe5e2d6, { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), solidaAmarilla = mat(0xe5ae20, { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
   const cortes = new Set([0, LARGO]); for (const q of PINTURA) for (const [a, b] of partes(q.desde, q.hasta)) { cortes.add(a); cortes.add(b); }
+  for (const [a, b] of SIN_LINEAS) { cortes.add(mod(a, LARGO)); cortes.add(mod(b, LARGO)); }
   const cs = [...cortes].sort((a, b) => a - b), intervalos = [];
   for (let i = 0; i < cs.length - 1; i++) {
     const a = cs[i], b = cs[i + 1]; if (b - a < .05) continue; const s = (a + b) / 2;
     let q = null; for (let j = PINTURA.length - 1; j >= 0; j--) if (enRango(s, PINTURA[j])) { q = PINTURA[j]; break; }
-    const e = { izq: q?.izq || 'blanca', centro: q?.centro || 'discontinua', der: q?.der || 'blanca' }, ant = intervalos[intervalos.length - 1];
+    const e = apagadoCruce(s) ? { izq: 'nada', centro: 'nada', der: 'nada' } : { izq: q?.izq || 'blanca', centro: q?.centro || 'discontinua', der: q?.der || 'blanca' }, ant = intervalos[intervalos.length - 1];
     if (ant && ant.izq === e.izq && ant.centro === e.centro && ant.der === e.der) ant.hasta = b; else intervalos.push({ desde: a, hasta: b, ...e });
   }
   const linea = (a, b, d, color, ancho = .13) => cintaLote(a, b, [[d - ancho / 2, .012], [d + ancho / 2, .012]], color === 'amarilla' ? pAmarilla : pBlanca, { cada: 2, uv: 3 });
@@ -133,6 +135,7 @@ export function crearDetalles(G, base) {
       else if (tipo === 'flechaVuelta') { g.lineWidth = w * .13; g.beginPath(); g.moveTo(w * .65, h * .84); g.lineTo(w * .65, h * .36); g.bezierCurveTo(w * .65, h * .07, w * .25, h * .07, w * .25, h * .38); g.lineTo(w * .25, h * .65); g.stroke(); g.beginPath(); g.moveTo(w * .25, h * .79); g.lineTo(w * .08, h * .52); g.lineTo(w * .43, h * .52); g.closePath(); g.fill(); }
       else if (tipo === 'escolar') { g.beginPath(); g.moveTo(w / 2, h * .08); g.lineTo(w * .9, h / 2); g.lineTo(w / 2, h * .92); g.lineTo(w * .1, h / 2); g.closePath(); g.fill(); g.strokeStyle = '#252515'; g.lineWidth = 20; g.stroke(); }
       else if (tipo === 'achurado') { g.lineWidth = 28; for (let y = -w; y < h + w; y += 130) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y - w); g.stroke(); } g.lineWidth = 22; g.strokeRect(12, 12, w - 24, h - 24); }
+      else if (tipo === 'cedaPaso') { g.beginPath(); g.moveTo(w * .1, h * .12); g.lineTo(w * .9, h * .12); g.lineTo(w * .5, h * .88); g.closePath(); g.fill(); }
       else if (tipo === 'texto') {
         // Letras de pie a lo ancho del carril y estiradas en el sentido de la marcha (alto ~3,5 veces el ancho de cada letra)
         const txt = String(texto), F = 240; g.font = `900 ${F}px "Arial Narrow","Barlow Condensed",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -163,8 +166,11 @@ export function crearDetalles(G, base) {
   }
   const gTache = new THREE.BoxGeometry(.13, .035, .19);
   for (const q of TACHES) for (const [a0, b0] of partes(q.desde, q.hasta)) {
-    const material = mat(q.color === 'blanco' ? 0xf2eee0 : q.color === 'rojo' ? 0xc8412d : q.color && q.color !== 'amarillo' ? q.color : 0xe5b72c, { roughness: .45 });
-    for (let s = a0; s <= b0; s += q.cada || 3) { const d = (q.lado || 1) * (q.d ?? 4.6), T = local(baseVia(s, d, .025), 0, 0, 0); lote.agregar(gTache, material, s, T); }
+    const material = mat(q.color === 'blanco' ? 0xf2eee0 : q.color === 'rojo' ? 0xc8412d : q.color && q.color !== 'amarillo' ? q.color : 0xe5b72c, { roughness: .45 }), lado = q.lado || 1;
+    for (let s = a0; s <= b0; s += q.cada || 3) {
+      if (abiertoPorCruce(s, lado) || apagadoCruce(s)) continue;
+      const d = lado * (q.d ?? 4.6), T = local(baseVia(s, d, .025), 0, 0, 0); lote.agregar(gTache, material, s, T);
+    }
   }
 
   lote.terminar();
@@ -200,7 +206,7 @@ export function crearDetalles(G, base) {
       if (nombre === 'cafe') { x = Math.round(x / 2.6) * 2.6 + azar() * .4; if (base.ruido(x, z) < -.12) continue; }
       const inf = base.cercaInfo(x, z), v = via(inf.s), lado = (-(x - v.x) * Math.sin(v.r) - (z - v.z) * Math.cos(v.r)) < 0 ? -1 : 1, e = mix(esc[0], esc[1], azar());
       const despeje = bajo ? 7.5 : Math.max(min, A + radio(nombre) * e + 2.2);
-      if (inf.d < despeje || limpio(inf.s, lado, inf.via) || reservado(x, z, nombre === 'cafe' ? 1.2 : 2.5)) continue;
+      if (inf.d < despeje || limpio(inf.s, lado, inf.via) || reservado(x, z, nombre === 'cafe' ? 1.2 : 2.5) || dentroContorno(x, z)) continue;
       if (Math.hypot(x, z) < 63 && !['cafe', 'arbusto', 'pastoAlto'].includes(nombre) && azar() < .75) continue;
       const alta = alturaTalud(ctx, mod(inf.s, LARGO), lado, Math.abs(inf.via ?? inf.d)); agregarArbol(nombre, x, Math.max(suelo(x, z), alta ?? -1e9) - .16, z, e, azar() * Math.PI * 2, mix(.78, 1.2, azar()), inf.s, lado);
     }
@@ -210,8 +216,10 @@ export function crearDetalles(G, base) {
     for (let i = 0; i < n; i++) {
       const s = q.s + azar() * (q.largo || 0), e = (q.escala || 1) * mix(.88, 1.12, azar()), min = bajo ? 7.5 : Math.max(8.5, A + radio(nombre) * e + 2.2);
       let d = Math.max(min, (q.d ?? 12) + (azar() - .5) * 6);
-      const p = punto(s, lado * d, 0); if (base.cerca(p.x, p.z) < min || reservado(p.x, p.z, 1.5)) continue;
-      const alta = alturaTalud(ctx, mod(s, LARGO), lado, d); agregarArbol(nombre, p.x, Math.max(suelo(p.x, p.z), alta ?? -1e9) - .12, p.z, e, azar() * Math.PI * 2, mix(.85, 1.15, azar()), s, lado);
+      const p = punto(s, lado * d, 0), pasto = enIslaPasto(p.x, p.z);
+      if (base.cerca(p.x, p.z) < min || reservado(p.x, p.z, 1.5) || (dentroContorno(p.x, p.z) && !pasto)) continue;
+      const alta = alturaTalud(ctx, mod(s, LARGO), lado, d), baseY = pasto && base.alturaCruce ? Math.max(suelo(p.x, p.z), base.alturaCruce(p.x, p.z) + .118) : Math.max(suelo(p.x, p.z), alta ?? -1e9);
+      agregarArbol(nombre, p.x, baseY - .12, p.z, e, azar() * Math.PI * 2, mix(.85, 1.15, azar()), s, lado);
     }
   }
   const parcelas = [], T = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Vector3(), pos = new THREE.Vector3(), eY = new THREE.Vector3(0, 1, 0), color = new THREE.Color();
@@ -230,5 +238,5 @@ export function crearDetalles(G, base) {
     visibles.sort((a, b) => a[0] - b[0]); const limite = Math.round((movil ? 170 : 300) * (f < .8 ? .8 : 1));
     for (let i = 0; i < Math.min(limite, visibles.length); i++) { const [d, q] = visibles[i]; q.im.visible = true; q.im.geometry = q.c.g[d > q.c.cerca * f ? 1 : 0]; q.im.castShadow = q.c.sombra && d < 110; }
   };
-  return { ajusta, reservas: cosas.reservas || [] };
+  return { ajusta, reservas: cosas.reservas || [], materialMarca };
 }

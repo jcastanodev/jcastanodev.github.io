@@ -42,11 +42,7 @@ export default {
 
   marcas: [
     { s: 3776, d: 0, lado: 1, tipo: 'cebra', largo: 4 },
-    { s: 3766, d: 0, lado: 1, tipo: 'achurado', largo: 7, ancho: 4 },
-    { s: 3805, d: 2.2, lado: 1, tipo: 'achurado', largo: 9, ancho: 2.4 },
-    { s: 3800, d: 2.2, lado: -1, tipo: 'flecha', largo: 4 },
-    { s: 3812, d: 2.2, lado: 1, tipo: 'flechaVuelta', largo: 4 },
-    { s: 3836, d: 2.4, lado: -1, tipo: 'texto', texto: 'PARE', largo: 6 }
+    { s: 3766, d: 0, lado: 1, tipo: 'achurado', largo: 7, ancho: 4 }
   ],
 
   resaltos: [{ s: 3765, largo: 4 }],
@@ -63,12 +59,12 @@ export default {
     { s: 3702, lado: -1, d: 6.5, tipo: 'vel30' },
     { s: 3484, lado: 1, d: 6.4, tipo: 'angosta' },
     { s: 3609, lado: -1, d: 6.6, tipo: 'escolar', ancho: 1.1, alto: 1.1, altura: 2 },
-    { s: 3792, lado: -1, d: 6.6, tipo: 'escolar', ancho: 1.1, alto: 1.1, altura: 2 },
+    { s: 3792, lado: -1, d: 8.5, tipo: 'escolar', ancho: 1.1, alto: 1.1, altura: 2 },
     { s: 3774, lado: 1, d: 7, tipo: 'resalto', altura: 2.0 },
-    { s: 3806, lado: 1, d: 6.8, tipo: 'reverso', texto: 'octagono', ancho: 1.1, alto: 1.1, altura: 2.0 },
-    { s: 3800, lado: -1, d: 8.2, tipo: 'verde', ancho: 3.2, alto: 1.1, altura: 1.3, texto: ['RETORNO', 'BOQUERÓN'] },
+    { s: 3806, lado: 1, d: 15, tipo: 'reverso', texto: 'octagono', ancho: 1.1, alto: 1.1, altura: 2.0 },
+    { s: 3800, lado: -1, d: 12, tipo: 'verde', ancho: 3.2, alto: 1.1, altura: 1.3, texto: ['RETORNO', 'BOQUERÓN'] },
     { s: 3852, lado: -1, d: 7.6, tipo: 'blanca', ancho: 1.6, alto: 1.2, altura: 1.1, texto: ['PRECAUCIÓN', 'ZONA EN', 'OBSERVACIÓN'] },
-    { s: 3885, lado: 1, d: 6, tipo: 'vel30' },
+    { s: 3885, lado: 1, d: 7, tipo: 'vel30' },
     { s: 3998, lado: -1, d: 6.9, tipo: 'vel30' }
   ],
 
@@ -122,7 +118,7 @@ export default {
     { s: 3926, lado: -1, d: 27.5, tipo: 'banca' }, { s: 3948, lado: -1, d: 27.5, tipo: 'banca' }, { s: 3974, lado: -1, d: 27.5, tipo: 'banca' },
     { desde: 3906, hasta: 4000, lado: -1, d: 26, tipo: 'baranda', base: 'suelo' },
     // venta ambulante junto al retorno y motos en la berma
-    { s: 3802, lado: -1, d: 9.6, tipo: 'parasol' }, { s: 3806, lado: -1, d: 10.4, tipo: 'parasol' }, { s: 3992, lado: 1, d: 6, tipo: 'motoParqueada' }, { s: 3995, lado: 1, d: 6, tipo: 'motoParqueada' },
+    { s: 3802, lado: -1, d: 13.5, tipo: 'parasol' }, { s: 3806, lado: -1, d: 16.5, tipo: 'parasol' }, { s: 3992, lado: 1, d: 6, tipo: 'motoParqueada' }, { s: 3995, lado: 1, d: 6, tipo: 'motoParqueada' },
     { s: 3878, lado: -1, d: 34, tipo: 'tanque', radio: 2.6, alto: 5 }, { s: 3886, lado: -1, d: 36, tipo: 'tanque', radio: 2.2, alto: 4 }
   ],
 
@@ -148,10 +144,10 @@ export default {
     { s: 3560, lado: 1, d: 10, especie: 'pastoAlto', n: 30, largo: 130 }, { s: 3560, lado: 1, d: 12, especie: 'arbusto', n: 24, largo: 130 },
     // 3700-3800: guadual y bosque detrás del talud, junto al letrero de retorno
     { s: 3735, lado: -1, d: 19, especie: 'guadual', n: 5, largo: 40 }, { s: 3725, lado: -1, d: 22, especie: 'bosque', n: 7, largo: 60 },
-    { s: 3764, lado: -1, d: 20, especie: 'eucalipto', n: 5, largo: 20 }, { s: 3752, lado: 1, d: 11, especie: 'pastoAlto', n: 18, largo: 34 }, { s: 3778, lado: 1, d: 15, especie: 'yarumo', n: 4, largo: 26 },
+    { s: 3764, lado: -1, d: 20, especie: 'eucalipto', n: 5, largo: 20 }, { s: 3752, lado: 1, d: 15, especie: 'pastoAlto', n: 18, largo: 30 }, { s: 3778, lado: 1, d: 20, especie: 'yarumo', n: 4, largo: 18 },
     // 3850-4000: loma del mirador casi pelada; pasto elefante del lado del valle
     { s: 3880, lado: -1, d: 17, especie: 'arbusto', escala: .8, n: 14, largo: 90 }, { s: 3976, lado: -1, d: 20, especie: 'arbusto', escala: 1.5, n: 3, largo: 20 }, { s: 3972, lado: -1, d: 22, especie: 'yarumo', n: 1 }, { s: 3903, lado: -1, d: 27, especie: 'palma', n: 2, largo: 10 },
-    { s: 3862, lado: 1, d: 8.5, especie: 'pastoAlto', escala: 1.2, n: 46, largo: 62 }, { s: 3865, lado: 1, d: 12, especie: 'pastoAlto', escala: 1.2, n: 24, largo: 60 },
+    { s: 3872, lado: 1, d: 8.5, especie: 'pastoAlto', escala: 1.2, n: 46, largo: 52 }, { s: 3872, lado: 1, d: 12, especie: 'pastoAlto', escala: 1.2, n: 24, largo: 53 },
     // 4000-4200: valle abierto con un árbol redondo, loma de pasto con matas
     { s: 4068, lado: 1, d: 13, especie: 'saman', escala: .7, n: 3, largo: 16 }, { s: 4040, lado: 1, d: 11, especie: 'arbusto', n: 24, largo: 80 }, { s: 4010, lado: -1, d: 19, especie: 'arbusto', n: 26, largo: 110 }, { s: 4070, lado: -1, d: 23, especie: 'enredadera', escala: .7, n: 14, largo: 110 }, { s: 4192, lado: -1, d: 18, especie: 'pino', n: 2, largo: 12 }
   ],
@@ -163,6 +159,11 @@ export default {
     { desde: 3700, hasta: 4200, lado: 1, d: 95 }, { desde: 3790, hasta: 4200, lado: -1, d: 95 }
   ],
 
-  lamparas: [{ desde: 3738, hasta: 3816, cada: 26, lado: -1 }],
+  lamparas: [
+    { desde: 3738, hasta: 3738, lado: -1 },
+    { desde: 3764, hasta: 3764, lado: -1 },
+    { desde: 3780, hasta: 3780, lado: -1 },
+    { desde: 3835, hasta: 3835, lado: -1 }
+  ],
   casas: []
 };
