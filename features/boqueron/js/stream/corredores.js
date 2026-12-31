@@ -4,13 +4,19 @@ import * as THREE from 'three';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const num = (v, d = 0) => (Number.isFinite(v) ? v : d);
-const TIPOS = ['xpulse', 'e36'];
+const TIPO = {
+  kitsune: { carro: true, alto: 1.95 },
+  kaze: { carro: false, alto: 2.1 },
+  e36: { carro: true, alto: 1.95 },
+  xpulse: { carro: false, alto: 2.25 },
+};
+const TIPOS = Object.keys(TIPO);
 const COLOR_XPULSE = new THREE.Color(0x5c6848);
 const ETIQ_ANCHO = 512, ETIQ_ALTO = 128;
 const TAM_ETIQUETA = .05;
 const DIST_ETIQUETA = 90;
 const HISTERESIS_ETIQUETA = .02;
-const ALTO_ETIQUETA = { xpulse: 2.25, e36: 1.95 };
+const tipoDe = v => TIPO[v] ? v : 'xpulse';
 const SEMILLA_SEGMENTOS = typeof Intl !== 'undefined' && Intl.Segmenter
   ? new Intl.Segmenter('es', { granularity: 'grapheme' }) : null;
 
@@ -138,6 +144,85 @@ function geometriaCarroSimple() {
   return fusionarPiezas(p);
 }
 
+/** Poliedro plano (caras sin suavizar) a partir de vértices e índices. */
+function geoPlana(pos, idx) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  const r = g.toNonIndexed();
+  g.dispose();
+  r.computeVertexNormals();
+  return r;
+}
+
+/** Prisma de base y techo rectangulares con desplazamiento y largo distintos. */
+function prismaTrapecio(wb, wa, yb, ya, zb, za, lb, la) {
+  const hb = wb / 2, ha = wa / 2;
+  const pos = [
+    -hb, yb, zb - lb / 2, hb, yb, zb - lb / 2, hb, yb, zb + lb / 2, -hb, yb, zb + lb / 2,
+    -ha, ya, za - la / 2, ha, ya, za - la / 2, ha, ya, za + la / 2, -ha, ya, za + la / 2,
+  ];
+  const idx = [
+    0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6,
+    0, 5, 1, 0, 4, 5, 3, 2, 6, 3, 6, 7,
+    1, 6, 2, 1, 5, 6, 0, 3, 7, 0, 7, 4,
+  ];
+  return geoPlana(pos, idx);
+}
+
+/** Pirámide de punta frontal con base rectangular en z positivo. */
+function piramidePunta(ancho, y0, y1, zBase, zPunta) {
+  const h = ancho / 2;
+  const pos = [0, (y0 + y1) / 2, zPunta, -h, y0, zBase, h, y0, zBase, h, y1, zBase, -h, y1, zBase];
+  const idx = [0, 2, 1, 0, 4, 3, 0, 3, 2, 0, 1, 4, 1, 2, 3, 1, 3, 4];
+  return geoPlana(pos, idx);
+}
+
+function geometriaDeportivoSimple() {
+  const p = [], M = Math.PI / 2;
+  const claro = 0xffffff, vidrio = 0x1c252a, goma = 0x16181a, negro = 0x121416;
+  // carrocería baja, capó tendido y cabina de vidrio corrida hacia atrás
+  PIEZA(p, new THREE.BoxGeometry(1.84, .42, 4.35), claro, 0, .52, 0);
+  PIEZA(p, new THREE.BoxGeometry(1.78, .12, 1.55), claro, 0, .74, -1.35, -.10);
+  PIEZA(p, prismaTrapecio(1.50, 1.20, .72, 1.18, .20, .48, 2.10, 1.10), vidrio, 0, 0, 0);
+  PIEZA(p, new THREE.BoxGeometry(1.20, .06, 1.10), claro, 0, 1.20, .48);
+  // ruedas de 8 lados
+  for (const x of [-.84, .84]) for (const z of [-1.38, 1.38]) {
+    PIEZA(p, new THREE.CylinderGeometry(.33, .33, .24, 8, 1), goma, x, .33, z, 0, 0, M);
+  }
+  // alerón negro sobre dos soportes
+  PIEZA(p, new THREE.BoxGeometry(1.56, .07, .34), negro, 0, 1.12, 2.0);
+  for (const x of [-.55, .55]) PIEZA(p, new THREE.BoxGeometry(.08, .38, .14), negro, x, .92, 1.96);
+  // faros y barra trasera
+  for (const x of [-.52, .52]) PIEZA(p, new THREE.BoxGeometry(.34, .11, .04), 0xfff2c8, x, .66, -2.18);
+  PIEZA(p, new THREE.BoxGeometry(.96, .09, .04), 0xb3261e, 0, .68, 2.18);
+  return fusionarPiezas(p);
+}
+
+function geometriaDeportivaSimple() {
+  const p = [], M = Math.PI / 2;
+  const claro = 0xffffff, goma = 0x16181a, motor = 0x2d3134, asiento = 0x16181a, piloto = 0x394148, casco = 0xdcd7c8;
+  // ruedas de 8 lados
+  PIEZA(p, new THREE.CylinderGeometry(.32, .32, .11, 8, 1), goma, 0, .32, -.72, 0, 0, M);
+  PIEZA(p, new THREE.CylinderGeometry(.33, .33, .17, 8, 1), goma, 0, .33, .72, 0, 0, M);
+  // nariz en punta, tanque, motor y colín levantado
+  PIEZA(p, piramidePunta(.40, .58, .98, -.32, -1.05), claro, 0, 0, 0);
+  PIEZA(p, new THREE.BoxGeometry(.36, .26, .46), claro, 0, .86, -.14);
+  PIEZA(p, new THREE.BoxGeometry(.30, .40, .54), motor, 0, .52, .04);
+  PIEZA(p, new THREE.BoxGeometry(.26, .16, .46), claro, 0, .97, .66, -.26);
+  PIEZA(p, new THREE.BoxGeometry(.24, .06, .34), asiento, 0, .875, .26);
+  // piloto agachado: torso casi horizontal, brazos al manillar, piernas y casco claro
+  PIEZA(p, new THREE.BoxGeometry(.36, .22, .64), piloto, 0, 1.04, .12, .16);
+  for (const x of [-.20, .20]) PIEZA(p, new THREE.BoxGeometry(.09, .09, .44), piloto, x, 1.055, -.35, -.31);
+  for (const x of [-.19, .19]) PIEZA(p, new THREE.BoxGeometry(.11, .42, .14), piloto, x, .70, .28);
+  PIEZA(p, new THREE.IcosahedronGeometry(.17, 0), casco, 0, 1.18, -.36);
+  // manillar, horquilla y faro
+  PIEZA(p, new THREE.BoxGeometry(.52, .05, .06), asiento, 0, .98, -.55);
+  for (const x of [-.08, .08]) PIEZA(p, new THREE.BoxGeometry(.05, .70, .07), motor, x, .65, -.64, .24);
+  PIEZA(p, new THREE.BoxGeometry(.14, .08, .06), 0xfff2c8, 0, .80, -.80);
+  return fusionarPiezas(p);
+}
+
 function geometriaEstela() {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute([
@@ -203,7 +288,8 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
   let generacion = 0;
 
   let mallasSimples = null, capacidad = 0;
-  let geoSimpleXpulse = null, geoSimpleE36 = null, matSimple = null;
+  const geoSimples = new Map();
+  let matSimple = null;
   let estela = null, geoEstela = null, matEstela = null, texturaEstela = null, capacidadEstela = 0;
 
   const tmp = new THREE.Object3D();
@@ -218,7 +304,7 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
   const vProy = new THREE.Vector3(), vCentro = new THREE.Vector3();
   const candidatosEtiqueta = [], aceptadasEtiqueta = [];
   const elegidos = [];
-  const contadores = { xpulse: 0, e36: 0 };
+  const contadores = { kitsune: 0, kaze: 0, e36: 0, xpulse: 0 };
   const porPrioridadEtiqueta = (a, b) => (b.prioFoco - a.prioFoco) || (a.prioDist - b.prioDist);
   const porClaveModelo = (a, b) => a.clave - b.clave;
 
@@ -227,14 +313,14 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
   }
 
   function prepararColor(wrapper) {
-    const { modelo, fabricaId } = wrapper;
-    if (fabricaId === 'e36') {
-      let cuerpo = null;
-      modelo.raiz.traverse(o => { if (o.isMesh && o.name === 'carroceria') cuerpo = o; });
-      if (cuerpo && cuerpo.material) wrapper.colorInfo = { tipo: 'material', material: cuerpo.material };
+    const { modelo } = wrapper;
+    let cuerpo = null;
+    modelo.raiz.traverse(o => { if (!cuerpo && o.isMesh && o.name === 'carroceria') cuerpo = o; });
+    if (cuerpo && cuerpo.material) {
+      wrapper.colorInfo = { tipo: 'material', material: cuerpo.material };
       return;
     }
-    let cuerpo = null;
+    cuerpo = null;
     const g = modelo.g;
     if (g && g.children) {
       cuerpo = g.children.find(o => o.isMesh && o !== modelo.freno && o.material && o.material.vertexColors);
@@ -274,7 +360,7 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
   }
 
   function crearWrapper(fabrica) {
-    const modelo = fabrica.crear();
+    const modelo = fabrica.crear({ ligera: true });
     const wrapper = {
       fabricaId: fabrica.id, modelo, raiz: modelo.raiz,
       usadoPor: null, colorAplicado: null, colorInfo: null,
@@ -310,8 +396,6 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
 
   function asegurarSimples(n) {
     if (!matSimple) matSimple = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .72, metalness: .05 });
-    if (!geoSimpleXpulse) geoSimpleXpulse = geometriaMotoSimple();
-    if (!geoSimpleE36) geoSimpleE36 = geometriaCarroSimple();
     if (mallasSimples) {
       for (const tipo of TIPOS) {
         const m = mallasSimples[tipo];
@@ -323,7 +407,13 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
     capacidad = Math.max(32, Math.ceil(n) + 4);
     mallasSimples = {};
     for (const tipo of TIPOS) {
-      const geo = tipo === 'xpulse' ? geoSimpleXpulse : geoSimpleE36;
+      let geo = geoSimples.get(tipo);
+      if (!geo) {
+        geo = tipo === 'xpulse' ? geometriaMotoSimple()
+          : tipo === 'e36' ? geometriaCarroSimple()
+          : tipo === 'kitsune' ? geometriaDeportivoSimple() : geometriaDeportivaSimple();
+        geoSimples.set(tipo, geo);
+      }
       const im = new THREE.InstancedMesh(geo, matSimple, capacidad);
       im.name = 'corredores-simple-' + tipo;
       im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -558,7 +648,7 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
       e.nombre = typeof c.nombre === 'string' ? c.nombre : String(c.nombre ?? '');
       e.puesto = Number.isFinite(c.puesto) ? c.puesto : i + 1;
       e.color = colorValido(c.color);
-      e.vehiculo = c.vehiculo === 'e36' ? 'e36' : 'xpulse';
+      e.vehiculo = tipoDe(c.vehiculo);
       const foto = typeof c.foto === 'string' ? c.foto : '';
       if (foto !== e.foto) { e.foto = foto; cargarFoto(e, foto); }
       e.s = num(c.s); e.d = num(c.d); e.a = num(c.a);
@@ -570,7 +660,7 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
       e.pos.copy(tmp.position);
       e.quat.copy(tmp.quaternion);
       e.dist = camaraPos.distanceTo(e.pos);
-      e.arriba.set(0, ALTO_ETIQUETA[e.vehiculo] || 2.25, 0).applyQuaternion(e.quat).add(e.pos);
+      e.arriba.set(0, TIPO[e.vehiculo].alto, 0).applyQuaternion(e.quat).add(e.pos);
 
       const esFoco = focoId !== null && id === focoId;
       if (esFoco) focoEntrada = e;
@@ -705,13 +795,13 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
     for (const e of entradas.values()) if (e.visto === generacion && !e.completo) nSimples++;
     if (nSimples > 0) {
       if (!mallasSimples || nSimples > capacidad) asegurarSimples(nSimples);
-      contadores.xpulse = 0; contadores.e36 = 0;
+      for (const tipo of TIPOS) contadores[tipo] = 0;
       for (const e of entradas.values()) {
         if (e.visto !== generacion || e.completo) continue;
-        const tipo = e.vehiculo === 'e36' ? 'e36' : 'xpulse';
+        const tipo = e.vehiculo;
         const m = mallasSimples[tipo];
         const idx = contadores[tipo]++;
-        const inclina = tipo === 'e36' ? -clamp(e.inc * .1, -.12, .12) : clamp(e.inc, -1.2, 1.2);
+        const inclina = TIPO[tipo].carro ? -clamp(e.inc * .1, -.12, .12) : clamp(e.inc, -1.2, 1.2);
         qInc.setFromAxisAngle(ejeZ, inclina);
         qFinal.copy(e.quat).multiply(qInc);
         matriz.compose(e.pos, qFinal, escalaUno);
@@ -744,7 +834,7 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
       let k = 0;
       for (const e of entradas.values()) {
         if (e.visto !== generacion || e.turbo <= .02) continue;
-        const carro = e.vehiculo === 'e36';
+        const carro = TIPO[e.vehiculo].carro;
         const z0 = carro ? 2.0 : .92;
         const largo = (carro ? 2.8 : 2.0) + 4.6 * e.turbo;
         const ancho = (carro ? 1.15 : .55) + (carro ? .55 : .5) * e.turbo;
@@ -812,8 +902,8 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
       }
       mallasSimples = null;
     }
-    if (geoSimpleXpulse) { geoSimpleXpulse.dispose(); geoSimpleXpulse = null; }
-    if (geoSimpleE36) { geoSimpleE36.dispose(); geoSimpleE36 = null; }
+    for (const geo of geoSimples.values()) geo.dispose();
+    geoSimples.clear();
     if (matSimple) { matSimple.dispose(); matSimple = null; }
     capacidad = 0;
     if (estela) {

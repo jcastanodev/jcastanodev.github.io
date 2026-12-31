@@ -9,6 +9,7 @@ const MAX_LATERAL = 5.5;
 const MAX_ACEL = 14;
 const MIN_SEP = 2.6;
 const EXTRA_CARRIL = 2;
+const VEHICULOS_STREAM = ['kitsune', 'kaze', 'e36', 'xpulse'];
 const SIMB = Symbol('persona');
 
 const limita = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -33,7 +34,7 @@ export function crearCarrera({
   const vacio = () => ({ corredor: null, nuevo: false, enCola: false });
   const velDe = s => Math.max(0, numero(velocidad ? velocidad(s) : 0, 0));
   const curvaDe = s => numero(curva ? curva(s) : 0, 0);
-  const alAzarVehiculo = () => (azar() < 0.5 ? 'xpulse' : 'e36');
+  const alAzarVehiculo = () => VEHICULOS_STREAM[limita(Math.floor(numero(azar(), 0) * VEHICULOS_STREAM.length), 0, VEHICULOS_STREAM.length - 1)];
   const alAzarColor = () => {
     const r = numero(azar(), 0);
     const h = ((((r % 1) + 1) % 1) * 360) % 360;
@@ -77,7 +78,7 @@ export function crearCarrera({
       const id = e.id;
       const nombre = typeof e.nombre === 'string' && e.nombre ? e.nombre : id;
       const foto = typeof e.foto === 'string' ? e.foto : '';
-      const vehiculo = e.vehiculo === 'xpulse' || e.vehiculo === 'e36' ? e.vehiculo : alAzarVehiculo();
+      const vehiculo = VEHICULOS_STREAM.includes(e.vehiculo) ? e.vehiculo : alAzarVehiculo();
       const color = Number.isInteger(e.color) && e.color >= 0 && e.color <= 0xffffff ? e.color : alAzarColor();
       historialBase.set(id, { id, nombre, foto, puntos: e.puntos, vehiculo, color });
     }

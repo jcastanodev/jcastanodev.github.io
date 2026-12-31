@@ -103,7 +103,7 @@ const rango = pista => Math.max(...pista.map(x => x.s)) - Math.min(...pista.map(
   c1.evento(ev('comentario', 'ana'), 0);
   c1.evento(ev('regalo', 'ana', { regalo: 'x', diamantes: 3, cantidad: 1 }), 0);
   const veh = r1.corredor.vehiculo, color = r1.corredor.color;
-  ok(veh === 'xpulse' || veh === 'e36', 'vehículo válido');
+  ok(['kitsune', 'kaze', 'e36', 'xpulse'].includes(veh), 'vehículo válido');
   ok(Number.isInteger(color) && color >= 0 && color <= 0xffffff, 'color válido');
   ok(r1.corredor.puntos === 35, 'puntos 4 + 1 + 30');
   const exp = JSON.parse(JSON.stringify(c1.exporta()));
@@ -475,6 +475,27 @@ const rango = pista => Math.max(...pista.map(x => x.s)) - Math.min(...pista.map(
     colores.add(color);
   }
   ok(colores.size > 12, 'tonos variados');
+}
+
+// 19. El azar reparte entre los cuatro vehículos y el historial acepta los cuatro.
+{
+  const sembrado = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const c = base({ limite: 200, azar: sembrado(7) });
+  for (let i = 0; i < 200; i++) c.evento(ev('entra', `v${i}`), 0);
+  const gente = c.exporta().personas;
+  ok(gente.length === 200, '200 personas registradas');
+  const vistos = new Set(gente.map(x => x.vehiculo));
+  for (const v of ['kitsune', 'kaze', 'e36', 'xpulse']) ok(vistos.has(v), `con 200 personas sale ${v}`);
+  ok(gente.every(x => ['kitsune', 'kaze', 'e36', 'xpulse'].includes(x.vehiculo)), 'solo vehículos del garaje');
+
+  const tipos = ['kitsune', 'kaze', 'e36', 'xpulse', 'desconocido'];
+  const historial = { personas: tipos.map((vehiculo, i) => ({ id: `h${i}`, nombre: `H${i}`, foto: '', puntos: 5, vehiculo, color: 0x336699 })) };
+  const ch = base({ historial, azar: () => 0 });
+  for (let i = 0; i < tipos.length; i++) {
+    const r = ch.evento(ev('entra', `h${i}`), 0);
+    const esperado = tipos[i] === 'desconocido' ? 'kitsune' : tipos[i];
+    ok(r.corredor.vehiculo === esperado && r.corredor.color === 0x336699, `historial ${tipos[i]} -> ${esperado}`);
+  }
 }
 
 console.log(`carrera.mjs: ${pasos} comprobaciones OK`);
