@@ -38,7 +38,7 @@ export default {
   senales: [
     { s: 4238, lado: -1, d: 6.8, tipo: 'vel30', altura: 1.8 },
     { s: 4284, lado: -1, d: 6.5, tipo: 'curvaCerradaDer', altura: 1.8 },
-    { s: 4311, lado: -1, d: 4, tipo: 'pare', altura: 1.8 },
+    { s: 4311, lado: -1, d: 6, tipo: 'pare', altura: 1.8 },
     { s: 4392, lado: -1, d: 7, tipo: 'resalto', altura: 2.0 },
     { s: 4440, lado: 1, d: 6.5, tipo: 'curvaCerradaDer' },
     { s: 4628, lado: -1, d: 6.6, tipo: 'escolar', ancho: 1.1, alto: 1.1, altura: 1.8 },
@@ -54,7 +54,10 @@ export default {
   // Chevrones: izquierda con curva a la derecha (4262-4298); derecha con curva a la izquierda (4204-4228, 4448-4468, 4808-4832)
   chevrones: [
     { desde: 4204, hasta: 4228, cada: 12, lado: -1, d: 6.3, dir: 1 },
-    { desde: 4262, hasta: 4298, cada: 12, lado: 1, d: 6, dir: -1 },
+    { desde: 4262, hasta: 4262, cada: 12, lado: 1, d: 5.8, dir: -1 },
+    { desde: 4274, hasta: 4274, cada: 12, lado: 1, d: 5.8, dir: -1 },
+    { desde: 4286, hasta: 4286, cada: 12, lado: 1, d: 8, dir: -1 },
+    { desde: 4298, hasta: 4298, cada: 12, lado: 1, d: 10.8, dir: -1 },
     { desde: 4448, hasta: 4468, cada: 10, lado: -1, d: 6, dir: 1 },
     { desde: 4808, hasta: 4832, cada: 12, lado: -1, d: 6.2, dir: 1 }
   ],
@@ -65,7 +68,7 @@ export default {
     { s: 4240, lado: 1, d: 8, tipo: 'madera' },
     { s: 4268, lado: 1, d: 8, tipo: 'madera' },
     { s: 4300, lado: 1, d: 12, tipo: 'madera' },
-    { s: 4346, lado: 1, d: 7.5, tipo: 'metal' },
+    { s: 4345.56, lado: 1, d: 23.02, tipo: 'metal' },
     { s: 4511, lado: 1, d: 7, tipo: 'metal' },
     { s: 4520, lado: 1, d: 8, tipo: 'madera' },
     { s: 4702, lado: 1, d: 7.5, tipo: 'madera' }
@@ -80,7 +83,7 @@ export default {
   edificios: [
     { s: 4206, lado: 1, d: 13, ancho: 6, fondo: 5, alto: 3.2, tipo: 'casa', base: 'via', colorTecho: 0xa34b3a, pared: 0xd9cfb8 },
     { s: 4236, lado: 1, d: 14, ancho: 6, fondo: 5, alto: 3.2, tipo: 'casa', base: 'via', techo: 'unAgua', colorTecho: 0x8a9099, pared: 0xcfc6b0 },
-    { s: 4336, lado: 1, d: 14, ancho: 12, fondo: 6, alto: 3.4, tipo: 'local', techo: 'plano', colorTecho: 0xa3462f, pared: 0xf0ede4 },
+    { s: 4323.66, lado: 1, d: 13.81, ancho: 18, fondo: 16, alto: 3.4, tipo: 'local', techo: 'plano', gira: -40.26, colorTecho: 0xa3462f, pared: 0xf0ede4 },
     { s: 4364, lado: -1, d: 10, ancho: 14, fondo: 6, alto: 3.4, tipo: 'local', techo: 'plano', colorTecho: 0xbfb8a6, pared: 0xf0ede4 },
     { s: 4388, lado: -1, d: 10, ancho: 12, fondo: 6, alto: 3.4, tipo: 'local', techo: 'plano', colorTecho: 0xbfb8a6, pared: 0xf0ede4 },
     { s: 4408, lado: -1, d: 9.5, ancho: 14, fondo: 6, alto: 3.4, tipo: 'local', techo: 'plano', colorTecho: 0x2f8f4e, pared: 0xc8382f },
@@ -90,7 +93,7 @@ export default {
 
   // Mobiliario: moto parqueada y baranda de mirador a la izquierda (4356-4420); malla de la casa (4500-4565)
   objetos: [
-    { s: 4346, lado: 1, d: 7, tipo: 'motoParqueada' },
+    { s: 4314.78, lado: 1, d: 15.62, tipo: 'motoParqueada' },
     { desde: 4356, hasta: 4420, lado: 1, d: 9.5, tipo: 'baranda' },
     { desde: 4500, hasta: 4565, lado: 1, d: 10, tipo: 'malla' }
   ],
