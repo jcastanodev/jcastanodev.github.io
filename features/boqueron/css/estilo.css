@@ -164,7 +164,7 @@ dialog.signo h2{font-size:50px;font-style:italic;font-weight:800;line-height:.95
 .streamSenal{flex:none;width:11px;height:11px;border-radius:50%;background:var(--ambar);box-shadow:0 0 0 3px #ffc92855}
 .streamEstadoCaja[data-estado="conectado"] .streamSenal{background:#83ffab;box-shadow:0 0 0 3px #83ffab44}.streamEstadoCaja[data-estado="error"] .streamSenal{background:#ff9f87;box-shadow:0 0 0 3px #ff9f8744}
 #stEstado{font:700 24px/1 var(--titulo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.streamOps{display:flex;gap:9px;flex:none}.streamOps button{font-size:16px;min-height:34px;padding:3px 13px}
+.streamOps{display:flex;gap:9px;margin:9px 0 0 3px}.streamOps button{font-size:16px;min-height:34px;padding:3px 13px}
 .streamDetalle{margin:1px 0 5px;font-size:14px;line-height:1.25;color:#d9d8d2;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.streamDetalle:empty,.streamDetalle[hidden]{display:none}
 .streamSin{margin:6px 0 2px;padding:7px 9px;background:#ffffff12;color:var(--ambar);font:700 23px/1.05 var(--titulo);text-align:center}
 .streamErrorCaja{margin:5px 0 6px;padding:8px 9px;background:#ff4a1c26}.streamErrorCaja p{margin:0 0 6px;color:#fff1df;font-size:15px;line-height:1.3}.streamErrorCaja button{width:100%;font-size:18px;min-height:38px;padding:4px 10px}
@@ -172,12 +172,35 @@ dialog.signo h2{font-size:50px;font-style:italic;font-weight:800;line-height:.95
 .streamTabla th{font:600 13px/1.1 Barlow,sans-serif;color:var(--gris);text-align:left;padding:2px 4px 4px}.streamTabla th:first-child{width:26px}.streamTabla th:last-child{width:64px;text-align:right}
 .streamTabla td{padding:3px 4px;border-top:1px solid var(--linea);font-size:16px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .streamTabla td:first-child{color:#ff6a3d;font:italic 800 19px/1 var(--titulo);width:26px}.streamTabla td:last-child{text-align:right;font:700 19px/1 var(--titulo);font-variant-numeric:tabular-nums;width:64px}.streamTabla tr:first-child td{font-weight:600}
-.streamCupo,.streamCola,.streamInter{margin:4px 0 0;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.streamCupo{font:600 17px/1.2 var(--titulo);margin-top:5px}
+.streamCupo,.streamCola{margin:4px 0 0;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.streamCupo{font:600 17px/1.2 var(--titulo);margin-top:5px}
 .streamAyuda{margin:7px 0 0;font:600 16px/1.2 var(--titulo);color:var(--ambar)}
-.modoStream .hudIzq,.modoStream .tacometro,.modoStream .tac,.modoStream .estiloCaja{display:none!important}.limpio .streamOps,.limpio .streamDetalle,.modoStream.limpio #horas{display:none}
-@media (orientation:portrait){#streamHud{width:min(580px,calc(100vw - 220px))}.streamPanel{padding:14px 17px 12px}#stEstado{font-size:28px}.streamTabla td{font-size:19px;padding:4px 5px}.streamTabla td:first-child{font-size:21px;width:30px}.streamTabla td:last-child{font-size:22px;width:74px}.streamTabla th:last-child{width:74px}.streamCupo{font-size:20px}.streamCola,.streamInter{font-size:16px}.streamAyuda{font-size:19px}.streamDetalle{font-size:15px}.streamSin{font-size:27px}}
-@media (orientation:portrait) and (min-width:900px){#streamHud{width:700px}#stEstado{font-size:40px}.streamTabla th{font-size:18px}.streamTabla td{font-size:31px;padding:6px}.streamTabla td:first-child{font-size:33px;width:46px}.streamTabla td:last-child{font-size:34px;width:120px}.streamTabla th:first-child{width:46px}.streamTabla th:last-child{width:120px}.streamCupo{font-size:31px}.streamCola,.streamInter{font-size:25px}.streamAyuda{font-size:30px}.streamDetalle{font-size:22px}.streamOps button{font-size:22px}}
-@media (max-width:600px){#streamHud{top:calc(max(10px,env(safe-area-inset-top)) + 112px);width:calc(100vw - 24px)}}
+.modoStream .hudIzq,.modoStream .tacometro,.modoStream .tac,.modoStream .estiloCaja{display:none!important}.modoStream.limpio .streamPanel,.modoStream.limpio .streamOps,.modoStream.limpio #horas,.modoStream.limpio #mapa{display:none}
+@media (orientation:portrait){#streamHud{width:min(580px,calc(100vw - 220px))}.streamPanel{padding:14px 17px 12px}#stEstado{font-size:28px}.streamTabla td{font-size:19px;padding:4px 5px}.streamTabla td:first-child{font-size:21px;width:30px}.streamTabla td:last-child{font-size:22px;width:74px}.streamTabla th:last-child{width:74px}.streamCupo{font-size:20px}.streamCola{font-size:16px}.streamAyuda{font-size:19px}.streamDetalle{font-size:15px}.streamSin{font-size:27px}}
+@media (orientation:portrait) and (min-width:900px){#streamHud{width:700px}#stEstado{font-size:40px}.streamTabla th{font-size:18px}.streamTabla td{font-size:31px;padding:6px}.streamTabla td:first-child{font-size:33px;width:46px}.streamTabla td:last-child{font-size:34px;width:120px}.streamTabla th:first-child{width:46px}.streamTabla th:last-child{width:120px}.streamCupo{font-size:31px}.streamCola{font-size:25px}.streamAyuda{font-size:30px}.streamDetalle{font-size:22px}.streamOps button{font-size:22px}}
+#stCorto{display:none;font:600 17px/1.2 var(--titulo);white-space:nowrap;font-variant-numeric:tabular-nums}
+.streamCaida{display:none;margin:0 0 6px;padding:6px 11px;background:#0d0f13e8;border-left:4px solid var(--ambar);font-size:14px;line-height:1.3}.limpio .streamCaida:not(:empty){display:block}
+.streamEventos{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:5px;justify-items:start}.limpio .streamEventos{margin-top:0}
+.streamEventos li{--c:#fbfaf3;display:flex;align-items:center;gap:10px;max-width:100%;padding:5px 11px 5px 10px;background:#0d0f13d9;border-left:5px solid var(--c);font-size:16px;line-height:1.25;animation:eventoEntra .22s ease-out}
+.streamEventos li>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.streamEventos strong{flex:none;font:italic 800 23px/1 var(--titulo);color:var(--c);font-variant-numeric:tabular-nums}.streamEventos strong:empty{display:none}
+.streamEventos li[data-tipo=tap]{--c:#83ffab}.streamEventos li[data-tipo=regalo]{--c:#ff6a3d}.streamEventos li[data-tipo=entra]{--c:#7fa6ff}
+@keyframes eventoEntra{from{opacity:0;transform:translateX(-14px)}}
+.genteCab{display:flex;align-items:baseline;justify-content:space-between;margin-top:14px}.genteCab h3{margin:0;font:700 24px/1.1 var(--titulo)}.genteCab span{color:var(--gris);font-size:15px}
+.gente{list-style:none;margin:8px 0 12px;padding:0;max-height:min(300px,38dvh);overflow-y:auto;overscroll-behavior:contain}.gente:empty{display:none}
+.gente li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 8px 6px 10px;border-top:1px solid var(--linea);border-left:5px solid var(--c)}.gente li>div{min-width:0}.gente b,.gente small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gente b{font-size:17px}.gente small{color:var(--gris);font-size:14px}.gente button{flex:none;font-size:16px;min-height:40px;padding:4px 14px}.gente .fuera>div{opacity:.6}#smQuietos{width:100%;font-size:17px;margin:0 0 12px}
+@media (orientation:portrait) and (min-width:900px){#stEventos,.limpio #stEventos{gap:10px}.streamEventos li{font-size:28px;padding:9px 18px;border-left-width:9px}.streamEventos strong{font-size:40px}}
+/* celular: tabla de tres puestos al lado del mapa, para dejar libre la vía */
+@media (orientation:portrait) and (max-width:899px),(max-height:480px){
+  .modoStream #mapa{width:140px;height:95px;right:12px}.modoStream #horas{top:calc(max(10px,env(safe-area-inset-top)) + 106px);right:12px}.modoStream #reloj{font-size:18px;padding:5px 12px}.modoStream #reloj small{margin:0;font-size:11.5px}
+  #streamHud{top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));width:calc(100vw - 20px)}
+  .streamPanel{width:min(290px,calc(100vw - 176px));padding:7px 10px 7px 9px;border-left-width:4px;background:#0d0f13cc;box-shadow:none}.streamCab{margin:0}
+  .streamEstadoCaja[data-estado=conectado] #stEstado,.streamCab:has([data-estado=conectado])+.streamDetalle,.streamTabla thead,.streamTabla tr:nth-child(n+4),.streamCupo,.streamCola,.streamAyuda,#stSinSub{display:none}
+  .streamEstadoCaja[data-estado=conectado] #stCorto{display:inline}#stEstado{font-size:19px}.streamDetalle{font-size:13px;margin:0}.streamSin{font-size:18px;padding:5px 6px}
+  .streamTabla td,.streamTabla td:last-child,.streamTabla td:first-child{font-size:16px;padding:2px 2px}.streamTabla td:first-child{width:20px}.streamTabla td:last-child{width:62px}
+  .streamOps{margin:7px 0 0 3px}.streamOps button{font-size:15px;min-height:36px;padding:3px 12px}
+  .streamEventos{margin-top:8px;gap:4px}.streamEventos li{font-size:15px;padding:4px 9px;max-width:min(330px,100%)}.streamEventos strong{font-size:20px}.streamEventos li:nth-child(n+4){display:none}
+  .gente{max-height:34dvh}
+}
+@media (orientation:portrait) and (max-width:899px){.limpio #streamHud{top:calc(max(10px,env(safe-area-inset-top)) + 84px)}} /* TikTok tapa el borde de arriba con su propia barra */
 #dStream .nota,#dStreamMenu .nota{margin:0 0 12px}#dStream a{color:var(--ambar)}#dStream input[type=password]{font-family:Barlow,system-ui,sans-serif;font-weight:500}
 .enlaceBoton{padding:0;min-height:0;color:var(--ambar);font:inherit;text-decoration:underline}.enlaceBoton::before{display:none}.enlaceBoton:focus-visible{outline:3px solid var(--ambar)}
 .streamError{color:#ffe0b8!important;font-weight:500}

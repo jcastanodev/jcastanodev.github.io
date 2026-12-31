@@ -12,8 +12,10 @@ const TIPO = {
 };
 const TIPOS = Object.keys(TIPO);
 const COLOR_XPULSE = new THREE.Color(0x5c6848);
-const ETIQ_ANCHO = 512, ETIQ_ALTO = 128;
-const TAM_ETIQUETA = .05;
+// La pastilla del nombre ocupa hasta TARJETA_MAX y el aviso del evento va a su derecha.
+const ETIQ_ANCHO = 832, ETIQ_ALTO = 128, TARJETA_MAX = 500;
+const TAM_ETIQUETA = .05, TAM_VERTICAL = .068, TAM_BAJA = .09; // celular en vertical y acostado
+export const COLOR_EVENTO = { entra: ['#2b6bff', '#fff'], comentario: ['#fbfaf3', '#10201a'], tap: ['#83ffab', '#10201a'], regalo: ['#ff4a1c', '#fff'] };
 const DIST_ETIQUETA = 90;
 const HISTERESIS_ETIQUETA = .02;
 const tipoDe = v => TIPO[v] ? v : 'xpulse';
@@ -305,7 +307,7 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
   const candidatosEtiqueta = [], aceptadasEtiqueta = [];
   const elegidos = [];
   const contadores = { kitsune: 0, kaze: 0, e36: 0, xpulse: 0 };
-  const porPrioridadEtiqueta = (a, b) => (b.prioFoco - a.prioFoco) || (a.prioDist - b.prioDist);
+  const porPrioridadEtiqueta = (a, b) => (b.prioFoco - a.prioFoco) || (a.prioDist - b.prioDist); // foco 2, evento 1
   const porClaveModelo = (a, b) => a.clave - b.clave;
 
   function resolverFabrica(id) {
@@ -473,7 +475,7 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
       dist: 0, visto: 0, corredor: null, modelo: null, completo: false, clave: 0,
       nombre: null, puesto: null, color: 0xffffff, vehiculo: 'xpulse',
       foto: null, fotoCargada: false, fotoImg: null, fotoToken: 0,
-      foco: false, s: 0, d: 0, a: 0, v: 0, inc: 0, giro: 0, turbo: 0,
+      foco: false, evento: null, s: 0, d: 0, a: 0, v: 0, inc: 0, giro: 0, turbo: 0,
       lienzo, ctx, textura, material, sprite, firma: null, vivo: true,
       anchoPx: 256, altoEtiqueta: 0, anchoEtiqueta: 0,
       etiquetaVisible: false, prioFoco: 0, prioDist: 0,
@@ -518,7 +520,7 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
     const foco = e.foco;
     const nombre = nombreVisible(e.nombre);
     const avatarListo = !!(e.fotoCargada && e.fotoImg);
-    const firma = `${e.puesto}\u0000${e.nombre ?? ''}\u0000${foco ? 1 : 0}\u0000${avatarListo ? 1 : 0}\u0000${e.color}`;
+    const firma = `${e.puesto}\u0000${e.nombre ?? ''}\u0000${foco ? 1 : 0}\u0000${avatarListo ? 1 : 0}\u0000${e.color}\u0000${e.evento ? e.evento.tipo + e.evento.corto : ''}`;
     if (firma === e.firma) return;
     e.firma = firma;
 
@@ -528,11 +530,11 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
     const textoPuesto = `${e.puesto}.`;
     const anchoPuesto = ctx.measureText(textoPuesto).width;
     const xNombre = x0 + anchoPuesto + 10;
-    const maxNombre = Math.max(24, ETIQ_ANCHO - 22 - xNombre);
+    const maxNombre = Math.max(24, TARJETA_MAX - 22 - xNombre);
     ctx.font = '600 42px "Barlow Condensed","Arial Narrow",sans-serif';
     const nombreCorto = recortarTexto(ctx, nombre, maxNombre);
     const anchoNombre = ctx.measureText(nombreCorto).width;
-    const anchoPx = clamp(Math.round(xNombre + anchoNombre + 22), 160, ETIQ_ANCHO);
+    const anchoPx = clamp(Math.round(xNombre + anchoNombre + 22), 160, TARJETA_MAX);
     e.anchoPx = anchoPx;
 
     ctx.clearRect(0, 0, ETIQ_ANCHO, ETIQ_ALTO);
@@ -597,8 +599,17 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
     ctx.font = '600 42px "Barlow Condensed","Arial Narrow",sans-serif';
     ctx.fillStyle = foco ? '#10201a' : '#fbfaf3';
     ctx.fillText(nombreCorto, xNombre, y);
-    // la textura solo muestrea la parte izquierda del lienzo ocupada por la pastilla
-    e.textura.repeat.set(anchoPx / ETIQ_ANCHO, 1);
+    if (e.evento) { // qué acaba de hacer y cuántos puntos ganó
+      const [fondo, tinta] = COLOR_EVENTO[e.evento.tipo] || COLOR_EVENTO.comentario, x = anchoPx + 6;
+      ctx.font = '700 50px "Barlow Condensed","Arial Narrow",sans-serif';
+      const texto = recortarTexto(ctx, e.evento.corto, ETIQ_ANCHO - x - 52), w = Math.round(ctx.measureText(texto).width) + 44;
+      caminoRedondeado(ctx, x, 14, w, ETIQ_ALTO - 28, 22);
+      ctx.fillStyle = fondo; ctx.fill();
+      ctx.fillStyle = tinta; ctx.fillText(texto, x + 22, y);
+      e.anchoPx = x + w + 4;
+    }
+    // la textura solo muestrea la parte izquierda del lienzo, la que está pintada
+    e.textura.repeat.set(e.anchoPx / ETIQ_ANCHO, 1);
     e.textura.offset.set(0, 0);
     e.textura.updateMatrix();
     e.textura.needsUpdate = true;
@@ -623,12 +634,14 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
     e.fotoImg = null;
   }
 
-  function cuadro(pista, dt, camara, idFoco) {
+  /** `eventos`: Map de id a { tipo, corto } con lo que se muestra junto al nombre. */
+  function cuadro(pista, dt, camara, idFoco, eventos = null) {
     const lista = Array.isArray(pista) ? pista : [];
     const dtSeguro = num(dt);
     if (camara && camara.position) camaraPos.copy(camara.position); else camaraPos.set(0, 0, 0);
     const focoId = idFoco == null ? null : String(idFoco);
     let focoEntrada = null;
+    const tam = camara && camara.aspect < 1 ? TAM_VERTICAL : innerHeight <= 480 ? TAM_BAJA : TAM_ETIQUETA;
     generacion++;
     candidatosEtiqueta.length = 0;
 
@@ -665,9 +678,10 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
       const esFoco = focoId !== null && id === focoId;
       if (esFoco) focoEntrada = e;
       e.foco = esFoco;
+      e.evento = eventos ? eventos.get(id) || null : null;
 
       pintarEtiqueta(e);
-      const alto = clamp(e.dist * TAM_ETIQUETA, 5 * TAM_ETIQUETA, 60 * TAM_ETIQUETA);
+      const alto = clamp(e.dist * tam, 5 * tam, 60 * tam);
       e.altoEtiqueta = alto;
       e.anchoEtiqueta = alto * (e.anchoPx / ETIQ_ALTO);
       const sprite = e.sprite;
@@ -699,7 +713,7 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
         : (Number.isFinite(camara.aspect) ? camara.aspect : 1);
       for (let i = 0; i < candidatosEtiqueta.length; i++) {
         const e = candidatosEtiqueta[i];
-        e.prioFoco = e.foco ? 1 : 0;
+        e.prioFoco = e.foco ? 2 : e.evento ? 1 : 0;
         e.prioDist = e.dist * (e.etiquetaVisible ? .8 : 1);
       }
       candidatosEtiqueta.sort(porPrioridadEtiqueta);

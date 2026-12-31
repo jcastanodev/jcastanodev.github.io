@@ -75,8 +75,8 @@
         <div class="streamEstadoCaja" id="stEstadoCaja" data-estado="conectando">
           <span class="streamSenal" aria-hidden="true"></span>
           <span id="stEstado" role="status">Conectando</span>
+          <span id="stCorto"></span>
         </div>
-        <span class="streamOps"><button type="button" id="stMenu">Menú</button><button type="button" id="stOcultar">Ocultar</button></span>
       </div>
       <p id="stEstadoDetalle" class="streamDetalle"></p>
       <div id="stErrorCaja" class="streamErrorCaja" hidden>
@@ -92,10 +92,12 @@
         </table>
         <p id="stCupo" class="streamCupo"></p>
         <p id="stCola" class="streamCola"></p>
-        <p id="stInter" class="streamInter"></p>
       </div>
       <p class="streamAyuda">Comenta, dale tap o regala para avanzar</p>
     </section>
+    <div class="streamOps"><button type="button" id="stMenu">Menú</button><button type="button" id="stOcultar">Ocultar</button></div>
+    <p id="stCaida" class="streamCaida" role="status"></p>
+    <ol id="stEventos" class="streamEventos" aria-label="Eventos del live"></ol>
   </div>
   <div class="hudIzq">
     <div class="crono num"><span id="t">0:00.0</span><div id="delta" class="delta"></div><small id="mejor"></small></div>
@@ -204,7 +206,14 @@
   <label class="sel" for="smLimite">Límite de corredores
     <input id="smLimite" type="number" min="1" max="100" step="1" inputmode="numeric">
   </label>
-  <p class="nota">Un número alto pide un PC más potente. El cambio se aplica al instante; quien sale pasa a la cola y conserva sus puntos.</p>
+  <div class="genteCab"><h3>Corredores</h3><span id="smCuenta"></span></div>
+  <p id="smVacio" class="nota">Todavía no hay nadie.</p>
+  <ul id="smGente" class="gente"></ul>
+  <button id="smQuietos" class="sec" type="button" hidden></button>
+  <label class="sel" for="smRetencion">Guardar los puntos de quien sale
+    <select id="smRetencion"><option value="5">5 minutos</option><option value="10">10 minutos</option><option value="30">30 minutos</option><option value="60">1 hora</option></select>
+  </label>
+  <p class="nota">Si vuelve antes, recupera sus puntos y su vehículo. Después se borran.</p>
   <p id="smAviso" class="nota" role="status" aria-live="polite"></p>
   <div class="botonesMenuStream">
     <button id="smSeguir" class="pri" type="button" autofocus>Seguir</button>

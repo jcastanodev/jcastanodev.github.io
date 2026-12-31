@@ -13,6 +13,10 @@ const PREFIJO_HISTORIAL = 'boqueron-stream-historial-';
 const INICIO_STREAM = 34;
 const CADA_GUARDADO = 5;
 const CADA_UI = .25;
+const RETENCION_MIN = 10; // minutos que se guardan los puntos de quien sale
+const QUIETO_MIN = 5;
+const MAX_AVISOS = 4;
+const DURA_AVISO = 7000, DURA_REGALO = 11000;
 const NOMBRES_DEMO = [
   'Ana', 'Beto', 'Carla', 'Dani', 'Elena', 'Fer', 'Gabi', 'Hugo',
   'Iris', 'Juan', 'Karla', 'Luis', 'Majo', 'Nico', 'Oli', 'Paco',
@@ -71,9 +75,10 @@ export function crearStream(deps) {
     stEstadoDetalle: $id('stEstadoDetalle'), stErrorCaja: $id('stErrorCaja'), stErrorTexto: $id('stErrorTexto'),
     stConfig: $id('stConfig'), stSin: $id('stSin'), stSinSub: $id('stSinSub'),
     stCajaTabla: $id('stCajaTabla'), stFilas: $id('stFilas'), stCupo: $id('stCupo'),
-    stCola: $id('stCola'), stInter: $id('stInter'), stMenu: $id('stMenu'), stOcultar: $id('stOcultar'),
+    stCola: $id('stCola'), stCorto: $id('stCorto'), stEventos: $id('stEventos'), stCaida: $id('stCaida'), stMenu: $id('stMenu'), stOcultar: $id('stOcultar'),
     dStreamMenu: $id('dStreamMenu'), smCanal: $id('smCanal'), smLimite: $id('smLimite'),
     smAviso: $id('smAviso'), smSeguir: $id('smSeguir'), smNueva: $id('smNueva'), smSalir: $id('smSalir'),
+    smGente: $id('smGente'), smVacio: $id('smVacio'), smQuietos: $id('smQuietos'), smRetencion: $id('smRetencion'), smCuenta: $id('smCuenta'),
   };
   const filas = [];
   for (let i = 0; i < 5; i++) {
@@ -91,7 +96,8 @@ export function crearStream(deps) {
   let inicioActual = INICIO_STREAM;
   let focoId = null, focoCorredor = null, focoToma = 'persecucion', corteCam = true, estadoCamIniciada = false;
   let estadoConexion = { estado: 'conectando', texto: 'Conectando…' };
-  let ultimaInteraccionTxt = '';
+  const avisos = [], porId = new Map(); // lo que se ve en la lista de eventos y junto a cada nombre
+  const filasGente = new Map(); let tGente = 0;
   let mallasVeh = null, traficoVisible = null, metaAnterior = null;
   let tUI = 0, dirty = false, tGuardado = 0, tLimite = 0;
   let relleno = null;
@@ -118,34 +124,67 @@ export function crearStream(deps) {
 
   function marcaUI() { dirty = true; }
 
-  function recuerdaInteraccion(ev) {
-    if (!ev || !ev.tipo) return;
-    const nombre = typeof ev.nombre === 'string' && ev.nombre.trim() ? ev.nombre.trim() : (ev.id || 'Alguien');
-    if (ev.tipo === 'entra') ultimaInteraccionTxt = `${nombre} entró al live`;
-    else if (ev.tipo === 'comentario') ultimaInteraccionTxt = ev.texto ? `${nombre} comentó: ${ev.texto}` : `${nombre} comentó`;
-    else if (ev.tipo === 'tap') {
-      const n = Number.isFinite(ev.cantidad) ? ev.cantidad : 1;
-      ultimaInteraccionTxt = `${nombre} dio ${n} tap${n === 1 ? '' : 's'}`;
-    } else if (ev.tipo === 'regalo') {
-      const regalo = ev.regalo || 'un regalo';
-      const d = Number.isFinite(ev.diamantes) ? ev.diamantes : 0;
-      ultimaInteraccionTxt = `${nombre} regaló ${regalo} · ${d} diamante${d === 1 ? '' : 's'}`;
-    }
+  const cifra = n => Number(n || 0).toLocaleString('es-CO');
+  const retencionMin = () => { const n = Number(leerConfig().retencion); return [5, 10, 30, 60].includes(n) ? n : RETENCION_MIN; };
+
+  /** Textos de un evento: `largo` para la lista y `corto` para la tarjeta del corredor. null si no hay nada que contar. */
+  function describe(ev, r, suma, cantidad) {
+    const gana = suma ? `+${cifra(suma)}` : '';
+    if (ev.tipo === 'comentario') return { largo: ev.texto ? `comentó: ${ev.texto}` : 'comentó', corto: `${gana} comentó`, gana };
+    if (ev.tipo === 'tap') { const n = `${cifra(cantidad)} tap${cantidad === 1 ? '' : 's'}`; return { largo: `dio ${n}`, corto: cantidad === suma ? `+${n}` : `${gana} taps`, gana }; }
+    if (ev.tipo === 'regalo') { const q = ev.regalo || 'un regalo'; return { largo: `regaló ${q}${cantidad > 1 ? ` ×${cifra(cantidad)}` : ''}`, corto: `${gana} ${q}`.trim(), gana }; }
+    if (ev.tipo !== 'entra' || !r.llega) return null; // ya estaba: TikTok repite las entradas
+    if (r.llega === 'vuelve') return { largo: `volvió con ${cifra(r.total)} punto${r.total === 1 ? '' : 's'}`, corto: 'volvió', gana: '' };
+    return { largo: r.enCola ? 'entró a la cola' : 'entró a la carrera', corto: 'entró', gana: '' };
   }
+
+  function avisaEvento(ev, r, ahora) {
+    // Los taps llegan en ráfagas: lo mismo de la misma persona se suma en un solo aviso.
+    let a = avisos.find(x => x.id === ev.id && x.tipo === ev.tipo && (ev.tipo !== 'regalo' || x.regalo === ev.regalo));
+    const suma = (a ? a.suma : 0) + r.puntos, cantidad = (a ? a.cantidad : 0) + (ev.cantidad || 1);
+    const d = describe(ev, r, suma, cantidad);
+    if (!d) return;
+    if (a) { avisos.splice(avisos.indexOf(a), 1); }
+    else {
+      const li = document.createElement('li'), texto = document.createElement('span'), nombre = document.createElement('b'), que = document.createElement('span'), puntos = document.createElement('strong');
+      li.dataset.tipo = ev.tipo; texto.append(nombre, ' ', que); li.append(texto, puntos);
+      a = { id: ev.id, tipo: ev.tipo, regalo: ev.regalo, li, nombre, que, puntos };
+    }
+    Object.assign(a, { suma, cantidad, corto: d.corto, hasta: ahora + (ev.tipo === 'regalo' ? DURA_REGALO : DURA_AVISO) });
+    a.nombre.textContent = ev.nombre || ev.id;
+    a.que.textContent = d.largo + (r.enCola && ev.tipo !== 'entra' ? ' (en cola)' : '');
+    a.puntos.textContent = d.gana;
+    avisos.push(a);
+    ui.stEventos.prepend(a.li); // el más nuevo arriba
+    porId.set(ev.id, a);
+    while (avisos.length > MAX_AVISOS) { const k = avisos.findIndex(x => x.tipo !== 'regalo'); avisos.splice(k < 0 || k === avisos.length - 1 ? 0 : k, 1)[0].li.remove(); }
+  }
+
+  function venceAvisos(ahora) {
+    for (let i = avisos.length - 1; i >= 0; i--) if (ahora >= avisos[i].hasta) avisos.splice(i, 1)[0].li.remove();
+    for (const [id, a] of porId) if (ahora >= a.hasta) porId.delete(id);
+  }
+
+  function limpiaEventos() { avisos.length = 0; porId.clear(); ui.stEventos.textContent = ''; }
 
   function procesarEvento(ev, ahora, precarga = false) {
     if (!ev || !carrera) return;
-    carrera.evento(ev, ahora);
-    if (!precarga && (ev.tipo === 'entra' || ev.tipo === 'comentario' || ev.tipo === 'tap' || ev.tipo === 'regalo')) {
-      director.interaccion(ev.id, ev.tipo, ahora);
+    if (ev.tipo === 'espectadores') {
+      for (const u of ev.presentes || []) procesarEvento({ tipo: 'entra', lista: true, ...u }, ahora);
+      return;
     }
-    if (ev.tipo !== 'espectadores') recuerdaInteraccion(ev);
+    const r = carrera.evento(ev, ahora);
+    if (!precarga) {
+      if (!ev.lista) director.interaccion(ev.id, ev.tipo, ahora);
+      if (r.llega === 'vuelve') r.total = carrera.gente(ahora).find(p => p.id === ev.id)?.puntos || 0;
+      avisaEvento(ev, r, ahora);
+    }
     marcaUI();
   }
 
   function guardarHistorial() {
     if (!carrera || !canalHistorial || fuenteActual === 'simulador') return;
-    try { escribeLocal(PREFIJO_HISTORIAL + encodeURIComponent(canalHistorial), JSON.stringify(carrera.exporta())); } catch { /* nada */ }
+    try { escribeLocal(PREFIJO_HISTORIAL + encodeURIComponent(canalHistorial), JSON.stringify(carrera.exporta(Date.now()))); } catch { /* nada */ }
   }
 
   function pintaUI() {
@@ -181,6 +220,8 @@ export function crearStream(deps) {
       ui.stErrorCaja.hidden = true;
     }
 
+    ui.stCorto.textContent = `${pista.length}/${limiteActual}` + (cola.length ? ` · ${cola.length} en cola` : ' en pista');
+    ui.stCaida.textContent = est === 'conectado' ? '' : detalle || etiqueta;
     ui.stSin.hidden = !vacia;
     ui.stSinSub.hidden = !vacia;
     ui.stCajaTabla.hidden = vacia;
@@ -192,15 +233,14 @@ export function crearStream(deps) {
         if (!c) continue;
         fila.tdN.textContent = String(i + 1);
         fila.tdNombre.textContent = c.nombre || c.id || '?';
-        fila.tdPts.textContent = String(Number.isFinite(c.puntos) ? c.puntos : 0);
+        fila.tdPts.textContent = cifra(c.puntos);
       }
       ui.stCupo.textContent = `${pista.length} / ${limiteActual} corredores` + (cola.length ? ` · ${cola.length} en cola` : '');
       if (!cola.length) ui.stCola.textContent = 'En cola: nadie';
       else {
-        const primeros = cola.slice(0, 3).map(x => `${x.nombre || x.id} (${x.puntos})`).join(', ');
+        const primeros = cola.slice(0, 3).map(x => `${x.nombre || x.id} (${cifra(x.puntos)})`).join(', ');
         ui.stCola.textContent = `Próximos en cola: ${primeros}${cola.length > 3 ? ` +${cola.length - 3} más` : ''}`;
       }
-      ui.stInter.textContent = `Última: ${ultimaInteraccionTxt || 'esperando interacciones…'}`;
     }
   }
 
@@ -300,11 +340,48 @@ export function crearStream(deps) {
     ui.smCanal.textContent = `Canal: ${canalTxt}`;
     ui.smLimite.value = String(limiteActual);
     ui.smAviso.textContent = '';
+    ui.smRetencion.value = String(retencionMin());
+    filasGente.clear(); ui.smGente.textContent = '';
+    pintaGente();
+    clearInterval(tGente); tGente = setInterval(pintaGente, 1000);
     if (!ui.dStreamMenu.open) ui.dStreamMenu.showModal();
     ui.smSeguir.focus();
   }
 
+  const hace = ms => { const s = Math.floor(ms / 1000); return s < 60 ? 'activo hace un momento' : `sin señales hace ${Math.floor(s / 60)} min`; };
+
+  /** Lista para sacar o devolver corredores. El orden queda fijo al abrir el menú, para no mover el botón bajo el dedo. */
+  function pintaGente() {
+    if (!carrera) return;
+    const lista = carrera.gente(performance.now()), vivos = new Set(lista.map(p => p.id)), orden = { pista: 0, cola: 1, fuera: 2 };
+    for (const [id, f] of filasGente) if (!vivos.has(id)) { f.li.remove(); filasGente.delete(id); }
+    lista.sort((a, b) => orden[a.lugar] - orden[b.lugar] || b.quieto - a.quieto);
+    for (const p of lista) {
+      let f = filasGente.get(p.id);
+      if (!f) {
+        const li = document.createElement('li'), datos = document.createElement('div'), nombre = document.createElement('b'), detalle = document.createElement('small'), boton = document.createElement('button');
+        boton.type = 'button'; datos.append(nombre, detalle); li.append(datos, boton); ui.smGente.append(li);
+        f = { li, nombre, detalle, boton, fuera: false };
+        boton.addEventListener('click', () => { const t = performance.now(); if (f.fuera) carrera?.devolver(p.id, t); else carrera?.sacar(p.id, t); marcaUI(); pintaGente(); });
+        filasGente.set(p.id, f);
+      }
+      f.fuera = p.lugar === 'fuera';
+      f.li.classList.toggle('fuera', f.fuera);
+      f.li.style.setProperty('--c', colorCss(p.color));
+      f.nombre.textContent = p.nombre || p.id;
+      f.detalle.textContent = `${cifra(p.puntos)} pts · ` + (f.fuera ? `se borra en ${Math.max(1, Math.ceil(p.vence / 60000))} min` : (p.lugar === 'cola' ? 'en cola · ' : '') + hace(p.quieto));
+      f.boton.textContent = f.fuera ? 'Devolver' : 'Sacar';
+      f.boton.setAttribute('aria-label', `${f.boton.textContent} a ${p.nombre || p.id}`);
+    }
+    const quietos = lista.filter(p => p.lugar !== 'fuera' && p.quieto >= QUIETO_MIN * 60000).length;
+    ui.smQuietos.hidden = !quietos;
+    ui.smQuietos.textContent = quietos === 1 ? `Sacar al que lleva ${QUIETO_MIN} min quieto` : `Sacar a los ${quietos} que llevan ${QUIETO_MIN} min quietos`;
+    ui.smVacio.hidden = lista.length > 0;
+    ui.smCuenta.textContent = `${lista.filter(p => p.lugar === 'pista').length} en pista`;
+  }
+
   function cierraMenu() {
+    clearInterval(tGente); tGente = 0;
     if (tLimite) {
       clearTimeout(tLimite); tLimite = 0;
       if (activo) cambiarLimiteEnVivo(ui.smLimite.value);
@@ -346,6 +423,7 @@ export function crearStream(deps) {
       limite: limiteActual, largo: deps.LARGO, inicio: inicioActual,
       velocidad: creaVelocidad(), curva: s => deps.via(s).k,
       azar: Math.random, historial,
+      retencion: retencionMin() * 60000, ahora: performance.now(), fecha: Date.now(),
     });
     director = crearDirector({ azar: Math.random });
     tomas = crearTomas({
@@ -377,7 +455,7 @@ export function crearStream(deps) {
       return par;
     });
     estadoConexion = { estado: 'conectando', texto: 'Conectando…' };
-    ultimaInteraccionTxt = '';
+    limpiaEventos();
     focoId = null; focoCorredor = null; focoToma = 'persecucion';
     corteCam = true; estadoCamIniciada = false;
     tUI = 0; dirty = false; tGuardado = 0;
@@ -445,6 +523,7 @@ export function crearStream(deps) {
     try { deps.cam.fov = 62; deps.cam.updateProjectionMatrix(); } catch { /* nada */ }
     if (ui.streamHud) ui.streamHud.hidden = true;
     document.body.classList.remove('modoStream');
+    limpiaEventos();
     carrera = null; director = null;
     focoId = null; focoCorredor = null; focoToma = 'persecucion';
     corteCam = true; estadoCamIniciada = false;
@@ -464,7 +543,8 @@ export function crearStream(deps) {
       focoId = null;
     }
     focoCorredor = focoId == null ? null : (carrera.pista.find(c => c.id === focoId) || null);
-    corredores.cuadro(carrera.pista, dt, deps.cam, focoId);
+    venceAvisos(ahora);
+    corredores.cuadro(carrera.pista, dt, deps.cam, focoId, porId);
     const veh = deps.getVeh();
     const f = focoCorredor;
     if (f) deps.coloca(veh.raiz, f.s, f.d, f.a);
@@ -619,11 +699,23 @@ export function crearStream(deps) {
     tLimite = setTimeout(() => { tLimite = 0; cambiarLimiteEnVivo(ui.smLimite.value); }, 300);
   });
   ui.smLimite.addEventListener('change', aplicaLimiteMenu);
+  ui.dStreamMenu.addEventListener('close', () => { clearInterval(tGente); tGente = 0; });
+  ui.smRetencion.addEventListener('change', () => {
+    const n = Number(ui.smRetencion.value), cfg = leerConfig();
+    cfg.retencion = n; escribeConfig(cfg);
+    if (carrera) { carrera.ponRetencion(n * 60000); pintaGente(); }
+  });
+  ui.smQuietos.addEventListener('click', () => {
+    if (!carrera) return;
+    const t = performance.now();
+    for (const p of carrera.gente(t)) if (p.lugar !== 'fuera' && p.quieto >= QUIETO_MIN * 60000) carrera.sacar(p.id, t);
+    marcaUI(); pintaGente();
+  });
   ui.smSeguir.addEventListener('click', () => cierraMenu());
   ui.smNueva.addEventListener('click', () => {
     if (!activo || !carrera) return;
     carrera.nuevaCarrera();
-    ultimaInteraccionTxt = '';
+    limpiaEventos();
     marcaUI();
     cierraMenu();
   });
@@ -644,6 +736,7 @@ export function crearStream(deps) {
     get foco() { return focoCorredor; },
     get focoId() { return focoId; },
     get toma() { return focoToma; },
+    evento(ev) { procesarEvento(ev, performance.now()); }, // para pruebas
     get fuente() { return fuenteActual; },
     get canal() { return canalActual; },
     get limite() { return limiteActual; },
