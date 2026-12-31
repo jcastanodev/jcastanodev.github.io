@@ -2,7 +2,7 @@
 // Cómo agregar una: sección "Versiones y notas" del README.
 export const VERSIONES = [
   {
-    version: '0.6.0', fecha: '2026-12-30T19:30:00-05:00', titulo: 'Modo stream',
+    version: '0.6.0', fecha: '2026-12-30T20:04:19-05:00', titulo: 'Modo stream',
     resumen: 'Tus espectadores de TikTok LIVE corren en Boquerón, y participar los hace avanzar.',
     cambios: [
       { texto: 'Modo stream: escribe el @ de tu canal y tu clave gratis de Euler Stream, y cada persona que entra al live recibe un vehículo con su nombre. La clave se guarda solo en tu navegador. También se conecta con Sala del Live en tu PC, sin clave.', capturas: [{ archivo: 'configurar.webp', alt: 'Ventana del modo stream con la fuente, el canal de TikTok, la clave de Euler, el número de corredores y los botones Empezar y Probar sin live' }] },
