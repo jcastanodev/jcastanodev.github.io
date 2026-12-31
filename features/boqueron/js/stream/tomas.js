@@ -94,7 +94,8 @@ export function crearTomas({ via, punto, suelo, TUNEL, LARGO, ANCHO = 4.3 }) {
       const adelante = 5 + cv * .12;
       ds = cs + adelante;
       dd = clamp(cd * .35, -2.2, 2.2);
-      dh = 1.7;
+      // Con alguien por delante, la cámara mira por encima de él.
+      dh = c.puesto > 1 ? 3.1 : 1.7;
       toffS = -1.4;
       th = 1;
     } else if (toma === 'lateral') {
