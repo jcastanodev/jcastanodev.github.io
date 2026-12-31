@@ -2,7 +2,7 @@
 // Cómo agregar una: sección "Versiones y notas" del README.
 export const VERSIONES = [
   {
-    version: '0.8.0', fecha: '2026-12-31T15:51:56-05:00', titulo: 'Viaja al fin del año',
+    version: '0.8.0', fecha: '2026-12-31T15:54:35-05:00', titulo: 'Viaja al fin del año',
     resumen: 'Un botón te lleva a las 11:59 p. m. del 31 de diciembre para ver el año nuevo desde el Alto de Boquerón: cuenta regresiva, drones, pólvora y reflectores sobre Pereira y Dosquebradas.',
     cambios: [
       { texto: 'Nuevo botón Viaja al fin del año, junto al reloj. El reloj salta a las 11:59 p. m. del 31 de diciembre y tu vehículo se parquea en el mirador del Alto de Boquerón, con las luces de Pereira y Dosquebradas abajo.', capturas: [{ archivo: 'boton.webp', alt: 'Portada con el botón dorado Viaja al fin del año debajo del reloj' }] },
