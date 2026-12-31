@@ -6,6 +6,7 @@ import { crearVueltas, avance } from './vueltas.js';
 import { VEHICULOS } from './garaje.js';
 import * as records from './records.js';
 import { abreCompartir } from './compartir.js';
+import { crearStream } from './stream/stream.js';
 import { TRAMOS, LAMPARAS, RESALTOS } from '../tramos/index.js';
 
 const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), sua = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
@@ -46,6 +47,7 @@ ponHora(); setInterval(() => { if (horaFija === null) ponHora(); }, 10000);
 
 // ---- estado
 const E = { modo: 'inicio', s: SALIDA, d: -1.8, v: 0, a: 0, giro: 0, inc: 0, t: 0, golpes: 0, cam: 0, sac: 0, vu: 0, parcial: 0, ultima: 0, valida: false, fre: false, vmax: 0, pausa: false };
+let stream = null;
 const correrChk = $('correr');
 correrChk.checked = almacen.lee('boqueron-sombra') !== '0';
 let rec = null, recVuelta = null, refSombra = null, refVuelta = null, muestras = null, idxMuestra = 0, fantasma = null;
@@ -87,11 +89,13 @@ function reinicia(auto) {
   V.yaw = V.pit = 0; V.zoom = 1; $('tF').textContent = 'Freno'; $('tG').textContent = 'Gas'; ponTrafico(); for (const v of TR) if (Math.abs(dist(v.s, s0)) < 45) v.s = vuelta(v.s + 90); $('inicio').hidden = true; $('hud').hidden = false; document.body.classList.add('jugando'); cargaRecord(); if (!auto) avisa(tramo().nombre); if (!tactil) avisa('Esc para pausar', 1200);
 }
 function cambiaTramo() {
+  if (E.modo === 'stream') return;
   const t = tramo();
   if (E.modo !== 'inicio') reinicia(E.modo === 'auto');
   else { vu = crearVueltas(t.s, LARGO); mundo.ponMeta(vu.meta); muestras = null; recVuelta = null; refVuelta = null; ocultaSombra(); cargaRecord(); }
 }
 function cambiaVehiculo(id) {
+  if (E.modo === 'stream') return;
   if (id === vehId && VEHICULOS.some(v => v.id === id)) return;
   const f = VEHICULOS.find(v => v.id === id) || VEHICULOS[0];
   vehId = f.id; almacen.pon('boqueron-vehiculo', vehId);
@@ -135,7 +139,7 @@ const T = {}; const M = { ArrowLeft: 'i', a: 'i', ArrowRight: 'd', d: 'd', Arrow
 const tecla = (e, on) => { const k = M[e.key] || M[e.key.toLowerCase()]; if (k) { T[k] = on; if (E.modo !== 'inicio') e.preventDefault(); } };
 addEventListener('keyup', e => tecla(e, false)); addEventListener('blur', () => { for (const k in T) T[k] = false; });
 addEventListener('keydown', e => {
-  if ($('dCompartir')?.open || $('dBorrar')?.open) return; // esos diálogos manejan sus propias teclas
+  if ($('dCompartir')?.open || $('dBorrar')?.open || $('dStream')?.open || $('dStreamMenu')?.open) return; // esos diálogos manejan sus propias teclas
   if (e.key === 'Escape') {
     if ($('dPausa').open) { e.preventDefault(); reanudar(); return; }
     if (!$('hPan').hidden) { e.preventDefault(); $('hPan').hidden = true; $('reloj').setAttribute('aria-expanded', 'false'); $('reloj').focus(); return; }
@@ -144,20 +148,21 @@ addEventListener('keydown', e => {
   }
   if (E.pausa) return;
   if (e.ctrlKey || e.metaKey || /INPUT|SELECT/.test(e.target.tagName)) return;
+  if (E.modo === 'stream') { if (!e.repeat && e.key.toLowerCase() === 'h') limpio(); return; }
   tecla(e, true);
   if (e.repeat || E.modo === 'inicio') return;
   const k = e.key.toLowerCase(); if (k === 'c') camara(); if (k === 'h') limpio(); if (k === 'r') reinicia();
 });
 for (const [id, k] of [['tI', 'i'], ['tD', 'd'], ['tG', 'g'], ['tF', 'f']]) { const b = $(id); b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); T[k] = true; }); for (const x of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(x, () => T[k] = false); }
 const CAMS = ['Persecución', 'Casco', 'Dron', 'Libre'], nomCam = i => i === 1 && vehId === 'e36' ? 'Cabina' : CAMS[i];
-const camara = () => { E.cam = (E.cam + 1) % 4; E.corte = true; V.yaw = V.pit = 0; V.zoom = 1; if (E.cam === 3) entraLibre(); $('tF').textContent = E.cam === 3 ? 'Atrás' : 'Freno'; $('tG').textContent = E.cam === 3 ? 'Avanza' : 'Gas'; avisa(nomCam(E.cam)); }; const limpio = () => { const l = document.body.classList.toggle('limpio'); if (l) avisa('Toca la pantalla para volver'); };
+const camara = () => { if (E.modo === 'stream') return; E.cam = (E.cam + 1) % 4; E.corte = true; V.yaw = V.pit = 0; V.zoom = 1; if (E.cam === 3) entraLibre(); $('tF').textContent = E.cam === 3 ? 'Atrás' : 'Freno'; $('tG').textContent = E.cam === 3 ? 'Avanza' : 'Gas'; avisa(nomCam(E.cam)); }; const limpio = () => { const l = document.body.classList.toggle('limpio'); if (l) avisa('Toca la pantalla para volver'); };
 // ---- mirar alrededor: mantener presionado y arrastrar. En la cámara Libre además se vuela y el juego queda en pausa.
 const V = { baseC: new THREE.Vector3(), yaw: 0, pit: 0, zoom: 1, id: null, x: 0, y: 0, mov: 0, t: 0, base: new THREE.Vector3(), hay: false, pos: new THREE.Vector3(), ry: 0, rp: 0 }, vista = $('vista');
 function entraLibre() { V.pos.copy(cam.position); const d = cam.getWorldDirection(new THREE.Vector3()); V.ry = Math.atan2(-d.x, -d.z); V.rp = Math.asin(clamp(d.y, -1, 1)); }
 vista.addEventListener('pointerdown', e => { if (V.id !== null) return; V.id = e.pointerId; V.x = e.clientX; V.y = e.clientY; V.mov = 0; try { vista.setPointerCapture(e.pointerId); } catch { } vista.style.cursor = 'grabbing'; });
-vista.addEventListener('pointermove', e => { if (e.pointerId !== V.id || E.modo === 'inicio') return; const dx = e.clientX - V.x, dy = e.clientY - V.y; V.x = e.clientX; V.y = e.clientY; V.mov += Math.abs(dx) + Math.abs(dy); const k = 3.4 / Math.max(500, innerHeight) * V.zoom; if (E.cam === 3) { V.ry += dx * k; V.rp = clamp(V.rp + dy * k, -1.5, 1.5); } else { V.yaw -= dx * k * 1.3; V.pit = clamp(V.pit - dy * k, -1.35, 1.35); } });
+vista.addEventListener('pointermove', e => { if (e.pointerId !== V.id || E.modo === 'inicio' || E.modo === 'stream') return; const dx = e.clientX - V.x, dy = e.clientY - V.y; V.x = e.clientX; V.y = e.clientY; V.mov += Math.abs(dx) + Math.abs(dy); const k = 3.4 / Math.max(500, innerHeight) * V.zoom; if (E.cam === 3) { V.ry += dx * k; V.rp = clamp(V.rp + dy * k, -1.5, 1.5); } else { V.yaw -= dx * k * 1.3; V.pit = clamp(V.pit - dy * k, -1.35, 1.35); } });
 for (const x of ['pointerup', 'pointercancel', 'lostpointercapture']) vista.addEventListener(x, e => { if (e.pointerId !== V.id) return; V.id = null; V.t = 0; vista.style.cursor = 'grab'; if (x === 'pointerup' && V.mov < 7) { document.body.classList.remove('limpio'); if (E.modo !== 'inicio') $('hPan').hidden = true; } });
-vista.addEventListener('wheel', e => { if (E.modo === 'inicio') return; e.preventDefault(); V.zoom = clamp(V.zoom * Math.exp(e.deltaY * .0012), .25, 1.35); }, { passive: false });
+vista.addEventListener('wheel', e => { if (E.modo === 'inicio' || E.modo === 'stream') return; e.preventDefault(); V.zoom = clamp(V.zoom * Math.exp(e.deltaY * .0012), .25, 1.35); }, { passive: false });
 vista.addEventListener('dblclick', () => { V.yaw = V.pit = 0; V.zoom = 1; });
 const eY = new THREE.Vector3(0, 1, 0), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3();
 function vuela(dt) { // Libre: flechas o WASD, Q baja, E sube, Shift acelera
@@ -169,7 +174,7 @@ function mira360(casco, dt) { // gira la cámara normal alrededor de la moto (o 
   if (Math.abs(V.yaw) + Math.abs(V.pit) < .002) return; const ce = casco ? cam.position : v3.copy(veh.raiz.position).setY(veh.raiz.position.y + 1.15); v1.copy(casco ? pC : cam.position).sub(ce); const l = v1.length(), az = Math.atan2(v1.x, v1.z) + V.yaw * (casco ? 1 : 1), el = clamp(Math.asin(clamp(v1.y / l, -1, 1)) + (casco ? V.pit : -V.pit), casco ? -1.45 : -.12, 1.45);
   v1.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(l); if (casco) pC.copy(cam.position).add(v1); else { cam.position.copy(ce).add(v1); if (E.cam === 0 && V.pit) pC.lerp(ce, Math.min(1, (Math.abs(V.yaw) + Math.abs(V.pit)) * 1.5)); else pC.lerp(ce, Math.min(1, Math.abs(V.yaw) * 1.5)); }
 }
-const suelta = e => e.currentTarget.blur(); for (const [id, f] of [['btnIr', () => { sonido(true); reinicia(); }], ['btnVer', () => reinicia(true)], ['bCam', camara], ['bLim', limpio], ['bRei', () => reinicia()], ['bTra', () => { const n = $('tramo'); n.selectedIndex = (n.selectedIndex + 1) % TRAMOS.length; cambiaTramo(); }], ['rend', () => { largo = !largo; pinRend(); }], ['bSon', () => sonido(!son?.on)]]) $(id).addEventListener('click', e => { f(); suelta(e); });
+const suelta = e => e.currentTarget.blur(); for (const [id, f] of [['btnIr', () => { sonido(true); reinicia(); }], ['btnVer', () => reinicia(true)], ['bCam', camara], ['bLim', limpio], ['bRei', () => { if (E.modo !== 'stream') reinicia(); }], ['bTra', () => { if (E.modo === 'stream') return; const n = $('tramo'); n.selectedIndex = (n.selectedIndex + 1) % TRAMOS.length; cambiaTramo(); }], ['rend', () => { largo = !largo; pinRend(); }], ['bSon', () => sonido(!son?.on)]]) $(id).addEventListener('click', e => { f(); suelta(e); });
 
 // ---- pausa: congela física, tráfico, reloj, grabación y sombra; calla el motor
 let tCompHud = 0;
@@ -197,7 +202,7 @@ function llenaPausa() {
   $('pCompNota').textContent = rec ? '' : 'Aún no tienes un récord que compartir.';
 }
 function pausar(mostrarMenu = true) {
-  if (E.modo === 'inicio' || E.pausa) return;
+  if (E.modo === 'inicio' || E.modo === 'stream' || E.pausa) return;
   E.pausa = true;
   for (const k in T) T[k] = false;
   V.id = null; vista.style.cursor = 'grab';
@@ -218,6 +223,7 @@ function reanudar() {
   volumenMotor(); if (son?.on) motor(gasUI);
 }
 function salirPortada() {
+  if (E.modo === 'stream' && stream) stream.detener();
   E.pausa = false;
   const d = $('dPausa'); if (d.open) d.close();
   if (son) sonido(false); else $('bSon').textContent = 'Sonido';
@@ -227,7 +233,7 @@ function salirPortada() {
   vu = crearVueltas(tramo().s, LARGO); mundo.ponMeta(vu.meta);
   Object.assign(E, { modo: 'inicio', s: SALIDA, d: -1.8, v: 0, a: 0, giro: 0, inc: 0, t: 0, golpes: 0, sac: 0, vu: 0, valida: false, parcial: 0, ultima: 0, visto: {}, fre: false, vmax: 0, corte: true });
   V.hay = false; V.yaw = V.pit = 0; V.zoom = 1;
-  $('inicio').hidden = false; $('hud').hidden = true; document.body.classList.remove('jugando', 'limpio');
+  $('inicio').hidden = false; $('hud').hidden = true; document.body.classList.remove('jugando', 'limpio', 'modoStream');
   cargaRecord();
   $('btnIr').focus();
 }
@@ -531,6 +537,7 @@ function mapa() {
     for (let i = 0; i <= N; i += 4) mx.lineTo(X(i % N), Y(i % N));
     mx.closePath(); mx.stroke();
   }
+  if (E.modo === 'stream') { if (stream) stream.mapa(mx, puntoEn); return; }
   const metaU = vu.meta / LARGO, av = avance(E.s, vu.meta, LARGO) / LARGO;
   if (av > 0) {
     mx.strokeStyle = '#ffc928'; mx.lineWidth = 3; mx.beginPath();
@@ -555,31 +562,49 @@ function coloca(o, s, d, a = 0) { const w = via(s); punto(s, d, 0, o.position); 
 const brincoResalto = (s, v) => { for (const q of RESALTOS) { const L = q.largo || 4, x = dist(s, q.s); if (Math.abs(x) < L / 2) return Math.sin(Math.PI * (x / L + .5)) ** 2 * (.07 + .05 * clamp(v / 15, 0, 1)); } return 0; };
 function dibuja(dt) {
   if (V.hay) { cam.position.copy(V.base); pC.copy(V.baseC); V.hay = false; }
-  reloj += dt; coloca(veh.raiz, E.s, E.d, E.a); veh.raiz.position.y += brincoResalto(E.s, E.v);
-  estVeh.v = E.v; estVeh.inc = E.inc; estVeh.giro = E.giro; estVeh.a = E.a; estVeh.gas = gasUI; estVeh.freno = E.fre;
-  veh.anima(estVeh, dt);
-  for (const v of TR) { coloca(v.g, v.s, v.d); const d = E.modo === 'inicio' ? 0 : v.g.position.distanceTo(E.cam === 3 ? V.pos : veh.raiz.position); v.g.visible = d < 900; v.g.castShadow = d < 110; }
+  reloj += dt;
+  const enStream = E.modo === 'stream', focoStream = enStream && stream ? stream.foco : null;
+  if (!enStream) {
+    coloca(veh.raiz, E.s, E.d, E.a); veh.raiz.position.y += brincoResalto(E.s, E.v);
+    estVeh.v = E.v; estVeh.inc = E.inc; estVeh.giro = E.giro; estVeh.a = E.a; estVeh.gas = gasUI; estVeh.freno = E.fre;
+    veh.anima(estVeh, dt);
+    for (const v of TR) { coloca(v.g, v.s, v.d); const d = E.modo === 'inicio' ? 0 : v.g.position.distanceTo(E.cam === 3 ? V.pos : veh.raiz.position); v.g.visible = d < 900; v.g.castShadow = d < 110; }
+  }
   mundo.holo.uniforms.t.value = reloj; mundo.holo.uniforms.moto.value.copy(veh.raiz.position);
-  const casco = E.cam === 1 && E.modo !== 'inicio', cm = veh.camara; veh.piloto.visible = !casco; let fov = 62;
-  if (E.modo === 'inicio') { const a = reloj * .045 + 2.5; ojo.set(Math.cos(a) * 205, 122, Math.sin(a) * 205); mira.set(0, 52, 0); if (innerWidth < innerHeight) ojo.multiplyScalar(1.35); fov = 48; cam.position.copy(ojo); if (innerWidth > 800) { q1.copy(mira).sub(ojo).normalize().cross(q2.set(0, 1, 0)); mira.addScaledVector(q1, -52); } else mira.y -= 50; pC.copy(mira); }
+  const casco = !enStream && E.cam === 1 && E.modo !== 'inicio', cm = veh.camara; veh.piloto.visible = !casco; let fov = 62;
+  if (enStream) { if (stream) stream.camara(dt, cam, pC); }
+  else if (E.modo === 'inicio') { const a = reloj * .045 + 2.5; ojo.set(Math.cos(a) * 205, 122, Math.sin(a) * 205); mira.set(0, 52, 0); if (innerWidth < innerHeight) ojo.multiplyScalar(1.35); fov = 48; cam.position.copy(ojo); if (innerWidth > 800) { q1.copy(mira).sub(ojo).normalize().cross(q2.set(0, 1, 0)); mira.addScaledVector(q1, -52); } else mira.y -= 50; pC.copy(mira); }
   else if (E.cam === 3) { vuela(dt); fov = 62; }
   else if (E.cam === 2) { const w = via(E.s), sv = vuelta(E.s), enT = sv > TUNEL[0] - 30 && sv < TUNEL[1] + 12, a = reloj * .12; if (enT) punto(E.s - 11, E.d * .5, 3.4, ojo); else { ojo.set(w.x + Math.cos(a) * 46, w.y + 34, w.z + Math.sin(a) * 46); ojo.y = Math.max(ojo.y, suelo(ojo.x, ojo.z) + 14); } if (E.dT !== enT) { E.dT = enT; E.corte = true; } cam.position.lerp(ojo, E.corte ? 1 : 1 - Math.exp(-3 * dt)); punto(E.s + 3, E.d, 1, mira); pC.lerp(mira, E.corte ? 1 : 1 - Math.exp(-9 * dt)); fov = 55; }
   else if (casco) { veh.g.updateWorldMatrix(true, false); cam.position.copy(veh.g.localToWorld(q1.set(cm.ojo[0], cm.ojo[1], cm.ojo[2]))); punto(E.s + 9 + E.v * .35, E.d * .72 + E.a * 5, 1.05, pC); fov = 72 + E.v * .25; }
   else { const at = cm.atras + E.v * .035; punto(E.s - at, E.d * .8 - Math.sin(E.a) * 2.2, cm.alto, ojo); cam.position.lerp(ojo, E.corte ? 1 : 1 - Math.exp(-14 * dt)); punto(E.s + 6 + E.v * .16, E.d * .62, 1.05, mira); pC.lerp(mira, E.corte ? 1 : 1 - Math.exp(-10 * dt)); fov = 60 + E.v * .42; }
-  if (innerWidth < innerHeight) fov += 10; if (E.modo !== 'inicio') fov *= V.zoom; if (E.modo !== 'inicio') { if (Math.abs(cam.fov - fov) > .05) { cam.fov = E.corte ? fov : sua(cam.fov, fov, 5, dt); cam.updateProjectionMatrix(); } } else if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); } E.corte = false;
-  if (E.modo !== 'inicio' && E.cam !== 3) { V.base.copy(cam.position); V.baseC.copy(pC); V.hay = true; mira360(casco, dt); }
-  if (E.sac && E.cam !== 3) { cam.position.x += (Math.random() - .5) * E.sac * .22; cam.position.y += (Math.random() - .5) * E.sac * .22; }
-  cam.lookAt(pC); if (casco) { const baja = cm.baja || 0; if (baja) cam.rotateX(-baja); cam.rotateZ(E.inc * cm.ladeo); } else if (E.cam === 0 && E.modo !== 'inicio') cam.rotateZ(E.inc * .13);
-  const foco = E.modo === 'inicio' ? q1.set(0, 45, 0) : E.cam === 3 ? q1.copy(V.pos).addScaledVector(v1.set(-Math.sin(V.ry), 0, -Math.cos(V.ry)), 30) : q1.copy(veh.raiz.position), R = E.modo === 'inicio' ? 150 : 85, sc = mundo.sol.shadow.camera; if (sc.right !== R) { sc.left = sc.bottom = -R; sc.right = sc.top = R; sc.updateProjectionMatrix(); } mundo.sol.target.position.copy(foco); mundo.sol.position.copy(foco).addScaledVector(luces.dir, 260); mundo.cielo.malla.position.copy(cam.position); const enT2 = vuelta(E.s) > TUNEL[0] - 8 && vuelta(E.s) < TUNEL[1] - 6; luces.cuadro(foco, enT2 && E.modo !== 'inicio'); mundo.holo.uniforms.f.value = 1 - .6 * luces.enc; mundo.holoA.uniforms.f.value = clamp((Math.abs(E.d) - 2.6) / 1.4, 0, 1) * (1 - .6 * luces.enc); if (nAj++ % 12 === 0) mundo.ajusta(cam.position, nivel > 1 ? .6 : movil ? .75 : 1, E.modo === 'inicio' || E.cam === 2); actualizaSombra(dt); ren.render(esc, cam);
+  if (!enStream) {
+    if (innerWidth < innerHeight) fov += 10; if (E.modo !== 'inicio') fov *= V.zoom; if (E.modo !== 'inicio') { if (Math.abs(cam.fov - fov) > .05) { cam.fov = E.corte ? fov : sua(cam.fov, fov, 5, dt); cam.updateProjectionMatrix(); } } else if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); } E.corte = false;
+    if (E.modo !== 'inicio' && E.cam !== 3) { V.base.copy(cam.position); V.baseC.copy(pC); V.hay = true; mira360(casco, dt); }
+    if (E.sac && E.cam !== 3) { cam.position.x += (Math.random() - .5) * E.sac * .22; cam.position.y += (Math.random() - .5) * E.sac * .22; }
+    cam.lookAt(pC); if (casco) { const baja = cm.baja || 0; if (baja) cam.rotateX(-baja); cam.rotateZ(E.inc * cm.ladeo); } else if (E.cam === 0 && E.modo !== 'inicio') cam.rotateZ(E.inc * .13);
+  } else cam.lookAt(pC);
+  const foco = enStream ? (focoStream ? q1.copy(veh.raiz.position) : q1.copy(pC)) : E.modo === 'inicio' ? q1.set(0, 45, 0) : E.cam === 3 ? q1.copy(V.pos).addScaledVector(v1.set(-Math.sin(V.ry), 0, -Math.cos(V.ry)), 30) : q1.copy(veh.raiz.position);
+  const R = enStream ? 70 : E.modo === 'inicio' ? 150 : 85, sc = mundo.sol.shadow.camera; if (sc.right !== R) { sc.left = sc.bottom = -R; sc.right = sc.top = R; sc.updateProjectionMatrix(); } mundo.sol.target.position.copy(foco); mundo.sol.position.copy(foco).addScaledVector(luces.dir, 260); mundo.cielo.malla.position.copy(cam.position);
+  const enT2 = enStream ? !!(focoStream && (vuelta(focoStream.s) > TUNEL[0] - 8 && vuelta(focoStream.s) < TUNEL[1] + 6)) : (vuelta(E.s) > TUNEL[0] - 8 && vuelta(E.s) < TUNEL[1] - 6);
+  luces.cuadro(foco, enT2 && E.modo !== 'inicio'); mundo.holo.uniforms.f.value = 1 - .6 * luces.enc;
+  const dHolo = enStream ? (focoStream ? Math.abs(focoStream.d) : 0) : Math.abs(E.d);
+  mundo.holoA.uniforms.f.value = clamp((dHolo - 2.6) / 1.4, 0, 1) * (1 - .6 * luces.enc);
+  if (nAj++ % 12 === 0) mundo.ajusta(cam.position, nivel > 1 ? .6 : movil ? .75 : 1, E.modo === 'inicio' || E.cam === 2 || (enStream && stream && stream.toma === 'dron'));
+  if (enStream) { if (fantasma) fantasma.raiz.visible = false; } else actualizaSombra(dt);
+  ren.render(esc, cam);
 }
 let ant = 0, acum = 0, lentos = 0, nHud = 0;
 function ciclo(t) {
   requestAnimationFrame(ciclo); const real = (t - ant) / 1000, dt = Math.min(.05, real || 0); ant = t;
   if (document.hidden) { if ((E.modo === 'juego' || E.modo === 'auto') && !E.pausa) pausar(); return; }
   if (E.pausa) return;
-  if (E.modo !== 'inicio' && E.cam === 3) { acum = 0; motor(false); }
+  if (E.modo === 'stream') { if (stream) stream.paso(dt); }
+  else if (E.modo !== 'inicio' && E.cam === 3) { acum = 0; motor(false); }
   else if (E.modo !== 'inicio') { acum += dt; while (acum >= 1 / 120) { trafico2(); paso(1 / 120); acum -= 1 / 120; } motor(gasUI); }
-  mide(real); dibuja(dt); if (E.modo === 'juego' || E.modo === 'auto') { $('v').textContent = Math.round(E.v * 3.6); $('t').textContent = E.modo === 'auto' ? 'Demo' : fmt(E.t); if (nHud++ % 6 === 0) { mapa(); if (nHud % 12 === 1) pinRend(); } }
+  mide(real); dibuja(dt);
+  if (E.modo === 'juego' || E.modo === 'auto') { $('v').textContent = Math.round(E.v * 3.6); $('t').textContent = E.modo === 'auto' ? 'Demo' : fmt(E.t); if (nHud++ % 6 === 0) { mapa(); if (nHud % 12 === 1) pinRend(); } }
+  else if (E.modo === 'stream') { if (nHud++ % 6 === 0) { mapa(); if (nHud % 12 === 1) pinRend(); } }
 }
 let nTr = 0; const trafico2 = () => { if (nTr++ % 6 === 0) trafico(6 / 120); };
 // ---- rendimiento: mide y, si hace falta, baja la calidad por pasos
@@ -591,10 +616,31 @@ function mide(real) {
   dat = [fps, peor, f.triangles, f.calls]; pinRend();
   lentos = fps < 42 ? lentos + 1 : 0; if (lentos >= 3 && nivel < 3) { lentos = 0; nivel++; if (nivel === 1) calidad = Math.max(1, calidad * .75); if (nivel === 2) { calidad = Math.max(.8, calidad * .8); mundo.sol.shadow.mapSize.setScalar(1024); mundo.sol.shadow.map?.dispose(); mundo.sol.shadow.map = null; } if (nivel === 3) { calidad = .7; mundo.sol.castShadow = false; } talla(); } mt = []; tR = 0;
 }
-ponTrafico(); requestAnimationFrame(ciclo);
+ponTrafico();
+stream = crearStream({
+  escena: esc, cam, mundo, via, punto, suelo, TUNEL, LARGO, ANCHO, movil, coloca,
+  getVeh: () => veh, trafico: TR,
+  ponMeta: s => mundo.ponMeta(s),
+  metaActual: () => vu.meta,
+  salirPortada, ocultar: limpio,
+  alEntrar() {
+    if (son) sonido(false); else $('bSon').textContent = 'Sonido';
+    for (const k in T) T[k] = false;
+    V.id = null; vista.style.cursor = 'grab';
+    limpiaAvisos(); ocultaCompHud();
+    const d = $('dPausa'); if (d.open) d.close();
+    if (fantasma) fantasma.raiz.visible = false;
+    E.pausa = false; E.modo = 'stream'; E.corte = true;
+    $('hPan').hidden = true; $('reloj').setAttribute('aria-expanded', 'false');
+    $('inicio').hidden = true; $('hud').hidden = false;
+    document.body.classList.remove('limpio'); document.body.classList.add('jugando');
+  },
+});
+stream.autoArranque();
+requestAnimationFrame(ciclo);
 window.__juego = {
   E, T, paso, dibuja, reinicia, TR, ren, trafico2, cam, luces, V, camara, records,
-  pausar, reanudar, salirPortada,
+  pausar, reanudar, salirPortada, esc, stream,
   estadisticas: () => rec || records.lee(vehId, tramo().id),
   get veh() { return veh; }, get sombra() { return fantasma; },
 }; // para pruebas

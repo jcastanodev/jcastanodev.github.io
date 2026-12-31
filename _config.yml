@@ -12,3 +12,4 @@ exclude:
   - AGENTS.md
   - features/boqueron/README.md
   - features/boqueron/herramientas/
+  - features/boqueron/pruebas/

@@ -98,6 +98,7 @@ button:focus-visible{outline:3px solid var(--ambar);outline-offset:2px}
   <div class="recuerdoFila"><p class="recuerdo"><span id="recuerdo">Aún no tienes vuelta aquí</span><span id="recuerdoVuelta" class="recuerdoVuelta"></span></p><span class="botonesRecuerdo"><button id="bCompartir" hidden>Compartir</button><button id="bBorrar" hidden>Borrar</button></span></div>
   <label class="casilla"><input type="checkbox" id="correr" checked> Correr contra mi mejor vuelta</label>
   <div class="fila"><button class="pri" id="btnIr">Arrancar</button><button id="btnVer">Solo mirar</button></div>
+  <button id="btnStream">Modo stream</button>
   <small id="ayuda">Flechas o WASD para manejar. Mantén el clic y arrastra para mirar, y acerca con la rueda. C cambia la cámara, H oculta los controles, R reinicia y Esc pausa y abre el menú. En la cámara Libre vuelas con las mismas teclas, Q baja y E sube.</small>
   <small>Prototipo. Las carreras, aquí y no en la vía. Trazado © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), relieve Mapzen y AWS Terrain Tiles, datos procesados por <a href="https://github.com/sebachoh/pereira-tgv" target="_blank" rel="noopener">pereira-tgv</a>.</small>
 </section>
@@ -129,6 +130,34 @@ button:focus-visible{outline:3px solid var(--ambar);outline-offset:2px}
 .compHud{font-size:15px;min-height:36px;padding:4px 12px;background:var(--verde);color:var(--blanco);border:2px solid var(--blanco)}
 </style>
 <div id="hud" hidden>
+  <div id="streamHud" hidden>
+    <section class="streamPanel" aria-label="Modo stream">
+      <div class="streamCab">
+        <div class="streamEstadoCaja" id="stEstadoCaja" data-estado="conectando">
+          <span class="streamSenal" aria-hidden="true"></span>
+          <span id="stEstado" role="status">Conectando</span>
+        </div>
+        <span class="streamOps"><button type="button" id="stMenu">Menú</button><button type="button" id="stOcultar">Ocultar</button></span>
+      </div>
+      <p id="stEstadoDetalle" class="streamDetalle"></p>
+      <div id="stErrorCaja" class="streamErrorCaja" hidden>
+        <p id="stErrorTexto"></p>
+        <button type="button" id="stConfig">Volver a la configuración</button>
+      </div>
+      <p id="stSin" class="streamSin" hidden>Sin corredores todavía</p>
+      <p id="stSinSub" class="streamDetalle" hidden>Cuando alguien entre o interactúe en el live, aparece en la pista.</p>
+      <div id="stCajaTabla">
+        <table class="streamTabla" aria-label="Cinco primeros corredores">
+          <thead><tr><th>#</th><th>Corredor</th><th>Puntos</th></tr></thead>
+          <tbody id="stFilas"></tbody>
+        </table>
+        <p id="stCupo" class="streamCupo"></p>
+        <p id="stCola" class="streamCola"></p>
+        <p id="stInter" class="streamInter"></p>
+      </div>
+      <p class="streamAyuda">Comenta, dale tap o regala para avanzar</p>
+    </section>
+  </div>
   <div class="hudIzq">
     <div class="crono num"><span id="t">0:00.0</span><div id="delta" class="delta"></div><small id="mejor"></small></div>
     <div class="ops"><button id="bMenu">Menú</button><button id="bCam">Cámara</button><button id="bSon">Sonido</button><button id="bLim">Ocultar</button><button id="bRei">Reiniciar</button><button id="bTra">Tramo</button></div>
@@ -268,6 +297,114 @@ dialog.signo h2{font-size:48px;line-height:1;margin:0 0 12px;font-weight:700}
   <div class="botonesDialogo">
     <button id="bCancelar" autofocus>Cancelar</button>
     <button id="bConfirmar">Borrar</button>
+  </div>
+</dialog>
+<style>
+#btnStream{display:block;width:100%;margin-top:10px;background:transparent;color:var(--blanco);border:2px solid #fbfaf3aa;font-size:19px}
+#streamHud{position:absolute;top:max(14px,env(safe-area-inset-top));left:max(18px,env(safe-area-inset-left));width:min(440px,calc(100vw - 250px));pointer-events:none}
+.streamPanel{background:#0b6b3ff2;border:3px solid var(--blanco);outline:4px solid var(--verde);border-radius:14px;padding:12px 14px 11px;color:var(--blanco);box-shadow:0 10px 30px #0007}
+.streamCab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
+.streamEstadoCaja{display:flex;align-items:center;gap:8px;min-width:0}
+.streamSenal{flex:none;width:11px;height:11px;border-radius:50%;background:var(--ambar);box-shadow:0 0 0 3px #ffc92855}
+.streamEstadoCaja[data-estado="conectado"] .streamSenal{background:#83ffab;box-shadow:0 0 0 3px #83ffab44}
+.streamEstadoCaja[data-estado="error"] .streamSenal{background:#ff9f87;box-shadow:0 0 0 3px #ff9f8744}
+#stEstado{font:700 24px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.streamOps{display:flex;gap:6px;flex:none}
+.streamOps button{font-size:16px;min-height:34px;padding:3px 11px;background:var(--blanco);color:var(--tinta)}
+.streamDetalle{margin:1px 0 5px;font-size:14px;line-height:1.25;color:#eaf2ec;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.streamDetalle:empty,.streamDetalle[hidden]{display:none}
+.streamSin{margin:6px 0 2px;padding:7px 9px;border:2px solid var(--ambar);border-radius:8px;background:#10201a66;color:var(--ambar);font:700 23px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;text-align:center}
+.streamErrorCaja{margin:5px 0 6px;padding:8px 9px;border:2px solid #ffd09a;border-radius:8px;background:#10201a80}
+.streamErrorCaja p{margin:0 0 6px;color:#fff1df;font-size:15px;line-height:1.3}
+.streamErrorCaja button{width:100%;font-size:18px;min-height:38px;padding:4px 10px;background:var(--ambar);color:var(--tinta)}
+.streamTabla{width:100%;border-collapse:collapse;table-layout:fixed}
+.streamTabla th{font:600 12px/1.1 Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#d3dcd5;text-align:left;padding:2px 4px 4px}
+.streamTabla th:first-child{width:26px}.streamTabla th:last-child{width:64px;text-align:right}
+.streamTabla td{padding:3px 4px;border-top:1px solid #fbfaf32e;font-size:16px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.streamTabla td:first-child{color:var(--ambar);font:700 18px/1 "Barlow Condensed","Arial Narrow",sans-serif;width:26px}
+.streamTabla td:last-child{text-align:right;font:700 19px/1 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums;width:64px}
+.streamTabla tr:first-child td{font-weight:600}
+.streamCupo,.streamCola,.streamInter{margin:4px 0 0;font-size:14px;line-height:1.3;color:#eef5ef;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.streamCupo{font:600 17px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--blanco);margin-top:5px}
+.streamAyuda{margin:7px 0 0;font:600 16px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--ambar);letter-spacing:.01em}
+.modoStream .hudIzq,.modoStream .vel,.modoStream .tac{display:none}
+.limpio #streamHud{display:none}
+@media (orientation:portrait){
+  #streamHud{width:min(580px,calc(100vw - 220px))}
+  .streamPanel{padding:14px 17px 12px}
+  #stEstado{font-size:28px}
+  .streamTabla th{font-size:13px}
+  .streamTabla td{font-size:19px;padding:4px 5px}
+  .streamTabla td:first-child{font-size:21px;width:30px}
+  .streamTabla td:last-child{font-size:22px;width:74px}
+  .streamTabla th:last-child{width:74px}
+  .streamCupo{font-size:20px}.streamCola,.streamInter{font-size:16px}.streamAyuda{font-size:19px}
+  .streamDetalle{font-size:15px}.streamSin{font-size:27px}
+}
+@media (max-width:600px){#streamHud{top:calc(max(10px,env(safe-area-inset-top)) + 112px);width:calc(100vw - 24px)}}
+@media (max-height:480px){#btnStream{min-height:38px;margin-top:6px;font-size:17px;padding:4px 12px}}
+dialog#dStream,dialog#dStreamMenu{width:min(470px,calc(100vw - 28px));padding:22px 24px}
+#dStream .sel,#dStreamMenu .sel{margin:0 0 10px}
+#dStream .sel input,#dStreamMenu .sel input{font:600 19px "Barlow Condensed","Arial Narrow",sans-serif;min-height:44px;width:100%;padding:7px 11px;margin-top:4px;border:0;border-radius:8px;background:var(--blanco);color:var(--tinta)}
+#dStream .sel input[type=password]{font-family:Barlow,system-ui,sans-serif;font-weight:500;letter-spacing:.06em}
+#dStream .nota,#dStreamMenu .nota{font-size:14px;line-height:1.35;color:#d3dcd5;margin:0 0 10px}
+#dStream a{color:var(--ambar)}
+.enlaceBoton{background:transparent;border:0;padding:0;min-height:0;color:var(--ambar);font:inherit;text-decoration:underline;cursor:pointer}
+.streamError{margin:4px 0 10px!important;color:#ffe0b8!important;font-weight:500}
+.botonesStream{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.botonesStream button{min-height:44px;font-size:18px;padding:5px 10px}
+#sEmpezar{background:var(--ambar);grid-column:1/-1}
+#sCerrar{background:transparent;color:var(--blanco);border:2px solid #fbfaf3aa}
+.botonesMenuStream{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.botonesMenuStream button{min-height:44px;font-size:18px;padding:5px 10px}
+#smSeguir{grid-column:1/-1;background:var(--ambar)}
+#smSalir{grid-column:1/-1;background:transparent;color:var(--blanco);border:2px solid #fbfaf3aa}
+@media(max-height:480px){
+  dialog#dStream,dialog#dStreamMenu{padding:12px 18px;width:min(620px,calc(100vw - 24px))}
+  #dStream .sel,#dStreamMenu .sel{margin-bottom:6px}
+  #dStream .sel input,#dStreamMenu .sel input{min-height:38px;font-size:17px;padding:4px 9px;margin-top:2px}
+  #dStream .nota,#dStreamMenu .nota{font-size:12px;margin-bottom:6px}
+  .botonesStream,.botonesMenuStream{gap:6px}
+  .botonesStream button,.botonesMenuStream button{min-height:38px;font-size:16px;padding:4px 10px}
+}
+</style>
+<dialog id="dStream" class="signo" aria-labelledby="streamTit">
+  <h2 id="streamTit">Modo stream</h2>
+  <p class="nota">Tus espectadores de TikTok LIVE corren en la vía.</p>
+  <label class="sel" for="sFuente">Fuente
+    <select id="sFuente"><option value="euler">Euler Stream</option><option value="sala">Sala del Live (local)</option></select>
+  </label>
+  <label class="sel" for="sCanal">Canal de TikTok
+    <input id="sCanal" type="text" autocomplete="off" spellcheck="false" placeholder="@tuusuario o enlace de tu live">
+  </label>
+  <label class="sel" for="sClave" id="sClaveFila">Clave de Euler
+    <input id="sClave" type="password" autocomplete="off" spellcheck="false" placeholder="Tu clave de Euler Stream">
+  </label>
+  <p class="nota"><a href="https://www.eulerstream.com" target="_blank" rel="noopener">Crear clave en Euler Stream</a>. La clave se guarda solo en este navegador y se envía solo a Euler Stream. <button type="button" id="sOlvidar" class="enlaceBoton">Olvidar clave</button></p>
+  <label class="sel" for="sLimite">Corredores en pista
+    <input id="sLimite" type="number" min="1" max="100" step="1" inputmode="numeric">
+  </label>
+  <p id="sLimiteAyuda" class="nota">Un número alto pide un PC más potente.</p>
+  <p id="sError" class="nota streamError" role="alert" hidden></p>
+  <div class="botonesStream">
+    <button id="sEmpezar" type="button">Empezar</button>
+    <button id="sProbar" type="button">Probar sin live</button>
+    <button id="sCerrar" type="button">Cancelar</button>
+  </div>
+  <p id="sAviso" class="nota" role="status" aria-live="polite"></p>
+</dialog>
+<dialog id="dStreamMenu" class="signo" aria-labelledby="smTit">
+  <h2 id="smTit">Modo stream</h2>
+  <p id="smCanal" class="nota"></p>
+  <label class="sel" for="smLimite">Límite de corredores
+    <input id="smLimite" type="number" min="1" max="100" step="1" inputmode="numeric">
+  </label>
+  <p class="nota">Un número alto pide un PC más potente. El cambio se aplica al instante; quien sale pasa a la cola y conserva sus puntos.</p>
+  <p id="smAviso" class="nota" role="status" aria-live="polite"></p>
+  <div class="botonesMenuStream">
+    <button id="smSeguir" type="button" autofocus>Seguir</button>
+    <button id="smNueva" type="button">Nueva carrera</button>
+    <button id="smSalir" type="button">Salir a la portada</button>
   </div>
 </dialog>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js"}}</script>
