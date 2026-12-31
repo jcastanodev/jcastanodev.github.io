@@ -1,6 +1,7 @@
 // Bordes de calzada, contenciones y taludes que siguen la rasante.
 import * as THREE from 'three';
 import { BORDES, MUROS, TALUDES } from '../tramos/index.js';
+import { ABERTURAS } from './cruces.js';
 
 /** Altura absoluta del talud en (s, lado, d), o null si ahí no hay. Sirve para sembrar encima de la ladera y no debajo. */
 export function alturaTalud({ A, punto, suelo, partes }, s, lado, d) {
@@ -18,6 +19,7 @@ export function alturaTalud({ A, punto, suelo, partes }, s, lado, d) {
 export function crearBordes(ctx) {
   const { A, azar, lote, cintaLote, baseVia, local, cilindro, punto, suelo, lienzo, std, M, I } = ctx;
   const perfil = (p, lado) => lado > 0 ? p : p.map(([d, h]) => [-d, h]).reverse();
+  const cortaCruce = (a, b, lado) => { let l = [[a, b]]; for (const [p0, q0, w] of ABERTURAS) if ((w || 1) === lado) for (const [p, q] of (q0 < p0 ? [[p0, ctx.LARGO], [0, q0]] : [[p0, q0]])) l = l.flatMap(([c, d]) => q <= c || p >= d ? [[c, d]] : [[c, p], [q, d]].filter(z => z[1] - z[0] > .05)); return l; };
   const texturaConcreto = (base, pintura) => lienzo(256, 256, (g, w, h) => {
     g.fillStyle = base; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 6500; i++) { const v = azar() > .5 ? 255 : 30; g.fillStyle = `rgba(${v},${v},${v},${azar() * .055})`; g.fillRect(azar() * w, azar() * h, 1 + azar(), 1 + azar() * 2); }
@@ -96,7 +98,7 @@ export function crearBordes(ctx) {
   };
   for (const q of MUROS) {
     const lado = q.lado || 1, d0 = q.d ?? A + .35, alto = q.alto || 4, inclina = q.inclina ?? .65, d1 = d0 + inclina, ancho = q.ancho || .24;
-    for (const [a, b] of ctx.partes(q.desde, q.hasta)) {
+    for (const [a0, b0] of ctx.partes(q.desde, q.hasta)) for (const [a, b] of cortaCruce(a0, b0, lado)) {
       if (q.tipo === 'terrazas') {
         for (let i = 0; i < 3; i++) { const y0 = i ? alto * i / 3 : -.4, y1 = alto * (i + 1) / 3, x0 = d0 + inclina * i / 3, x1 = d0 + inclina * (i + 1) / 3, p = [[x0, y0], [x0, y1], [x1, y1]]; cintaLote(a, b, perfil(p, lado), mPiedra, { cada: 4, uv: 5, sombra: true }); for (const s of [a, b]) cierre(s, lado, [...p, [x1 + ancho, y1], [x0 + ancho, y0]], mPiedra); }
       } else {
@@ -119,7 +121,7 @@ export function crearBordes(ctx) {
   const RT = 6, onda = (s, k) => Math.sin(s * .19 + k * 1.7) * .5 + Math.sin(s * .47 + k * 2.9) * .3 + Math.sin(s * .083 - k) * .4;
   for (const q of TALUDES) {
     const lado = q.lado || 1, d = q.d ?? A + .9, inclina = q.inclina ?? 2.5, alto = q.alto || 2, material = mLadera[q.color] || mLadera.pasto, arriba = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3();
-    for (const [a, b] of ctx.partes(q.desde, q.hasta)) for (let c = a; c < b; c += 40) {
+    for (const [a0, b0] of ctx.partes(q.desde, q.hasta)) for (const [a, b] of cortaCruce(a0, b0, lado)) for (let c = a; c < b; c += 40) {
       const e = Math.min(b, c + 40), n = Math.max(1, Math.round((e - c) / 2.5)), pos = [], uv = [], ix = [], col = RT + 2;
       for (let i = 0; i <= n; i++) {
         const s = c + (e - c) * i / n, x = Math.min(1, (s - a) / 7, (b - s) / 7), f = Math.max(.04, x * x * (3 - 2 * x));
