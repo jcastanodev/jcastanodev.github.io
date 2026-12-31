@@ -573,6 +573,31 @@ const rango = pista => Math.max(...pista.map(x => x.s)) - Math.min(...pista.map(
   c.ponAjuste(false); c.evento(ev('comentario', 'yo'), t); anda(60000); ok(c.pista.length === 2, 'apagado no saca a nadie');
 }
 
+// Volver al live después de quedar como fuera.
+for (const [nombre, vuelve] of [
+  ['entrando', c => t => c.evento(ev('entra', 'yo'), t)],
+  ['comentando', c => t => c.evento(ev('comentario', 'yo'), t)],
+  ['sin que TikTok lo anuncie', () => () => {}],
+]) for (const limite of [10, 1]) {
+  const c = base({ limite, retencion: 600000 }), vivos = () => c.pista.map(x => x.id).join();
+  let t = 0; const anda = ms => { for (const f = t + ms; t < f;) { t += 100; c.paso(0.1, t); } };
+  c.ponEspectadores(2, t);
+  c.evento(ev('tap', 'yo', { cantidad: 3 }), t); anda(20000);
+  c.evento(ev('tap', 'otro', { cantidad: 9 }), t); anda(20000);
+  c.ponEspectadores(1, t); anda(5000); c.ponEspectadores(0, t); anda(20000);
+  ok(vivos() === 'otro', 'quedó el equivocado');
+  vuelve(c)(t); c.ponEspectadores(1, t); anda(15000);
+  ok(vivos() === 'yo' && c.pista[0].puntos >= 3, `vuelvo ${nombre} (límite ${limite})`);
+}
+{
+  const c = base({ retencion: 600000 }); let t = 0; const anda = ms => { for (const f = t + ms; t < f;) { t += 100; c.paso(0.1, t); } };
+  c.ponEspectadores(50, 0); c.evento(ev('entra', 'a'), 0); c.evento(ev('entra', 'b'), 0);
+  c.evento(ev('sale', 'a'), 100);
+  ok(c.pista.map(x => x.id).join() === 'b' && c.gente().find(x => x.id === 'a').lugar === 'fuera', 'TikTok avisó que salió');
+  anda(1000); c.ponEspectadores(60, t); anda(10000);
+  ok(c.pista.length === 1, 'con muchos callados, que suba el número no devuelve a nadie');
+}
+
 // El plazo sigue corriendo al recargar la página.
 {
   const MIN = 60000, c = base({ retencion: 10 * MIN });

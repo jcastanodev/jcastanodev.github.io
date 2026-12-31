@@ -8,6 +8,7 @@ const INACTIVIDAD = 180000;
 // Ajuste al número de espectadores (la misma idea de Sala del Live)
 const CADA_SALIDA = 2500;   // entre una salida y la siguiente
 const GRACIA_ENTRADA = 10000; // el conteo tarda en incluir a quien acaba de entrar
+const ESPERA_NOMBRE = 4000;   // si sube el número y nadie se anuncia, se supone que volvió quien salió
 const SENAL_RECIENTE = 15000; // quien acaba de dar señales no sale
 const EMPATE_QUIETO = 20000;  // con los mismos puntos, solo cede quien lleva esto sin reaccionar
 // Quien sale se orilla, frena y se queda atrás hasta perderse de vista
@@ -40,6 +41,8 @@ export function crearCarrera({
   let guarda = retencion > 0 ? Number(retencion) : Infinity;
   let proximaLimpieza = 0;
   let aforo = null, ajustar = true, gracia = 0, proximaSalida = 0;
+  let sinNombre = 0, nombraEn = 0; // subidas del conteo que nadie ha explicado
+  let anunciados = []; // entradas que el conteo todavía no refleja
   let siguienteLlegada = 1;
   let siguienteOrdenPuntos = 1;
   let ultimaRotacion = -1e9;
@@ -530,7 +533,7 @@ export function crearCarrera({
   }
 
   function puntosDe(tipo, ev) {
-    if (tipo === 'entra') return 0;
+    if (tipo === 'entra' || tipo === 'sale') return 0;
     if (tipo === 'comentario') return 1;
     if (tipo === 'tap') {
       const n = ev.cantidad === undefined ? 1 : Number(ev.cantidad);
@@ -555,6 +558,12 @@ export function crearCarrera({
 
     const t = Number.isFinite(ahora) ? ahora : reloj;
     if (Number.isFinite(ahora)) reloj = ahora;
+
+    if (tipo === 'sale') {
+      const q = personas.get(id);
+      if (q && !q.fuera) { echa(q, 'auto', t); rotaciones(t); }
+      return vacio();
+    }
 
     // Lista de presentes de TikTok: solo mete a quien falta. No cuenta como actividad ni devuelve a quien sacaron.
     if (ev.lista && personas.has(id)) {
@@ -582,6 +591,7 @@ export function crearCarrera({
     p.fuera = false;
     // Quien aparece al interactuar ya estaba en el live y ya está contado; quien entra quizá todavía no.
     if (llega) gracia = Math.max(gracia, t + (tipo === 'entra' ? GRACIA_ENTRADA : CADA_SALIDA));
+    if (llega || (tipo === 'entra' && !ev.lista)) { if (sinNombre > 0) sinNombre--; else anunciados.push(t); }
     if (tipo !== 'entra') p.reaccion = t;
     if (delta > 0) {
       p.puntos += delta;
@@ -663,7 +673,9 @@ export function crearCarrera({
    * en una la que lleva más tiempo sin dar señales. Siempre queda al menos una.
    */
   function ajustaAlAforo(t) {
-    if (!ajustar || aforo === null || t < gracia || t < proximaSalida) return;
+    if (!ajustar || aforo === null) return;
+    if (sinNombre > 0 && t >= nombraEn) regresa(t);
+    if (t < gracia || t < proximaSalida) return;
     proximaSalida = t + 500;
     let n = 0, sale = null;
     for (const p of personas.values()) {
@@ -676,11 +688,34 @@ export function crearCarrera({
     proximaSalida = t + CADA_SALIDA;
   }
 
+  /** TikTok no siempre anuncia a quien vuelve. Si el número subió sin que nadie se anunciara, vuelve el último que dio señales. */
+  function regresa(t) {
+    let p = null;
+    for (const q of personas.values()) if (q.fuera === 'auto' && (!p || q.senal > p.senal)) p = q;
+    if (!p) { sinNombre = 0; return; }
+    sinNombre--;
+    p.fuera = false;
+    p.visto = p.senal = p.ultimaActividad = t;
+    p.cedidoEn = -1;
+    ponEnCola(p);
+    reordenaPista();
+  }
+
   /** Espectadores que hay ahora en el live; null si no se sabe. */
   function ponEspectadores(n, ahora) {
     const x = n == null ? NaN : Number(n);
     if (Number.isFinite(ahora)) reloj = ahora;
+    const antes = aforo;
     aforo = Number.isFinite(x) && x >= 0 ? Math.round(x) : null;
+    anunciados = anunciados.filter(q => reloj - q < 15000);
+    if (antes === null || aforo === null) sinNombre = 0;
+    else if (aforo < antes) sinNombre = Math.max(0, sinNombre - (antes - aforo));
+    else if (aforo > antes) {
+      let n = 0; for (const p of personas.values()) if (!p.fuera) n++;
+      const suben = aforo - antes, conocidos = anunciados.splice(0, suben).length;
+      // con espectadores callados que no corren no se puede saber quién subió el número
+      if (n - conocidos >= antes && suben > conocidos) { sinNombre += suben - conocidos; nombraEn = reloj + ESPERA_NOMBRE; }
+    }
     gracia = Math.min(gracia, reloj);
   }
   function ponAjuste(si) { ajustar = !!si; }

@@ -209,6 +209,16 @@ const FOTO2 = 'https://cdn.ejemplo.com/otra.jpg';
   ok(reg && reg.regalo === 'Regalo' && reg.diamantes === 1 && reg.cantidad === 1, 'valores por defecto del regalo');
 }
 
+// Salidas, stickers y otras señales de presencia.
+{
+  const n = crearNormalizador(), user = { uniqueId: 'k', nickname: 'Kati' }, u = { id: 'k', nombre: 'Kati', foto: '' };
+  for (const action of [2, 7, 'MEMBER_MESSAGE_ACTION_LEAVE']) igual(n('WebcastMemberMessage', { user, action }), { tipo: 'sale', ...u }, `salida ${action}`);
+  for (const action of [1, 'JOINED', undefined]) igual(n('WebcastMemberMessage', { user, action }), { tipo: 'entra', ...u }, `entrada ${action}`);
+  igual(n('WebcastEmoteChatMessage', { user, emoteList: [{}] }), { tipo: 'comentario', ...u, texto: '' }, 'sticker');
+  igual(n('WebcastBarrageMessage', { user }), { tipo: 'entra', ...u }, 'entrada con efecto');
+  ok(n('WebcastBarrageMessage', {}) === null, 'efecto sin usuario');
+}
+
 // 9. Presencia: seguir o compartir mete a la persona, y la lista de espectadores trae a los presentes.
 {
   const n = crearNormalizador();

@@ -3,6 +3,8 @@
 
 const MAX_NOMBRE = 40;
 const MAX_VISTOS = 2000;
+// Siguió, compartió, se suscribió o entró con efecto: no da puntos, pero está en el live.
+const PRESENCIA = new Set(['WebcastSocialMessage', 'WebcastBarrageMessage', 'WebcastFansEventMessage', 'WebcastSubNotifyMessage']);
 const SEGMENTADOR = typeof Intl !== 'undefined' && Intl.Segmenter
   ? new Intl.Segmenter('es', { granularity: 'grapheme' })
   : null;
@@ -96,10 +98,17 @@ export function crearNormalizador() {
 
     if (tipo === 'WebcastMemberMessage') {
       const u = userOf(data);
-      return u ? { tipo: 'entra', ...u } : null;
+      // Este mensaje también avisa salidas: 2 salió, 7 lo sacaron.
+      const sale = [2, 7].includes(Number(data.action ?? data.actionId)) || /_(LEAVE|KICKOUT)$/.test(data.action);
+      return u ? { tipo: sale ? 'sale' : 'entra', ...u } : null;
     }
 
-    if (tipo === 'WebcastSocialMessage') { // siguió o compartió: está en el live
+    if (tipo === 'WebcastEmoteChatMessage') { // comentario que es solo un sticker
+      const u = userOf(data);
+      return u ? { tipo: 'comentario', ...u, texto: '' } : null;
+    }
+
+    if (PRESENCIA.has(tipo)) {
       const u = userOf(data);
       return u ? { tipo: 'entra', ...u } : null;
     }
