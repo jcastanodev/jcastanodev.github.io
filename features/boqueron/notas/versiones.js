@@ -2,7 +2,7 @@
 // Cómo agregar una: sección "Versiones y notas" del README.
 export const VERSIONES = [
   {
-    version: '0.5.0', fecha: '2026-12-30T19:30:17-05:00', titulo: 'Los cruces como son',
+    version: '0.5.0', fecha: '2026-12-30T19:32:40-05:00', titulo: 'Los cruces como son',
     resumen: 'Las vías principales siguen derecho en los tres cruces del circuito, con sus islas, líneas y señales pintadas según la vista satelital.',
     cambios: [
       { texto: 'El Tambo: la autopista sigue derecho hacia Santa Rosa y el retorno se abre a la izquierda, con sus islas amarillas, el carril que baja con su PARE y la vía El Tambo.', capturas: [{ archivo: 'tambo.webp', alt: 'Cruce de El Tambo desde arriba: la autopista continua, cuatro islas amarillas achuradas y la vía El Tambo' }, { archivo: 'tambo-via.webp', alt: 'Llegada a El Tambo desde la vía, con flechas en el piso, islas amarillas y el letrero de Retorno Boquerón' }] },
