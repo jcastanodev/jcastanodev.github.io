@@ -41,7 +41,7 @@ const leeSuelo = (d, x, z) => {
 };
 export const suelo = (x, z) => leeSuelo(TD, x, z);
 // Terreno en cualquier parte: el detallado cerca de la vía y el de 90 m más allá.
-const sueloLejos = (x, z) => {
+export const sueloLejos = (x, z) => {
   const X = x + OX, Y = -z + OY; if (X > T.x0 + 45 && X < T.x0 + (T.nx - 1) * T.paso - 45 && Y > T.y0 + 45 && Y < T.y0 + (T.ny - 1) * T.paso - 45) return suelo(x, z);
   const u = clamp((X - F.x0) / F.paso, 0, F.nx - 1.001), v = clamp((Y - F.y0) / F.paso, 0, F.ny - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * F.nx + i; return mix(mix(FD[k], FD[k + 1], a), mix(FD[k + F.nx], FD[k + F.nx + 1], a), b) - 3;
 };

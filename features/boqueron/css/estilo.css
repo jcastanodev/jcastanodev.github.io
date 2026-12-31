@@ -227,3 +227,35 @@ dialog.signo h2{font-size:50px;font-style:italic;font-weight:800;line-height:.95
 }
 @media(max-height:560px){.compCajon{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}#cImg{max-height:255px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}#estilo.sale{animation-name:none;opacity:1}}
+
+/* ---- show de año nuevo */
+.fin{color:#1a0d00;font-size:17px;min-height:40px;padding:6px 18px;text-transform:uppercase;letter-spacing:.04em}
+.fin::before{background:linear-gradient(100deg,#ffb11f,#ffe27a 45%,#ff7a2e);box-shadow:0 0 18px #ffb11f88,0 0 2px #fff inset;animation:finBrilla 2.4s ease-in-out infinite}
+.fin:hover::before{background:linear-gradient(100deg,#ffc23f,#fff0a8 45%,#ff8f4a)}
+@keyframes finBrilla{50%{box-shadow:0 0 30px #ffd25aee,0 0 2px #fff inset}}
+.enShow #hud,.enShow .portada,.enShow .garaje,.enShow #horas,.enShow .velo,.enShow #streamHud,.enShow .streamPanel,.enShow .streamOps{visibility:hidden!important}
+#showFin{position:fixed;inset:0;z-index:20;pointer-events:none;color:var(--papel);font-family:var(--titulo);text-shadow:0 2px 14px #000c}
+.sfFlash{position:absolute;inset:0;opacity:0;mix-blend-mode:screen}
+.sfVelo{position:absolute;inset:0;background:#05060a;opacity:1}
+.sfArriba{position:absolute;top:max(22px,env(safe-area-inset-top));left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:2px}
+.sfReloj{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.sfFecha{font:500 15px/1.2 Barlow,sans-serif;color:#d7d9dc;letter-spacing:.06em;text-transform:uppercase}
+.sfCuenta{position:absolute;left:0;right:0;top:calc(max(22px,env(safe-area-inset-top)) + 64px);text-align:center;font-size:58px;font-weight:800;font-style:italic;line-height:1;color:#fff}
+.sfCuenta.late{animation:sfLate 1s ease-out}
+@keyframes sfLate{0%{transform:scale(1.5);opacity:0}15%{opacity:1}100%{transform:scale(.92);opacity:.25}}
+.sfTitulo{position:absolute;left:0;right:0;bottom:12%;display:flex;flex-direction:column;align-items:center;opacity:0;transform:translateY(18px) scale(.96);transition:opacity .9s,transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.sfTitulo.ve{opacity:1;transform:none}
+.sfTitulo small{font-size:26px;font-weight:600;letter-spacing:.35em;text-transform:uppercase;color:#ffe08a}
+.sfTitulo b{font-size:min(24vh,170px,30vw);font-weight:800;font-style:italic;line-height:.9;background:linear-gradient(180deg,#fff6cf,#ffc83d 55%,#ff8a2a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px #ffb13d99)}
+.sfTitulo em{font:600 18px/1.3 Barlow,sans-serif;font-style:normal;margin-top:6px;color:#f1ede3;padding:0 16px;text-align:center}
+.sfViaje{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .5s}
+.sfViaje.ve{opacity:1}
+.sfViaje small{font-size:22px;letter-spacing:.4em;text-transform:uppercase;color:#ffcf5a}
+.sfViaje b{font-size:min(9vw,52px);font-weight:800;font-style:italic;text-align:center;padding:0 16px}
+.sfBotones{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:12px;pointer-events:auto}
+.sfBotones button{font-size:16px;min-height:40px;padding:6px 16px;color:var(--papel)}
+.sfBotones button::before{background:#0d0f13b8;box-shadow:inset 0 0 0 1.5px #ffffff38}
+@media(max-width:600px){.sfReloj{font-size:26px}.sfFecha{font-size:12px}.sfTitulo small{font-size:18px}.sfTitulo em{font-size:15px}.fin{font-size:15px;min-height:36px;padding:4px 14px}}
+
+.finPanel{display:none}
+@media (orientation:portrait) and (max-width:700px){body:not(.jugando) #horas .fin{display:none}.finPanel{display:block;width:calc(100% - 8px);margin:0 4px 9px}}
