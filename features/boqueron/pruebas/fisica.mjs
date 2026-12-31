@@ -1,0 +1,20 @@
+// Física sin gráficos: node features/boqueron/pruebas/fisica.mjs
+import fs from 'node:fs'; import path from 'node:path';
+const f = path.join(import.meta.dirname, '../js/fisica.js'), { crearFisica, estadoFisico } = await import('data:text/javascript;base64,' + Buffer.from(fs.readFileSync(f)).toString('base64'));
+let n = 0, mal = 0; const ok = (c, t) => { n++; if (!c) { mal++; console.log('FALLA', t); } };
+const L = 7000, mod = s => ((s % L) + L) % L, dist = (a, b) => mod(a - b + L / 2) - L / 2, dt = 1 / 120;
+const mundo = k => crearFisica({ via: () => ({ k, g: 0 }), dist, vuelta: mod, ANCHO: 4.3 });
+const E0 = (o = {}) => ({ s: 0, d: 0, v: 0, a: 0, giro: 0, inc: 0, sac: 0, ...estadoFisico(), ...o });
+const AUTO = { fis: { acel: 10.2, vmax: 66, freno: 12, agarre: 11.4, giro: 4.6, derrape: 1 }, medio: { ancho: .92, largo: 2.2 } }, MOTO = { fis: { acel: 6.6, vmax: 38, freno: 9.5, agarre: 9.6, giro: 5.5 }, medio: { ancho: .33, largo: 1 } };
+const nada = { gas: false, freno: false, dir: 0, mano: false, nitro: false }, corre = (F, E, m, veh, t, TR = [], ev = []) => { for (let i = 0; i < t / dt; i++) F.paso(E, typeof m === 'function' ? m(E, i * dt) : m, veh, TR, dt, (a, b) => ev.push(a)); return ev; };
+const F = mundo(0);
+{ const E = E0(); corre(F, E, { ...nada, gas: true }, MOTO, 60); ok(E.v > 34 && E.v < 39, 'XPulse llega a su tope: ' + E.v.toFixed(1)); ok(E.rpm <= 1 && E.marcha >= 5, 'marcha alta'); corre(F, E, { ...nada, freno: true }, MOTO, 6); ok(E.v === 0, 'frena del todo'); }
+{ const a = E0({ v: 30, nitro: 1 }), b = E0({ v: 30, nitro: 0 }); corre(F, a, { ...nada, gas: true, nitro: true }, AUTO, 3); corre(F, b, { ...nada, gas: true, nitro: true }, AUTO, 3); ok(a.v > b.v + 5, 'el nitro empuja'); ok(a.nitro < .1, 'el nitro se gasta'); }
+{ const F = mundo(.012), E = E0({ v: 24, d: -2 }), ev = corre(F, E, (e, t) => ({ ...nada, gas: true, dir: t < .8 ? 1 : 0, mano: t < .5 }), AUTO, .8); ok(ev.includes('derrapa'), 'el freno de mano abre el derrape'); ok(E.der > .25 && E.der < .83, 'ángulo de derrape razonable: ' + E.der.toFixed(2)); const ev2 = corre(F, E, { ...nada, gas: true, dir: 0 }, AUTO, 2.5); ok(ev2.includes('derrape') && Math.abs(E.der) < .1, 'se cierra solo y premia'); ok(E.puntos > 60, 'suma estilo'); }
+{ const E = E0({ v: 24 }); corre(F, E, { ...nada, gas: true, dir: 1, mano: true }, MOTO, .8); ok(E.der === 0, 'la moto no derrapa'); }
+for (const k of [.008, .014]) { const K = mundo(k), E = E0({ v: 20 }); let peor = 0; corre(K, E, e => { peor = Math.max(peor, Math.abs(e.d)); return { ...nada, gas: e.v < 20, dir: Math.max(-1, Math.min(1, -e.d * .5 - e.a * 3 + k * 12)) }; }, AUTO, 8); ok(peor < 3.4, `se puede seguir una curva de ${Math.round(1 / k)} m a 72 km/h: ${peor.toFixed(1)}`); }
+{ const E = E0({ v: 34 }), TR = [{ s: 40, d: 0, carril: 0, v: 7, v0: 7, l: 16, w: 2.6, t: 'mula', golpe: 0 }], ev = corre(F, E, { ...nada, gas: true }, MOTO, 1.6, TR); ok(ev.includes('caida'), 'pegarle duro a una mula tumba la moto'); corre(F, E, nada, MOTO, 4, TR); ok(E.caida === 0 && Number.isFinite(E.d), 'se levanta'); }
+{ const E = E0({ v: 25, d: 1.9 }), TR = [{ s: 30, d: 0, carril: -1.9, v: 10, v0: 10, l: 4, w: 1.8, t: 'carro', golpe: 0 }], ev = corre(F, E, { ...nada, gas: true }, MOTO, 3, TR); ok(ev.filter(q => q === 'roce').length === 1, 'una rozada por adelantamiento'); ok(E.combo === 2, 'encadena'); }
+{ const TR = [{ s: 0, d: -1.9, carril: -1.9, v: 13, v0: 13, l: 4, w: 1.8, t: 'carro', golpe: 0 }, { s: 30, d: -1.9, carril: -1.9, v: 7, v0: 7, l: 16, w: 2.6, t: 'mula', golpe: 0 }]; let junta = 1e9; for (let i = 0; i < 20 * 20; i++) { F.trafico(TR, .05); F.avanza(TR, .05); if (Math.abs(TR[0].d - TR[1].d) < 2.2) junta = Math.min(junta, dist(TR[1].s, TR[0].s) - 10); } ok(TR[0].carril > 0 && dist(TR[0].s, TR[1].s) > 0, 'el carro adelanta a la mula'); ok(junta > .3, 'sin atravesarla: ' + junta.toFixed(1)); }
+{ const E = E0({ v: 25, a: .5 }); corre(F, E, { ...nada, gas: true, dir: 1 }, AUTO, 2); ok(Math.abs(E.d) < 3.6, 'el muro contiene'); }
+console.log(mal ? `${mal} de ${n} fallaron` : `${n} pruebas pasan`); process.exit(mal ? 1 : 0);
