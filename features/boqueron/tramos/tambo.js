@@ -64,7 +64,7 @@ export default {
     { s: 3806, lado: 1, d: 15, tipo: 'reverso', texto: 'octagono', ancho: 1.1, alto: 1.1, altura: 2.0 },
     { s: 3800, lado: -1, d: 12, tipo: 'verde', ancho: 3.2, alto: 1.1, altura: 1.3, texto: ['RETORNO', 'BOQUERÓN'] },
     { s: 3852, lado: -1, d: 7.6, tipo: 'blanca', ancho: 1.6, alto: 1.2, altura: 1.1, texto: ['PRECAUCIÓN', 'ZONA EN', 'OBSERVACIÓN'] },
-    { s: 3885, lado: 1, d: 6, tipo: 'vel30' },
+    { s: 3885, lado: 1, d: 7, tipo: 'vel30' },
     { s: 3998, lado: -1, d: 6.9, tipo: 'vel30' }
   ],
 
