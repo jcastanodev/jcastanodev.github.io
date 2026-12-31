@@ -2,7 +2,7 @@
 // Cómo agregar una: sección "Versiones y notas" del README.
 export const VERSIONES = [
   {
-    version: '0.4.1', fecha: '2026-12-30T19:10:00-05:00', titulo: 'Mejoras internas',
+    version: '0.4.1', fecha: '2026-12-30T19:06:52-05:00', titulo: 'Mejoras internas',
     resumen: 'Cambios por dentro para preparar más rápido las próximas versiones.',
     cambios: [
       { texto: 'Mejoras internas. El juego se ve y se maneja igual.' },
