@@ -55,7 +55,7 @@ function eventoValido(ev) {
  * Devuelve { cierra() }; tras cerrar no emite más eventos ni estados ni reconecta.
  */
 export function conecta({
-  fuente, canal, clave, url, base = 0, alEvento, alEstado,
+  fuente, canal, clave, url, base = 0, alEvento, alEstado, alMensaje,
   WS = globalThis.WebSocket,
   espera = (fn, ms) => globalThis.setTimeout(fn, ms),
 } = {}) {
@@ -90,11 +90,13 @@ export function conecta({
       for (const m of marco.messages) {
         if (!m || typeof m !== 'object') continue;
         const ev = normaliza(m.type, m.data);
+        if (alMensaje) alMensaje(m.type, m.data, ev);
         if (ev) emite(ev);
       }
       return;
     }
     const ev = normaliza(marco.type, marco.data);
+    if (alMensaje) alMensaje(marco.type, marco.data, ev);
     if (ev) emite(ev);
   }
 

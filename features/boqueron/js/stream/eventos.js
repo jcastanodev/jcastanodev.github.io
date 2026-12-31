@@ -58,10 +58,15 @@ function fotoDe(...imagenes) {
 }
 
 /** Usuario desde el mensaje de TikTok: id sin @, nombre de 1 a 40 y foto https. */
-function userOf(data) {
-  const u = data && data.user;
+function lee(u, alias) {
   if (!u || typeof u !== 'object') return null;
-  let id = u.uniqueId || u.displayId || u.userId || u.idStr || u.id;
+  const publico = u.uniqueId || u.displayId, numero = [u.userId, u.idStr, u.id].find(x => x && String(x) !== '0');
+  if (publico && numero && alias) {
+    alias.set(String(numero), String(publico));
+    if (alias.size > MAX_VISTOS) alias.delete(alias.keys().next().value);
+  }
+  // Hay mensajes que solo traen el número: se cambia por el @ para que sea el mismo corredor.
+  let id = publico || (alias && alias.get(String(numero))) || numero;
   if (id == null) return null;
   id = String(id).trim().replace(/^@+/, '');
   if (!id || id === '0') return null;
@@ -75,9 +80,19 @@ function userOf(data) {
   return { id, nombre, foto };
 }
 
+/** El usuario va en `user`; si falta, en el texto que TikTok arma para mostrar ("Fulano dio me gusta"). */
+function buscaUsuario(data, alias) {
+  const directo = lee(data && data.user, alias);
+  if (directo) return directo;
+  const texto = data && data.common && data.common.displayText, piezas = texto && (texto.pieces || texto.piecesList);
+  if (Array.isArray(piezas)) for (const p of piezas) { const u = lee(p && p.userValue && p.userValue.user, alias); if (u) return u; }
+  return null;
+}
+
 /** Crea un normalizador con su propia memoria de duplicados (últimos 2000). */
 export function crearNormalizador() {
-  const vistos = new Set();
+  const vistos = new Set(), alias = new Map();
+  const userOf = data => buscaUsuario(data, alias);
 
   function esDuplicado(data) {
     const c = data.common;

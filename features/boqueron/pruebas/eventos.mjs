@@ -219,6 +219,16 @@ const FOTO2 = 'https://cdn.ejemplo.com/otra.jpg';
   ok(n('WebcastBarrageMessage', {}) === null, 'efecto sin usuario');
 }
 
+// Taps sin el usuario completo: solo con el número, o con el usuario en el texto para mostrar.
+{
+  const n = crearNormalizador(), juan = { id: '77', displayId: 'juan', nickname: 'Juan' };
+  n('WebcastChatMessage', { user: juan, content: 'hola' });
+  igual(n('WebcastLikeMessage', { user: { id: '77', nickname: 'Juan' }, count: 5 }), { tipo: 'tap', id: 'juan', nombre: 'Juan', foto: '', cantidad: 5 }, 'el número lleva al mismo corredor');
+  for (const campo of ['pieces', 'piecesList']) for (const user of [undefined, { id: '0' }]) {
+    igual(n('WebcastLikeMessage', { user, count: 2, common: { displayText: { [campo]: [{ stringValue: 'x' }, { userValue: { user: juan } }] } } }), { tipo: 'tap', id: 'juan', nombre: 'Juan', foto: '', cantidad: 2 }, 'usuario en el texto');
+  }
+}
+
 // 9. Presencia: seguir o compartir mete a la persona, y la lista de espectadores trae a los presentes.
 {
   const n = crearNormalizador();

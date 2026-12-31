@@ -215,6 +215,11 @@
     <select id="smRetencion"><option value="5">5 minutos</option><option value="10">10 minutos</option><option value="30">30 minutos</option><option value="60">1 hora</option></select>
   </label>
   <p class="nota">Si vuelve antes, recupera sus puntos y su vehículo. Después se borran.</p>
+  <details class="registro"><summary>Avisos que llegan de TikTok</summary>
+    <p id="smRegistroVacio" class="nota">Todavía no ha llegado ninguno.</p>
+    <ul id="smRegistro"></ul>
+    <button id="smCopiar" class="sec" type="button" hidden>Copiar registro</button>
+  </details>
   <p id="smAviso" class="nota" role="status" aria-live="polite"></p>
   <div class="botonesMenuStream">
     <button id="smSeguir" class="pri" type="button" autofocus>Seguir</button>

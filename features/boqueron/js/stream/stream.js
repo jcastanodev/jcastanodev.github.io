@@ -79,7 +79,7 @@ export function crearStream(deps) {
     stCola: $id('stCola'), stCorto: $id('stCorto'), stEventos: $id('stEventos'), stCaida: $id('stCaida'), stMenu: $id('stMenu'), stOcultar: $id('stOcultar'),
     dStreamMenu: $id('dStreamMenu'), smCanal: $id('smCanal'), smLimite: $id('smLimite'),
     smAviso: $id('smAviso'), smSeguir: $id('smSeguir'), smNueva: $id('smNueva'), smSalir: $id('smSalir'),
-    smGente: $id('smGente'), smVacio: $id('smVacio'), smQuietos: $id('smQuietos'), smRetencion: $id('smRetencion'), smCuenta: $id('smCuenta'), smAjuste: $id('smAjuste'), smAforo: $id('smAforo'),
+    smGente: $id('smGente'), smVacio: $id('smVacio'), smQuietos: $id('smQuietos'), smRetencion: $id('smRetencion'), smCuenta: $id('smCuenta'), smAjuste: $id('smAjuste'), smAforo: $id('smAforo'), smRegistro: $id('smRegistro'), smRegistroVacio: $id('smRegistroVacio'), smCopiar: $id('smCopiar'),
   };
   const filas = [];
   for (let i = 0; i < 5; i++) {
@@ -127,6 +127,19 @@ export function crearStream(deps) {
 
   const cifra = n => Number(n || 0).toLocaleString('es-CO');
   let espectadores = null;
+  // Últimos mensajes que llegaron de TikTok, para saber si algo no llegó o llegó sin usuario.
+  const registro = [];
+  function anota(tipo, data, ev) {
+    if (typeof tipo !== 'string' || ev?.tipo === 'espectadores') return;
+    const deInteres = ev || /Like|Chat|Gift|Member|Social|Barrage/.test(tipo);
+    if (!deInteres) return;
+    registro.push({ hora: new Date().toLocaleTimeString('es-CO'), tipo: tipo.replace(/^Webcast|Message$/g, ''), quien: ev ? ev.nombre : '', id: ev?.id, hizo: ev ? ev.tipo + (ev.tipo === 'tap' ? ` ×${ev.cantidad}` : '') : 'no se usó', ...(ev ? {} : { crudo: JSON.stringify(data)?.slice(0, 1500) }) });
+    if (registro.length > 60) registro.shift();
+  }
+  function pintaRegistro() {
+    ui.smRegistroVacio.hidden = registro.length > 0; ui.smCopiar.hidden = !registro.length;
+    ui.smRegistro.replaceChildren(...registro.slice(-15).reverse().map(r => { const li = document.createElement('li'); li.textContent = `${r.hora} · ${r.quien || r.tipo} · ${r.hizo}`; return li; }));
+  }
   const conAjuste = () => leerConfig().ajuste !== false;
   const retencionMin = () => { const n = Number(leerConfig().retencion); return [5, 10, 30, 60].includes(n) ? n : RETENCION_MIN; };
 
@@ -378,6 +391,7 @@ export function crearStream(deps) {
       f.boton.textContent = f.fuera ? 'Devolver' : 'Sacar';
       f.boton.setAttribute('aria-label', `${f.boton.textContent} a ${p.nombre || p.id}`);
     }
+    pintaRegistro();
     const quietos = lista.filter(p => p.lugar !== 'fuera' && p.quieto >= QUIETO_MIN * 60000).length;
     ui.smQuietos.hidden = !quietos;
     ui.smQuietos.textContent = quietos === 1 ? `Sacar al que lleva ${QUIETO_MIN} min quieto` : `Sacar a los ${quietos} que llevan ${QUIETO_MIN} min quietos`;
@@ -466,7 +480,7 @@ export function crearStream(deps) {
       return par;
     });
     estadoConexion = { estado: 'conectando', texto: 'Conectando…' };
-    limpiaEventos();
+    limpiaEventos(); registro.length = 0;
     focoId = null; focoCorredor = null; focoToma = 'persecucion';
     corteCam = true; estadoCamIniciada = false;
     tUI = 0; dirty = false; tGuardado = 0;
@@ -495,7 +509,7 @@ export function crearStream(deps) {
       fuente,
       canal: fuente === 'euler' ? canal : '',
       clave: fuente === 'euler' ? clave : undefined,
-      base: cantidadDemo,
+      base: cantidadDemo, alMensaje: anota,
       alEvento: ev => {
         if (!activo) return;
         procesarEvento(ev, performance.now(), false);
@@ -724,6 +738,11 @@ export function crearStream(deps) {
   ui.smAjuste.addEventListener('change', () => {
     const cfg = leerConfig(); cfg.ajuste = ui.smAjuste.checked; escribeConfig(cfg);
     carrera?.ponAjuste(cfg.ajuste);
+  });
+  ui.smCopiar.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(JSON.stringify(registro, null, 1)); ui.smCopiar.textContent = 'Copiado'; }
+    catch { ui.smCopiar.textContent = 'No se pudo copiar'; }
+    setTimeout(() => { ui.smCopiar.textContent = 'Copiar registro'; }, 1500);
   });
   ui.smQuietos.addEventListener('click', () => {
     if (!carrera) return;

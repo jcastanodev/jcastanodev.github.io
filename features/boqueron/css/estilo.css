@@ -183,6 +183,7 @@ dialog.signo h2{font-size:50px;font-style:italic;font-weight:800;line-height:.95
 .streamEventos li{--c:#fbfaf3;display:flex;align-items:center;gap:10px;max-width:100%;padding:5px 11px 5px 10px;background:#0d0f13d9;border-left:5px solid var(--c);font-size:16px;line-height:1.25;animation:eventoEntra .22s ease-out}
 .streamEventos li>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.streamEventos strong{flex:none;font:italic 800 23px/1 var(--titulo);color:var(--c);font-variant-numeric:tabular-nums}.streamEventos strong:empty{display:none}
 .streamEventos li[data-tipo=tap]{--c:#83ffab}.streamEventos li[data-tipo=regalo]{--c:#ff6a3d}.streamEventos li[data-tipo=entra]{--c:#7fa6ff}
+.registro{margin:0 0 14px;border-top:1px solid var(--linea);padding-top:10px}.registro summary{cursor:pointer;font-size:16px;min-height:32px}.registro ul{list-style:none;margin:6px 0 10px;padding:0;max-height:200px;overflow-y:auto;font-size:14px;line-height:1.6;color:#d9d8d2;overflow-wrap:anywhere}.registro button{font-size:16px}
 @keyframes eventoEntra{from{opacity:0;transform:translateX(-14px)}}
 .genteCab{display:flex;align-items:baseline;justify-content:space-between;margin-top:14px}.genteCab h3{margin:0;font:700 24px/1.1 var(--titulo)}.genteCab span{color:var(--gris);font-size:15px}
 .gente{list-style:none;margin:8px 0 12px;padding:0;max-height:min(300px,38dvh);overflow-y:auto;overscroll-behavior:contain}.gente:empty{display:none}
