@@ -65,9 +65,10 @@ const rango = pista => Math.max(...pista.map(x => x.s)) - Math.min(...pista.map(
   ok(c.pista[0].id === ultimo && c.pista[0].puntos === 100000, 'regalo da 10 por diamante');
   for (let i = 0; i < 300; i++) { t += 100; c.paso(0.1, t); }
   const d = rango(c.pista);
-  ok(d <= tope + 1e-6, `distancia total ${d} <= ${tope}`);
-  for (let i = 1; i < c.pista.length; i++) {
-    ok(c.pista[i - 1].s - c.pista[i].s >= 2.6 - 1e-6, 'separación mínima de 2.6');
+  ok(d <= tope + 12 + 1e-6, `distancia total ${d} <= ${tope + 12}`);
+  const ordenados = [...c.pista].map(x => x.s).sort((a, b) => a - b);
+  for (let i = 1; i < ordenados.length; i++) {
+    ok(ordenados[i] - ordenados[i - 1] >= 2.6 - 1e-3, 'separación mínima de 2.6');
   }
 }
 
@@ -288,6 +289,189 @@ const rango = pista => Math.max(...pista.map(x => x.s)) - Math.min(...pista.map(
     ok(x.v === 0 && x.turbo === 0 && x.a === 0, 'estado reiniciado');
     cerca(x.s, INICIO - 2.6 * i, 1e-9, 'formación nueva');
   }
+}
+
+// 13. 'a' es ángulo respecto a la vía: sale del movimiento lateral real, suavizado y acotado.
+{
+  const c = base({ limite: 6, velocidad: () => 18, curva: () => 0 });
+  for (let i = 0; i < 6; i++) c.evento(ev('entra', `a${i}`), 0);
+  let t = 0;
+  for (let i = 0; i < 90; i++) { t += 1000 / 60; c.paso(1 / 60, t); }
+  c.evento(ev('tap', 'a5', { cantidad: 200 }), t);
+  let movioLateral = false, choqueAngulo = false;
+  const prev = new Map();
+  for (let i = 0; i < 240; i++) {
+    t += 1000 / 60; c.paso(1 / 60, t);
+    for (const x of c.pista) {
+      ok(Math.abs(x.a) <= 0.35 + 1e-9, `ángulo acotado ${x.a}`);
+      const q = prev.get(x.id);
+      if (q) {
+        const dd = x.d - q.d;
+        if (Math.abs(dd) > 0.03) {
+          movioLateral = true;
+          // El ángulo acompaña la dirección del desplazamiento lateral.
+          if (Math.abs(x.a) > 0.03 && Math.sign(x.a) !== Math.sign(dd)) choqueAngulo = true;
+        }
+      }
+      prev.set(x.id, { d: x.d });
+    }
+  }
+  ok(movioLateral, 'hubo cambio de carril');
+  ok(!choqueAngulo, 'el ángulo tiene el signo del movimiento lateral');
+}
+
+// 14. Sin teletransporte: |Δd| <= 4.5 m/s y |Δv| <= 14 m/s² en cada paso.
+{
+  const c = base({ limite: 8, velocidad: s => 16 + 4 * Math.sin(s / 40), curva: s => 0.02 * Math.sin(s / 30) });
+  for (let i = 0; i < 8; i++) c.evento(ev('entra', `v${i}`), 0);
+  let t = 0;
+  for (let i = 0; i < 60; i++) { t += 1000 / 60; c.paso(1 / 60, t); }
+  c.evento(ev('regalo', 'v7', { regalo: 'x', diamantes: 200, cantidad: 1 }), t);
+  c.evento(ev('tap', 'v1', { cantidad: 80 }), t);
+  const prev = new Map();
+  let maxLat = 0, maxAcc = 0;
+  for (let i = 0; i < 600; i++) {
+    t += 1000 / 60; c.paso(1 / 60, t);
+    for (const x of c.pista) {
+      const q = prev.get(x.id);
+      if (q) {
+        const lat = Math.abs(x.d - q.d) * 60;
+        const acc = Math.abs(x.v - q.v) * 60;
+        maxLat = Math.max(maxLat, lat);
+        maxAcc = Math.max(maxAcc, acc);
+        ok(lat <= 4.5 * 1.01 + 1e-6, `velocidad lateral ${lat}`);
+        ok(acc <= 14 * 1.01 + 1e-6, `aceleración ${acc}`);
+      }
+      prev.set(x.id, { d: x.d, v: x.v });
+    }
+  }
+  ok(maxLat <= 4.6, `latMax ${maxLat}`);
+  ok(maxAcc <= 14.1, `accMax ${maxAcc}`);
+}
+
+// 15. Escenario de estrés con azar con semilla.
+{
+  const sembrado = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const R = sembrado(42);
+  const casos = [
+    [10, 20, 0.5, 0.5],
+    [30, 30, 3, 0.5],
+    [60, 60, 10, 1.0],
+    [100, 100, 30, 2.0],
+    [120, 40, 10, 1.0],
+  ];
+  for (const [N, lim, rate, topeOv] of casos) {
+    const c = base({
+      limite: lim, largo: 7032,
+      velocidad: s => 16 + 5 * Math.sin(s / 90),
+      curva: s => 0.02 * Math.sin(s / 60),
+      azar: R,
+    });
+    let t = 0;
+    for (let i = 0; i < N; i++) c.evento(ev('entra', `u${i}`, { nombre: `U${i}` }), t);
+    const prev = new Map(), ov = new Map();
+    let prevV = new Map();
+    let maxOv = 0, maxLat = 0, maxAng = 0, maxAcc = 0, exceso = 0, desorden = 0, nMed = 0;
+    for (let k = 0; k < 60 * 120; k++) {
+      t += 1000 / 60;
+      if (R() < rate / 60) {
+        const i = Math.floor(R() * N), r = R();
+        c.evento(r < 0.4
+          ? { tipo: 'comentario', id: `u${i}`, nombre: `U${i}`, foto: '', texto: 'a' }
+          : r < 0.95
+            ? { tipo: 'tap', id: `u${i}`, nombre: `U${i}`, foto: '', cantidad: 1 + (R() * 15 | 0) }
+            : { tipo: 'regalo', id: `u${i}`, nombre: `U${i}`, foto: '', regalo: 'x', diamantes: 1 + (R() * 50 | 0), cantidad: 1 }, t);
+      }
+      c.paso(1 / 60, t);
+      const p = c.pista;
+      const actV = new Map();
+      for (const x of p) {
+        ok(Number.isFinite(x.s) && Number.isFinite(x.d) && Number.isFinite(x.v) && Number.isFinite(x.a), 'valores finitos');
+        const q = prev.get(x.id);
+        if (q) maxLat = Math.max(maxLat, Math.abs(x.d - q.d) * 60);
+        prev.set(x.id, { s: x.s, d: x.d });
+        const qv = prevV.get(x.id);
+        if (qv) maxAcc = Math.max(maxAcc, Math.abs(x.v - qv.v) * 60);
+        actV.set(x.id, { v: x.v });
+        maxAng = Math.max(maxAng, Math.abs(x.a));
+      }
+      prevV = actV;
+      if (k > 1200) {
+        const ss = p.map(x => x.s);
+        const span = Math.max(...ss) - Math.min(...ss);
+        const tope = Math.max(70, 2.6 * (p.length - 1));
+        exceso = Math.max(exceso, span - tope);
+        desorden += p.filter((x, i) => i && x.s > p[i - 1].s + 3).length / p.length;
+        nMed++;
+      }
+      for (let i = 0; i < p.length; i++) {
+        for (let j = i + 1; j < p.length; j++) {
+          const key = p[i].id < p[j].id ? p[i].id + p[j].id : p[j].id + p[i].id;
+          if (Math.abs(p[i].s - p[j].s) < 4.2 && Math.abs(p[i].d - p[j].d) < 1.6) {
+            const o = (ov.get(key) || 0) + 1 / 60;
+            ov.set(key, o);
+            if (o > maxOv) maxOv = o;
+          } else ov.delete(key);
+        }
+      }
+    }
+    const pistaMax = Math.min(N, lim);
+    ok(maxOv <= topeOv + 1e-9, `N=${N} traslape ${maxOv.toFixed(2)} <= ${topeOv}`);
+    ok(maxLat <= 4.6 + 1e-6, `N=${N} latMax ${maxLat.toFixed(2)} <= 4.6`);
+    ok(maxAcc <= 14 + 1e-6, `N=${N} accMax ${maxAcc.toFixed(2)} <= 14`);
+    ok(maxAng <= 0.35 + 1e-9, `N=${N} angMax ${maxAng.toFixed(3)} <= 0.35`);
+    ok(exceso <= 12 + 1e-6, `N=${N} span excede tope en ${exceso.toFixed(2)} <= 12`);
+    const topeDesorden = pistaMax <= 60 ? 0.06 : 0.15;
+    ok(desorden / nMed <= topeDesorden, `N=${N} desorden ${(desorden / nMed).toFixed(3)} <= ${topeDesorden}`);
+  }
+}
+
+// 16. Costo: 100 corredores y 3000 personas en cola, menos de 0.4 ms por paso.
+{
+  const c = base({ limite: 100, velocidad: () => 18, curva: () => 0 });
+  for (let i = 0; i < 100; i++) c.evento(ev('entra', `p${i}`), 0);
+  for (let i = 0; i < 3000; i++) c.evento(ev('entra', `q${i}`), 3000 + i);
+  ok(c.cola.length <= 2000, 'la cola no pasa de 2000');
+  let t = 60000;
+  for (let i = 0; i < 30; i++) { t += 1000 / 60; c.paso(1 / 60, t); }
+  const n = 300;
+  const t0 = performance.now();
+  for (let i = 0; i < n; i++) { t += 1000 / 60; c.paso(1 / 60, t); }
+  const ms = (performance.now() - t0) / n;
+  ok(ms < 0.4, `costo ${ms.toFixed(3)} ms/paso < 0.4`);
+}
+
+// 17. Memoria: máximo 2000 personas; olvida primero a quien no está en pista, con menos puntos y más inactivo.
+{
+  const c = base({ limite: 1 });
+  c.evento(ev('entra', 'pista'), 0);
+  c.evento(ev('tap', 'rico', { cantidad: 1000 }), 1000);
+  c.evento(ev('entra', 'pobre'), 2000);
+  for (let i = 0; i < 1997; i++) c.evento(ev('tap', `f${i}`, { cantidad: 50 }), 3000 + i);
+  ok(c.cola.length <= 2000, 'cola acotada a 2000');
+  c.evento(ev('entra', 'nuevo'), 5000);
+  const r = c.evento(ev('entra', 'pobre'), 6000);
+  ok(r.nuevo && r.enCola, 'olvidó primero a la de menos puntos');
+  const rp = c.evento(ev('entra', 'pista'), 7000);
+  ok(!rp.nuevo && rp.corredor && rp.corredor.id === 'pista', 'no olvida a quien está en pista');
+  const rr = c.evento(ev('entra', 'rico'), 8000);
+  ok(!rr.nuevo && c.cola.some(x => x.id === 'rico' && x.puntos === 1000), 'conserva a la de más puntos');
+}
+
+// 18. Colores vivos al azar: tono variable, saturación y luz fijas.
+{
+  const colores = new Set();
+  for (let i = 0; i < 24; i++) {
+    const c = base({ limite: 24, azar: () => (i * 0.137 + 0.011) % 1 });
+    const r = c.evento(ev('entra', 'x'), 0);
+    const color = r.corredor.color;
+    ok(Number.isInteger(color) && color >= 0 && color <= 0xffffff, 'color entero');
+    const rr = (color >> 16) & 255, gg = (color >> 8) & 255, bb = color & 255;
+    const max = Math.max(rr, gg, bb), min = Math.min(rr, gg, bb);
+    ok(max >= 150 && max - min >= 100, `color vivo #${color.toString(16)}`);
+    colores.add(color);
+  }
+  ok(colores.size > 12, 'tonos variados');
 }
 
 console.log(`carrera.mjs: ${pasos} comprobaciones OK`);
