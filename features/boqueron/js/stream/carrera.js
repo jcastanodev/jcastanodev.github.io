@@ -18,6 +18,7 @@ const numero = (x, def = 0) => { const n = Number(x); return Number.isFinite(n) 
 export function crearCarrera({
   limite = 20, largo, inicio = 0, velocidad, curva,
   azar = Math.random, historial = null,
+  retencion = Infinity, ahora: arranque = 0, fecha = null, // ms que se guarda a quien no está en pista; fecha = Date.now()
 } = {}) {
   let tope = limita(Math.round(numero(limite, 20)), 1, 100);
   const pista = [];
@@ -26,12 +27,14 @@ export function crearCarrera({
   const personas = new Map();
   const historialBase = new Map();
   let ancla = numero(inicio, 0);
-  let reloj = 0;
+  let reloj = numero(arranque, 0);
+  let guarda = retencion > 0 ? Number(retencion) : Infinity;
+  let proximaLimpieza = 0;
   let siguienteLlegada = 1;
   let siguienteOrdenPuntos = 1;
   let ultimaRotacion = -1e9;
 
-  const vacio = () => ({ corredor: null, nuevo: false, enCola: false });
+  const vacio = () => ({ corredor: null, nuevo: false, enCola: false, puntos: 0, llega: '' });
   const velDe = s => Math.max(0, numero(velocidad ? velocidad(s) : 0, 0));
   const curvaDe = s => numero(curva ? curva(s) : 0, 0);
   const alAzarVehiculo = () => VEHICULOS_STREAM[limita(Math.floor(numero(azar(), 0) * VEHICULOS_STREAM.length), 0, VEHICULOS_STREAM.length - 1)];
@@ -75,12 +78,14 @@ export function crearCarrera({
       if (!e || typeof e !== 'object' || Array.isArray(e)) continue;
       if (typeof e.id !== 'string' || !e.id.trim()) continue;
       if (!Number.isFinite(e.puntos) || e.puntos < 0) continue;
+      const edad = Number.isFinite(e.visto) && Number.isFinite(fecha) ? Math.max(0, fecha - e.visto) : 0;
+      if (edad > guarda) continue;
       const id = e.id;
       const nombre = typeof e.nombre === 'string' && e.nombre ? e.nombre : id;
       const foto = typeof e.foto === 'string' ? e.foto : '';
       const vehiculo = VEHICULOS_STREAM.includes(e.vehiculo) ? e.vehiculo : alAzarVehiculo();
       const color = Number.isInteger(e.color) && e.color >= 0 && e.color <= 0xffffff ? e.color : alAzarColor();
-      historialBase.set(id, { id, nombre, foto, puntos: e.puntos, vehiculo, color });
+      historialBase.set(id, { id, nombre, foto, puntos: e.puntos, vehiculo, color, visto: reloj - edad });
     }
   }
   leeHistorial(historial);
@@ -94,6 +99,14 @@ export function crearCarrera({
     p.enPista = false;
     p.corredor = null;
     personas.delete(p.id);
+  }
+
+  /** Borra a quien lleva más de `guarda` ms fuera de la pista sin dar señales, para que la memoria no crezca. */
+  function olvidaVencidos(t) {
+    if (!Number.isFinite(guarda) || t < proximaLimpieza) return;
+    proximaLimpieza = t + 1000;
+    for (const p of [...personas.values()]) if (!p.enPista && t - p.visto > guarda) olvidaPersona(p);
+    for (const [id, h] of historialBase) if (t - h.visto > guarda) historialBase.delete(id);
   }
 
   function podaMemoria() {
@@ -139,6 +152,8 @@ export function crearCarrera({
       colaItem: null,
       entradaEn: 0,
       ultimaActividad: ahora,
+      visto: ahora,
+      fuera: false,
       cedidoEn: -1,
       carril: 0,
       cambioCarrilEn: ahora,
@@ -310,6 +325,7 @@ export function crearCarrera({
     p.enPista = false;
     p.corredor = null;
     p.entradaEn = 0;
+    p.visto = Math.max(p.visto, reloj);
     reparaCarriles();
     reordenaPista();
   }
@@ -468,9 +484,17 @@ export function crearCarrera({
     const t = Number.isFinite(ahora) ? ahora : reloj;
     if (Number.isFinite(ahora)) reloj = ahora;
 
-    let p, nuevo;
+    // Lista de presentes de TikTok: solo mete a quien falta. No cuenta como actividad ni devuelve a quien sacaron.
+    if (ev.lista && personas.has(id)) {
+      const q = personas.get(id);
+      if (!q.fuera) q.visto = t;
+      return vacio();
+    }
+
+    let p, nuevo, llega = '';
     if (personas.has(id)) {
       p = personas.get(id);
+      if (p.fuera) llega = 'vuelve';
       nuevo = false;
       if (typeof ev.nombre === 'string' && ev.nombre) p.nombre = ev.nombre;
       if (typeof ev.foto === 'string') p.foto = ev.foto;
@@ -478,9 +502,12 @@ export function crearCarrera({
       const creada = creaPersona(id, ev, t);
       p = creada.p;
       nuevo = creada.nuevo;
+      llega = nuevo ? 'nuevo' : 'vuelve';
     }
     p.cedidoEn = -1;
     p.ultimaActividad = t;
+    p.visto = t;
+    p.fuera = false;
     if (delta > 0) {
       p.puntos += delta;
       p.reachedAt = t;
@@ -495,7 +522,7 @@ export function crearCarrera({
     }
     reordenaPista();
     podaMemoria();
-    if (!personas.has(id)) return { corredor: null, nuevo, enCola: false };
+    if (!personas.has(id)) return { corredor: null, nuevo, enCola: false, puntos: delta, llega };
     rotaciones(t);
     const interaccion = tipo === 'comentario' || tipo === 'tap' || tipo === 'regalo';
     if (interaccion && p.enPista && p.corredor) p.corredor.turbo = 1;
@@ -503,6 +530,8 @@ export function crearCarrera({
       corredor: p.enPista ? p.corredor : null,
       nuevo,
       enCola: !p.enPista,
+      puntos: delta,
+      llega,
     };
   }
 
@@ -547,7 +576,46 @@ export function crearCarrera({
         if (!Number.isFinite(c.inc)) c.inc = 0;
       }
     }
+    olvidaVencidos(t);
     rotaciones(t);
+  }
+
+  /** Saca a alguien de la pista o de la cola. Conserva sus puntos durante `guarda` ms por si vuelve. */
+  function sacar(id, ahora) {
+    const p = personas.get(id);
+    if (!p || p.fuera) return false;
+    if (Number.isFinite(ahora)) reloj = ahora;
+    sacaDePista(p);
+    if (p.colaItem) { const i = cola.indexOf(p.colaItem); if (i >= 0) cola.splice(i, 1); p.colaItem = null; }
+    p.fuera = true;
+    p.visto = reloj;
+    rotaciones(reloj);
+    return true;
+  }
+
+  /** Deshace `sacar`: vuelve a la pista si hay puesto; si no, a la cola. */
+  function devolver(id, ahora) {
+    const p = personas.get(id);
+    if (!p || !p.fuera) return false;
+    if (Number.isFinite(ahora)) reloj = ahora;
+    p.fuera = false;
+    p.visto = p.ultimaActividad = reloj;
+    p.cedidoEn = -1;
+    ponEnCola(p);
+    reordenaPista();
+    rotaciones(reloj);
+    return true;
+  }
+
+  function ponRetencion(ms) { guarda = ms > 0 ? Number(ms) : Infinity; proximaLimpieza = 0; }
+
+  /** Todas las personas vivas. `quieto`: ms sin dar señales; `vence`: ms que faltan para olvidar a quien sacaron. */
+  function gente(ahora = reloj) {
+    return [...personas.values()].map(p => ({
+      id: p.id, nombre: p.nombre, puntos: p.puntos, color: p.color,
+      lugar: p.enPista ? 'pista' : p.fuera ? 'fuera' : 'cola',
+      quieto: Math.max(0, ahora - p.visto), vence: Math.max(0, guarda - (ahora - p.visto)),
+    }));
   }
 
   function ponLimite(n, ahora) {
@@ -597,13 +665,15 @@ export function crearCarrera({
     }
   }
 
-  function exporta() {
+  /** Con `ahora` (Date.now()) guarda cuándo se vio a cada persona, para que el plazo siga corriendo al recargar. */
+  function exporta(ahora) {
+    const visto = x => (Number.isFinite(ahora) ? { visto: Math.round(x.enPista ? ahora : ahora - (reloj - x.visto)) } : {});
     const todos = new Map();
     for (const [id, h] of historialBase) {
-      todos.set(id, { id, nombre: h.nombre, foto: h.foto, puntos: h.puntos, vehiculo: h.vehiculo, color: h.color });
+      todos.set(id, { id, nombre: h.nombre, foto: h.foto, puntos: h.puntos, vehiculo: h.vehiculo, color: h.color, ...visto(h) });
     }
     for (const [id, p] of personas) {
-      todos.set(id, { id, nombre: p.nombre, foto: p.foto, puntos: p.puntos, vehiculo: p.vehiculo, color: p.color });
+      todos.set(id, { id, nombre: p.nombre, foto: p.foto, puntos: p.puntos, vehiculo: p.vehiculo, color: p.color, ...visto(p) });
     }
     const lista = [...todos.values()];
     lista.sort((a, b) => {
@@ -616,5 +686,5 @@ export function crearCarrera({
     };
   }
 
-  return { evento, paso, pista, cola, ponLimite, nuevaCarrera, exporta };
+  return { evento, paso, pista, cola, ponLimite, nuevaCarrera, exporta, sacar, devolver, gente, ponRetencion };
 }

@@ -498,4 +498,40 @@ const rango = pista => Math.max(...pista.map(x => x.s)) - Math.min(...pista.map(
   }
 }
 
+// Sacar a mano, volver dentro del plazo y olvidar después.
+{
+  const MIN = 60000, c = base({ limite: 2, retencion: 10 * MIN });
+  let r = c.evento(ev('entra', 'a'), 0);
+  ok(r.corredor && r.llega === 'nuevo', 'con puestos libres, entrar al live mete a la pista sin interactuar');
+  r = c.evento(ev('tap', 'a', { cantidad: 40 }), 0);
+  ok(r.puntos === 40 && r.llega === '', 'el evento dice cuántos puntos ganó');
+  c.evento(ev('entra', 'b'), 0);
+  ok(c.evento(ev('entra', 'z'), 0).enCola, 'llena, va a la cola');
+  ok(c.sacar('a', 1000) && !c.sacar('a', 1000) && !c.sacar('nadie', 1000), 'sacar una sola vez');
+  ok(!c.pista.some(x => x.id === 'a') && c.pista.some(x => x.id === 'z') && !c.cola.length, 'el puesto lo toma quien esperaba');
+  c.evento({ ...ev('entra', 'a'), lista: true }, 2000);
+  ok(c.gente(2000).find(x => x.id === 'a').lugar === 'fuera', 'la lista de presentes no devuelve a quien sacaron');
+  c.sacar('b', 2000);
+  r = c.evento(ev('entra', 'a'), 9 * MIN);
+  ok(r.llega === 'vuelve' && r.corredor.puntos === 40, 'vuelve a tiempo con sus puntos');
+  c.sacar('a', 9 * MIN); ok(c.devolver('a', 9 * MIN) && c.pista.some(x => x.id === 'a'), 'devolver deshace');
+  c.sacar('a', 9 * MIN); c.paso(0.1, 20 * MIN);
+  ok(!c.gente().some(x => x.id === 'a' || x.id === 'b'), 'vencido el plazo se borran');
+  ok(c.pista.some(x => x.id === 'z'), 'quien sigue en pista no se borra solo');
+  r = c.evento(ev('entra', 'a'), 20 * MIN);
+  ok(r.llega === 'nuevo' && r.corredor.puntos === 0, 'después del plazo empieza de cero');
+}
+
+// El plazo sigue corriendo al recargar la página.
+{
+  const MIN = 60000, c = base({ retencion: 10 * MIN });
+  c.evento(ev('tap', 'a', { cantidad: 7 }), 0); c.evento(ev('tap', 'b', { cantidad: 9 }), 0); c.sacar('b', 0);
+  c.paso(0.1, 6 * MIN);
+  const historial = JSON.parse(JSON.stringify(c.exporta(1e12)));
+  const otra = minutos => base({ retencion: 10 * MIN, historial, fecha: 1e12 + minutos * MIN, ahora: 500 });
+  ok(otra(3).evento(ev('entra', 'b'), 600).corredor.puntos === 9, 'b vuelve a los 9 min');
+  ok(otra(5).evento(ev('entra', 'b'), 600).corredor.puntos === 0, 'b venció a los 11 min');
+  ok(otra(5).evento(ev('entra', 'a'), 600).corredor.puntos === 7, 'a estaba en pista al guardar');
+}
+
 console.log(`carrera.mjs: ${pasos} comprobaciones OK`);

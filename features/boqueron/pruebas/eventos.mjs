@@ -200,13 +200,23 @@ const FOTO2 = 'https://cdn.ejemplo.com/otra.jpg';
 // 8. Tipos desconocidos y datos inválidos no rompen.
 {
   const n = crearNormalizador();
-  ok(n('WebcastSocialMessage', { common: { msgId: 'u1' }, user: { uniqueId: 'x', nickname: 'X' } }) === null, 'tipo desconocido');
+  ok(n('WebcastPollMessage', { common: { msgId: 'u1' }, user: { uniqueId: 'x', nickname: 'X' } }) === null, 'tipo desconocido');
   ok(n('WebcastMemberMessage', null) === null, 'data null');
   ok(n('WebcastMemberMessage', {}) === null, 'sin usuario');
   ok(n('WebcastRoomUserSeqMessage', {}) === null, 'espectadores sin total');
   ok(n('WebcastGiftMessage', { common: { msgId: 'u2' }, user: { uniqueId: 'x', nickname: 'X' }, repeatEnd: 1 }) !== null, 'regalo sin detalles usa valores por defecto');
   const reg = n('WebcastGiftMessage', { common: { msgId: 'u3' }, user: { uniqueId: 'x', nickname: 'X' }, repeatEnd: 1 });
   ok(reg && reg.regalo === 'Regalo' && reg.diamantes === 1 && reg.cantidad === 1, 'valores por defecto del regalo');
+}
+
+// 9. Presencia: seguir o compartir mete a la persona, y la lista de espectadores trae a los presentes.
+{
+  const n = crearNormalizador();
+  igual(n('WebcastSocialMessage', { user: { uniqueId: 's', nickname: 'Sara' } }), { tipo: 'entra', id: 's', nombre: 'Sara', foto: '' }, 'seguir cuenta como entrar');
+  for (const campo of ['ranks', 'ranksList', 'topViewers']) {
+    const r = n('WebcastRoomUserSeqMessage', { total: '3', [campo]: [{ user: { uniqueId: 'p', nickname: 'Pau' } }, { user: undefined }, null] });
+    igual(r, { tipo: 'espectadores', total: 3, presentes: [{ id: 'p', nombre: 'Pau', foto: '' }] }, campo);
+  }
 }
 
 console.log(`eventos.mjs: ${pasos} comprobaciones OK`);
