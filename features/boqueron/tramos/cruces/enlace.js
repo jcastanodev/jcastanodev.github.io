@@ -207,7 +207,7 @@ export default {
     },
     {
       borde: isla2Borde,
-      tipo: 'achurado', color: 'blanca', fondo: false, angulo: 135, paso: 2.2, franja: .6
+      tipo: 'achurado', color: 'blanca', fondo: false, angulo: 30, paso: 2.2, franja: .6
     }
   ],
   lineas: [

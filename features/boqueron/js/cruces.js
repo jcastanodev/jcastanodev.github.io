@@ -422,10 +422,10 @@ function dibujarCruce(cr, G, ctx) {
     const densa = densaPoligono(pts, 2);
     if (isla.tipo === 'pasto') {
       dib.poligonoPasto(lPasto, pts, .118, 2);
-      dib.tiraDesp(lSol, densa, 0, signo * .15, .12, COL.concreto, { cerrado: true });
+      dib.tiraDesp(lSol, densa, 0, signo * .15, .16, COL.concreto, { cerrado: true });
       for (let i = 0; i < densa.length; i++) {
         const j = (i + 1) % densa.length;
-        const a = dib.punto(densa[i][0], densa[i][1], .12)[0], b = dib.punto(densa[j][0], densa[j][1], .12)[0];
+        const a = dib.punto(densa[i][0], densa[i][1], .16)[0], b = dib.punto(densa[j][0], densa[j][1], .16)[0];
         const c = dib.punto(densa[j][0], densa[j][1], -.035)[0], d = dib.punto(densa[i][0], densa[i][1], -.035)[0];
         dib.cara3D(lSol, a, b, c, d, COL.concreto);
       }

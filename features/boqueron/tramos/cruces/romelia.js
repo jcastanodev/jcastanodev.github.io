@@ -214,7 +214,7 @@ const rellenoB = expandir(islaB, 1.12);
 
 // Nariz: línea gruesa discontinua desde la punta de C hasta la nariz de la isla central,
 // trazada 0.55 m por fuera del sardinel para que quede sobre el asfalto.
-const narizPts = [sd(6909, 8.1)];
+const narizPts = [];
 for (const p of centro.slice(-16)) {
   const dx = p[0] - 7443.5, dy = p[1] - 8442.4, l = Math.hypot(dx, dy) || 1;
   narizPts.push([p[0] + dx / l * .55, p[1] + dy / l * .55]);
@@ -426,7 +426,7 @@ export default {
   calzadas: [
     { puntos: cW, ancho: 8.8, izq: 'nada', der: 'nada', centro: 'nada' },
     { puntos: cS, ancho: 8.8, izq: 'nada', der: 'nada', centro: 'nada' },
-    { puntos: [ext0, ...RG, ext1], ancho: 8.8, izq: 'nada', der: 'nada', centro: 'nada' }
+    { puntos: [ext0, ...RG.slice(0, 96)], ancho: 8.8, izq: 'nada', der: 'nada', centro: 'nada' }
   ],
   asfalto: [hombroC, rellenoB],
   islas: [
