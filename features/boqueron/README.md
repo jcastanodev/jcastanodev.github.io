@@ -6,6 +6,21 @@ Juego de motos en el navegador sobre la vía real Boquerón, entre Dosquebradas 
 
 Desde la raíz del sitio, `npx browser-sync start --server` y abrir `/features/boqueron/`. No funciona abriendo el archivo directo, porque usa módulos.
 
+### Capturas
+
+`herramientas/captura.mjs` levanta su propio servidor y un Chrome oculto, y toma todas las vistas en una sola carga. Armar el mundo es lo lento (unos 9 s, más con el equipo ocupado); cada vista extra cuesta 1 o 2 s. Por eso, **una llamada con todas las vistas**, después de terminar una ronda de cambios:
+
+```
+node features/boqueron/herramientas/captura.mjs "nombre=dia,s=3800" "nombre=noche,s=3800,hora=20" "nombre=arriba,x=9303,y=7985,alto=110"
+```
+
+- `--help` muestra las cámaras, el tráfico, la interfaz, el celular y los planes JSON para escenas en vivo (menús, `?consulta`). Las comillas son necesarias en PowerShell.
+- Cada línea de salida trae la ruta, el punto, los triángulos y los dibujos, con `aviso` si pasa el límite. Un error de la página se imprime y sale con 1.
+- Abrir solo las imágenes que hacen falta para decidir: cada una ocupa contexto del agente.
+- Para las notas de la versión: `formato=webp` y `--salida features/boqueron/notas/capturas/<versión>`; sale en 1280 px y baja la calidad hasta 150 KB.
+- Los FPS no se miden aquí, porque el juego queda en pausa.
+- Si falta una vista, agregarla a esta herramienta en vez de escribir otro script.
+
 ## Dónde está cada cosa
 
 | Ruta | Qué hace |
@@ -33,6 +48,7 @@ Desde la raíz del sitio, `npx browser-sync start --server` y abrir `/features/b
 | `pruebas/` | Pruebas sin dependencias: `node features/boqueron/pruebas/vueltas.mjs` y `node features/boqueron/pruebas/records.mjs` |
 | `js/notas.js` | Notas de la versión en la portada |
 | `notas/` | **Contenido de las notas: `versiones.js` y `capturas/`** |
+| `herramientas/` | Capturas en lote (`captura.mjs`) y generación de la pista |
 | `datos/` | Generado por `herramientas/`. No editar a mano |
 
 ### Agregar un vehículo
