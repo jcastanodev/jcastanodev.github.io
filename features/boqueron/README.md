@@ -45,7 +45,7 @@ node features/boqueron/herramientas/captura.mjs "nombre=dia,s=3800" "nombre=noch
 | `js/vueltas.js` | Contabilidad de vueltas y meta de cada punto de inicio |
 | `js/records.js` | Récords por vehículo e inicio, y sombra de la mejor vuelta |
 | `js/compartir.js` | Tarjeta de la mejor vuelta (canvas) y diálogo para compartirla o descargarla |
-| `pruebas/` | Pruebas sin dependencias: `node features/boqueron/pruebas/vueltas.mjs` y `node features/boqueron/pruebas/records.mjs` |
+| `pruebas/` | Pruebas sin dependencias: `vueltas.mjs`, `records.mjs` y `cruces.mjs` (nada estorba en el carril): `node features/boqueron/pruebas/<archivo>` |
 | `js/notas.js` | Notas de la versión en la portada |
 | `notas/` | **Contenido de las notas: `versiones.js` y `capturas/`** |
 | `herramientas/` | Capturas en lote (`captura.mjs`) y generación de la pista |
