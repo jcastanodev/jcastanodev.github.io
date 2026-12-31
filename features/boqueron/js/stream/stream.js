@@ -6,6 +6,7 @@ import { crearCorredores } from './corredores.js';
 import { crearTomas } from './tomas.js';
 import { conecta } from './conexion.js';
 import { VEHICULOS } from '../garaje.js';
+import * as THREE from 'three';
 
 const CLAVE_CONFIG = 'boqueron-stream';
 const PREFIJO_HISTORIAL = 'boqueron-stream-historial-';
@@ -93,7 +94,9 @@ export function crearStream(deps) {
   let ultimaInteraccionTxt = '';
   let mallasVeh = null, traficoVisible = null, metaAnterior = null;
   let tUI = 0, dirty = false, tGuardado = 0, tLimite = 0;
+  let relleno = null;
   const estFaro = { v: 0, inc: 0, giro: 0, a: 0, gas: false, freno: false };
+  const vRelleno = new THREE.Vector3(), vDirRelleno = new THREE.Vector3();
 
   function limitePorDefecto() { return deps.movil ? 10 : 20; }
 
@@ -357,6 +360,9 @@ export function crearStream(deps) {
     });
     corredores.prepara?.();
 
+    relleno = new THREE.PointLight(0xfff0dc, 0, 26, 1.2);
+    deps.escena.add(relleno);
+
     metaAnterior = deps.metaActual();
     deps.ponMeta(inicioActual);
 
@@ -426,6 +432,10 @@ export function crearStream(deps) {
     if (conexion) { try { conexion.cierra(); } catch { /* nada */ } conexion = null; }
     if (corredores) { try { corredores.limpia(); } catch { /* nada */ } corredores = null; }
     if (tomas) { tomas.resetea(); tomas = null; }
+    if (relleno) {
+      try { deps.escena.remove(relleno); relleno.dispose(); } catch { /* nada */ }
+      relleno = null;
+    }
     if (mallasVeh) {
       for (const [o, vis] of mallasVeh) { try { o.visible = vis; } catch { /* nada */ } }
       mallasVeh = null;
@@ -485,6 +495,20 @@ export function crearStream(deps) {
     const vertical = innerWidth < innerHeight;
     const fov = vertical ? 72 : 62;
     if (Math.abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); }
+    if (relleno) {
+      if (c) {
+        deps.punto(c.s, c.d, 1, vRelleno);
+        vDirRelleno.copy(cam.position).sub(vRelleno);
+        const dist = vDirRelleno.length();
+        if (dist > 1e-6) vDirRelleno.multiplyScalar(Math.min(5, dist * .6) / dist);
+        else vDirRelleno.set(0, 0, 0);
+        relleno.position.copy(vRelleno).add(vDirRelleno);
+        relleno.position.y += 3;
+        relleno.intensity = 45 * deps.noche();
+      } else {
+        relleno.intensity = 0;
+      }
+    }
   }
 
   function mapa(ctx, puntoEn) {

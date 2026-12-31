@@ -619,6 +619,7 @@ function mide(real) {
 ponTrafico();
 stream = crearStream({
   escena: esc, cam, mundo, via, punto, suelo, TUNEL, LARGO, ANCHO, movil, coloca,
+  noche: () => luces.enc,
   getVeh: () => veh, trafico: TR,
   ponMeta: s => mundo.ponMeta(s),
   metaActual: () => vu.meta,
