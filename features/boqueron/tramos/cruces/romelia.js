@@ -70,12 +70,19 @@ function catmull(puntos, paso = 2) {
   const G = i => puntos[clamp(i, 0, n - 1)], out = [];
   for (let i = 0; i < n - 1; i++) {
     const p0 = G(i - 1), p1 = G(i), p2 = G(i + 1), p3 = G(i + 2);
+    const d0 = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1;
+    const d1 = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) || 1;
+    const d2 = Math.hypot(p3[0] - p2[0], p3[1] - p2[1]) || 1;
+    const k1 = d1 / (d0 + d1), k2 = d1 / (d1 + d2);
+    const m1x = (p2[0] - p0[0]) * k1, m1y = (p2[1] - p0[1]) * k1;
+    const m2x = (p3[0] - p1[0]) * k2, m2y = (p3[1] - p1[1]) * k2;
     const segLen = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]), m = Math.max(1, Math.ceil(segLen / paso));
     for (let k = 0; k < m + (i === n - 2 ? 1 : 0); k++) {
       const t = k / m, t2 = t * t, t3 = t2 * t;
+      const h00 = 2 * t3 - 3 * t2 + 1, h10 = t3 - 2 * t2 + t, h01 = -2 * t3 + 3 * t2, h11 = t3 - t2;
       out.push([
-        .5 * (2 * p1[0] + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
-        .5 * (2 * p1[1] + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3)
+        h00 * p1[0] + h10 * m1x + h01 * p2[0] + h11 * m2x,
+        h00 * p1[1] + h10 * m1y + h01 * p2[1] + h11 * m2y
       ]);
     }
   }
@@ -103,12 +110,12 @@ function pathAt(pts, s, off) {
 
 // --- arterias empalmadas con los ramales (se recortan 48 m)
 const cW = [];
-for (let s = 6850; s <= 6924; s += 8) cW.push(circ(s));
-for (let s = 8; s <= 48; s += 8) cW.push(ram('A Dosquebradas', s));
+for (let s = 6850; s <= 6916; s += 8) cW.push(circ(s));
+for (let s = 24; s <= 48; s += 8) cW.push(ram('A Dosquebradas', s));
 const W = catmull(cW, 2);
 const cS = [];
-for (let s = 48; s >= 0; s -= 8) cS.push(ram('De Dosquebradas', s));
-for (let s = 0; s <= 100; s += 8) cS.push(circ(s));
+for (let s = 48; s >= 8; s -= 8) cS.push(ram('De Dosquebradas', s));
+for (let s = 8; s <= 100; s += 8) cS.push(circ(s));
 const S = catmull(cS, 2);
 
 const rg = ramal('Glorieta');
@@ -119,7 +126,7 @@ const R = catmull([ext0, ...RG, ext1], 2);
 
 // --- islas y polígonos derivados
 // Isla A: franja achurada del suroeste entre el carril de la glorieta y la grama.
-const A_inner = [[7400.9, 8431.8], [7402.3, 8428.1], [7406, 8419.4], [7410.9, 8411.6], [7419.2, 8403.8], [7427.8, 8398]];
+const A_inner = [[7400.9, 8431.8], [7402.3, 8428.1], [7406, 8419.4], [7410.9, 8411.6], [7419.2, 8403.8], pathAt(S, projectToPath(S, [7427.8, 8398]), 3.9)];
 const A_outer = [[7422.5, 8398], sd(7001.9, -4.55), sd(6994.6, -4.55), [7406, 8412], [7401.5, 8420.2], [7398.6, 8426.4]];
 const islaA = [...A_inner, ...A_outer];
 
@@ -140,7 +147,7 @@ const expandir = (poly, k = 1.08) => {
 // Centro de la glorieta: interior de los bordes interiores del arco del circuito y del anillo.
 const cDense = [], cDs = [];
 for (let s = 6915; s <= 7045; s += 2) { cDense.push(circ(s)); cDs.push(s); }
-const cIn = offsetPts(cDense, 4.7), rIn = offsetPts(R, 4.4);
+const cIn = offsetPts(cDense, 5.0), rIn = offsetPts(R, 4.9);
 function nearPair(A, a0, a1, B, b0, b1) {
   let best = [1e9];
   for (let i = a0; i < a1; i++) for (let j = b0; j < b1; j++) {
@@ -253,30 +260,33 @@ pushCont(SLi.slice(iBtip), .15);
   const c = cum(S);
   pushDash(S, { trazo: 3.5, vacio: 7.5, ancho: .15, phase: gapEndPhase(c[c.length - 1], 3.5, 7.5) });
 }
-// Línea continua entre el carril de la glorieta y la avenida
-{
-  const p0 = A_inner[A_inner.length - 1], p1 = SLi[iSPj];
-  const mid = [mix(p0[0], p1[0], .5) - .4, mix(p0[1], p1[1], .5) + .5];
-  pushCont(catmull([p0, mid, p1], 2), .15);
-}
-
 // Anillo noreste (calzada) a lo largo del ramal Glorieta
 const RGcum = cum(RG);
 const rOff = d => offsetPts(RG, d);
+const ringSlice = (pts, a, b) => {
+  const co = cum(pts);
+  const mapS = s => {
+    s = clamp(s, 0, RGcum[RGcum.length - 1]);
+    let i = 0; while (i < RGcum.length - 2 && RGcum[i + 1] < s) i++;
+    const t = (s - RGcum[i]) / ((RGcum[i + 1] - RGcum[i]) || 1);
+    return mix(co[i], co[i + 1], t);
+  };
+  return sliceArc(pts, mapS(a), mapS(b));
+};
 const ringLineas = (d, a, b, opts) => {
-  const pts = rOff(d);
-  if (opts?.dash) pushDash(sliceArc(pts, a, b), opts.dash); else pushCont(sliceArc(pts, a, b), opts?.ancho ?? .15);
+  const q = ringSlice(rOff(d), a, b);
+  if (opts?.dash) pushDash(q, opts.dash); else pushCont(q, opts?.ancho ?? .15);
 };
 const sRingA = 10, sRingB = 190;
 // borde exterior (derecho) del anillo: se interrumpe donde está la isla B
 const bArcs = islaB.map(p => projectToPath(RG, p));
 const sB0 = Math.min(...bArcs) - 1.2, sB1 = Math.max(...bArcs) + 1.2;
 ringLineas(-3.75, sRingA, sB0, { ancho: .15 });
-ringLineas(-3.75, sB1, sRingB, { ancho: .15 });
+ringLineas(-3.75, sB1, projectToPath(RG, [7418.8, 8488]), { ancho: .15 });
 {
   const c = RGcum, pts = RG;
   const total = sRingB - sRingA;
-  const seg = sliceArc(pts, sRingA, sRingB);
+  const seg = sliceArc(pts, sRingA, projectToPath(RG, [7419, 8483]));
   pushDash(seg, { trazo: 3.5, vacio: 7.5, ancho: .15, phase: 4 });
 }
 // Nariz blanca discontinua gruesa
@@ -301,7 +311,7 @@ const flecha = (en, rumbo, tipo = 'flecha') => MARCA.push({ en: [+en[0].toFixed(
 texto(sd(6964.5, 2.85), 175, 'PARE');
 texto(sd(7007.5, 1.7), 125, '30');
 {
-  const p3 = proj(S, [7444.9, 8398], 2.0), p4 = proj(S, [7442.2, 8392.2], -2.2);
+  const p3 = pathAt(S, projectToPath(S, [7444.9, 8398]) - 4, 1.9), p4 = pathAt(S, projectToPath(S, [7442.2, 8392.2]) - 4, -1.9);
   texto(p3, 85, '30');
   texto(p4, 85, 'PARE');
 }
@@ -329,11 +339,22 @@ const bordo = (pts, tipo = 'bordillo') => { if (pts.length >= 2) BORDILLOS.push(
 {
   const c = cum(W), total = c[c.length - 1];
   const off = i => mix(-4.75, -4.45, smooth(clamp((c[i] - (total - 62)) / 20, 0, 1)));
-  bordo(offsetPts(W, off));
+  const pts = offsetPts(W, off);
+  const libre = p => {
+    let m = 1e9;
+    for (let s = 6840; s <= 7050; s += 1) { const q = circ(s); m = Math.min(m, Math.hypot(p[0] - q[0], p[1] - q[1])); }
+    return m >= 4.65;
+  };
+  let tramo = [];
+  for (const p of pts) {
+    if (libre(p)) tramo.push(p);
+    else { if (tramo.length >= 2) bordo(tramo); tramo = []; }
+  }
+  if (tramo.length >= 2) bordo(tramo);
 }
 // Borde exterior del hombro de C, hasta donde encuentra la calzada del anillo
 {
-  const base = [[6854, 4.05], [6860, 4.65], [6871, 5.45], [6884, 5.95], [6896, 6.6], [6904, 7.4], [6909, 8.4]].map(([s, d]) => sd(s, d));
+  const base = [[6854, 4.65], [6860, 4.65], [6871, 5.45], [6884, 5.95], [6896, 6.6], [6904, 7.4], [6909, 8.4]].map(([s, d]) => sd(s, d));
   const ro = offsetPts(RG, -4.4);
   let cut = base.length - 1, cp = null;
   outer: for (let i = 0; i < base.length - 1; i++) for (let j = 0; j < ro.length - 1; j++) {
@@ -347,7 +368,7 @@ const bordo = (pts, tipo = 'bordillo') => { if (pts.length >= 2) BORDILLOS.push(
 // Borde exterior del anillo, de la isla B al empalme del noroeste
 {
   const pts = offsetPts(RG, -4.45);
-  bordo(sliceArc(pts, sB1, 189));
+  bordo(ringSlice(pts, sB1, projectToPath(RG, [7418.8, 8488])));
 }
 
 // --- letrero DOSQUEBRADAS: letras bajas de concreto sobre la grama (bordillos)
@@ -384,31 +405,20 @@ const bordo = (pts, tipo = 'bordillo') => { if (pts.length >= 2) BORDILLOS.push(
   }
 }
 
-// --- contorno (envolvente convexa del área del cruce)
-function convexHull(pts) {
-  const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const lo = []; for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
-  const up = []; for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
-  lo.pop(); up.pop(); return lo.concat(up);
-}
-const contorno = (() => {
-  const pts = [];
-  for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12; pts.push([7443.5 + 57 * Math.cos(a), 8442.4 + 57 * Math.sin(a)]); }
-  for (let s = 6842; s <= 7032 + 100; s += 4) {
-    const p = circ(s), n = circNormal(s);
-    for (const o of [-8.5, 8.5]) pts.push([p[0] + n[0] * o, p[1] + n[1] * o]);
-    if (s > 6980 && s < 7020) for (const o of [-10.5, 10.5]) pts.push([p[0] + n[0] * o, p[1] + n[1] * o]);
-  }
-  for (let s = 0; s <= 48; s += 3) {
-    for (const name of ['A Dosquebradas', 'De Dosquebradas']) {
-      const q = ramAt(name, s), p = [q[0], q[1]];
-      const dx = q[2], dy = q[3], l = Math.hypot(dx, dy) || 1;
-      for (const o of [-7, 7]) pts.push([p[0] - dy / l * o, p[1] + dx / l * o]);
-    }
-  }
-  return convexHull(pts).map(p => [+p[0].toFixed(2), +p[1].toFixed(2)]);
-})();
+// --- contorno: polígono cóncavo que abraza calzadas, islas y el triángulo de grama,
+// dejando fuera el potrero del noreste para conservar su vegetación.
+const contorno = [
+  [7543.5, 8356], [7540.5, 8357], [7519, 8371.5], [7505.5, 8378], [7491, 8382.5], [7468.5, 8386],
+  [7447.5, 8387.5], [7422, 8380], [7404.5, 8371.5], [7401, 8371.5], [7398, 8373], [7395.5, 8376],
+  [7395, 8379.5], [7387.5, 8374.5], [7385, 8374.5], [7383, 8376], [7382.5, 8393], [7379.5, 8394],
+  [7376.5, 8397], [7375.5, 8402.5], [7384, 8423], [7391, 8458.5], [7397, 8470.5], [7397, 8472.5],
+  [7408.5, 8499.5], [7418, 8517.5], [7426, 8528.5], [7435.5, 8538], [7447, 8546], [7454.5, 8546],
+  [7458.5, 8541.5], [7458.5, 8535.5], [7456, 8532], [7450.5, 8529], [7443, 8522.5], [7431.5, 8505],
+  [7427, 8495], [7437, 8497], [7448.5, 8497], [7458.5, 8495], [7473.5, 8488], [7486.5, 8476.5],
+  [7490.5, 8471], [7496.5, 8457], [7498, 8449.5], [7498, 8436], [7492, 8416], [7487.5, 8407.5],
+  [7483.5, 8403.5], [7482.5, 8400.5], [7496, 8398.5], [7513, 8393], [7531.5, 8383.5], [7549.5, 8371.5],
+  [7552.5, 8367.5], [7552.5, 8362], [7549, 8357.5]
+];
 
 export default {
   id: 'romelia',
