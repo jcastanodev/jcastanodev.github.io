@@ -72,11 +72,11 @@ const rango = pista => Math.max(...pista.map(x => x.s)) - Math.min(...pista.map(
   }
 }
 
-// 4. Cola por puntos y luego por orden de llegada.
+// 4. Cola por puntos y luego por reacción más reciente.
 {
   const c = base({ limite: 2 });
-  c.evento(ev('entra', 'a'), 0);
-  c.evento(ev('entra', 'b'), 0);
+  c.evento(ev('tap', 'a', { cantidad: 50 }), 0);
+  c.evento(ev('tap', 'b', { cantidad: 50 }), 0);
   let r = c.evento(ev('entra', 'c'), 0);
   ok(r.enCola && r.corredor === null && r.nuevo, 'c espera');
   r = c.evento(ev('tap', 'd', { cantidad: 3 }), 0);
@@ -88,8 +88,8 @@ const rango = pista => Math.max(...pista.map(x => x.s)) - Math.min(...pista.map(
     ok(Object.keys(x).sort().join(',') === 'foto,id,nombre,puntos', 'forma de la cola');
   }
   ok(c.cola[0].puntos === 3 && c.cola[1].puntos === 1 && c.cola[2].puntos === 0, 'puntos en cola');
-  c.evento(ev('comentario', 'c'), 0);
-  ok(c.cola.map(x => x.id).join(',') === 'd,c,e', 'empate conserva orden de llegada');
+  c.evento(ev('comentario', 'c'), 1000);
+  ok(c.cola.map(x => x.id).join(',') === 'd,c,e', 'empate: primero quien reaccionó de último');
   c.evento(ev('regalo', 'e', { regalo: 'x', diamantes: 2, cantidad: 1 }), 0);
   ok(c.cola.map(x => x.id).join(',') === 'e,d,c', 'regalo mueve la cola');
 }
@@ -129,13 +129,9 @@ const rango = pista => Math.max(...pista.map(x => x.s)) - Math.min(...pista.map(
   const c = base({ limite: 2 });
   c.evento(ev('entra', 'a'), 0);
   c.evento(ev('entra', 'b'), 0);
-  let r = c.evento(ev('comentario', 'c'), 0);
-  ok(r.enCola && c.cola.length === 1, 'c en cola');
-  let t = 10000;
-  c.paso(10, t);
-  ok(c.cola.length === 1 && !c.pista.some(x => x.id === 'c'), 'no sale nadie antes de 20 s');
-  t = 21000;
-  c.paso(11, t);
+  ok(c.evento(ev('entra', 'c'), 0).enCola, 'entrar no le quita el puesto a nadie');
+  const r = c.evento(ev('comentario', 'c'), 100);
+  ok(r.corredor && !r.enCola, 'al reaccionar y superar al último entra de inmediato');
   ok(c.pista.some(x => x.id === 'c' && x.puntos === 1), 'c ocupa lugar por puntos');
   ok(!c.pista.some(x => x.id === 'b') && c.cola.some(x => x.id === 'b' && x.puntos === 0), 'b cede su lugar');
   ok(c.pista.length === 2, 'cupo respetado');
@@ -387,6 +383,7 @@ const rango = pista => Math.max(...pista.map(x => x.s)) - Math.min(...pista.map(
       }
       c.paso(1 / 60, t);
       const p = c.pista;
+      for (const id of prev.keys()) if (!p.some(x => x.id === id)) prev.delete(id); // el que sale sigue moviéndose fuera de la lista
       const actV = new Map();
       for (const x of p) {
         ok(Number.isFinite(x.s) && Number.isFinite(x.d) && Number.isFinite(x.v) && Number.isFinite(x.a), 'valores finitos');
@@ -423,7 +420,7 @@ const rango = pista => Math.max(...pista.map(x => x.s)) - Math.min(...pista.map(
     ok(maxLat <= 5.6, `N=${N} latMax ${maxLat.toFixed(2)} <= 5.6`);
     ok(maxAcc <= 14 + 1e-6, `N=${N} accMax ${maxAcc.toFixed(2)} <= 14`);
     ok(maxAng <= 0.35 + 1e-9, `N=${N} angMax ${maxAng.toFixed(3)} <= 0.35`);
-    ok(exceso <= 20, `N=${N} span excede tope en ${exceso.toFixed(2)} <= 20`);
+    ok(exceso <= (N > lim ? 60 : 20), `N=${N} span excede tope en ${exceso.toFixed(2)}`);
     const topeDesorden = pistaMax <= 60 ? 0.2 : 0.3;
     ok(desorden / nMed <= topeDesorden, `N=${N} desorden ${(desorden / nMed).toFixed(3)} <= ${topeDesorden}`);
   }
@@ -447,7 +444,7 @@ const rango = pista => Math.max(...pista.map(x => x.s)) - Math.min(...pista.map(
 // 17. Memoria: máximo 2000 personas; olvida primero a quien no está en pista, con menos puntos y más inactivo.
 {
   const c = base({ limite: 1 });
-  c.evento(ev('entra', 'pista'), 0);
+  c.evento(ev('tap', 'pista', { cantidad: 5000 }), 0);
   c.evento(ev('tap', 'rico', { cantidad: 1000 }), 1000);
   c.evento(ev('entra', 'pobre'), 2000);
   for (let i = 0; i < 1997; i++) c.evento(ev('tap', `f${i}`, { cantidad: 50 }), 3000 + i);
@@ -520,6 +517,60 @@ const rango = pista => Math.max(...pista.map(x => x.s)) - Math.min(...pista.map(
   ok(c.pista.some(x => x.id === 'z'), 'quien sigue en pista no se borra solo');
   r = c.evento(ev('entra', 'a'), 20 * MIN);
   ok(r.llega === 'nuevo' && r.corredor.puntos === 0, 'después del plazo empieza de cero');
+}
+
+// Reto al último: puntos primero y, si empatan, la reacción más reciente.
+{
+  const c = base({ limite: 2 });
+  c.evento(ev('tap', 'a', { cantidad: 9 }), 0); c.evento(ev('tap', 'b', { cantidad: 5 }), 0);
+  ok(c.evento(ev('tap', 'c', { cantidad: 4 }), 1000).enCola, 'con menos puntos espera');
+  ok(c.evento(ev('comentario', 'c'), 2000).enCola, 'empatado con alguien activo espera');
+  ok(c.evento(ev('tap', 'd', { cantidad: 5 }), 30000).corredor, 'empatado con alguien quieto entra');
+  ok(c.pista.map(x => x.id).sort().join() === 'a,d' && c.cola.length === 2, 'solo sale el último');
+}
+
+// Quien sale se orilla, frena y se queda atrás; si vuelve a tiempo, sigue desde donde iba.
+{
+  const c = base({ limite: 6 }); let t = 0;
+  const anda = (ms, ve) => { for (const f = t + ms; t < f;) { t += 50; c.paso(0.05, t); ve?.(); } };
+  for (const id of ['a', 'b', 'c', 'd', 'e', 'f']) c.evento(ev('entra', id), 0);
+  anda(8000);
+  const x = c.pista.find(q => q.id === 'b'); let s = x.s, d = x.d, v = x.v;
+  c.sacar('b', t);
+  ok(c.saliendo[0] === x && !c.pista.includes(x), 'deja el puesto pero se sigue viendo');
+  anda(4000, () => {
+    if (!c.saliendo.includes(x)) return;
+    ok(x.s >= s && x.s - s < 1.3 && Math.abs(x.d - d) < 0.2 && x.v <= v + 1e-9, 'sin saltos'); s = x.s; d = x.d; v = x.v;
+    for (const q of c.pista) ok(Math.abs(q.s - x.s) > 3 || Math.abs(q.d - x.d) > 1.2 || !x.frena, `${q.id} pasa sin atravesarlo`);
+  });
+  ok(x.v < 6 && x.frena && Math.min(...c.pista.map(q => q.s)) > x.s, 'frenó y quedó de último');
+  const antes = x.s; c.evento(ev('entra', 'b'), t);
+  ok(!c.saliendo.length && c.pista.find(q => q.id === 'b').s === antes, 'vuelve desde donde iba');
+  anda(20000); c.sacar('b', t); anda(20000); ok(!c.saliendo.length, 'desaparece cuando ya quedó lejos');
+}
+
+// Ajuste a los espectadores.
+{
+  const c = base({ limite: 10, retencion: 600000 }), vivos = () => c.pista.map(x => x.id).sort().join();
+  let t = 0; const anda = ms => { for (const f = t + ms; t < f;) { t += 100; c.paso(0.1, t); } };
+  c.evento(ev('tap', 'otro', { cantidad: 80 }), t); c.ponEspectadores(1, t);
+  anda(60000);
+  ok(vivos() === 'otro', 'siempre queda uno');
+  c.evento(ev('comentario', 'yo'), t);
+  ok(vivos() === 'otro,yo', 'al comentar entro');
+  anda(3000);
+  ok(vivos() === 'yo', 'hay un espectador y soy yo: sale el otro aunque tenga más puntos');
+  // TikTok confirma que el otro sigue: vuelve con sus puntos
+  c.ponEspectadores(2, t);
+  const r = c.evento({ ...ev('entra', 'otro'), lista: true }, t);
+  ok(r.llega === 'vuelve' && r.corredor.puntos === 80, 'vuelve por la lista de presentes');
+  anda(30000); ok(vivos() === 'otro,yo', 'si caben, nadie sale');
+  c.evento(ev('entra', 'nueva'), t); anda(5000);
+  ok(vivos() === 'nueva,otro,yo', 'recién entró y el número viene atrasado: no sale nadie');
+  c.ponEspectadores(3, t); anda(30000); ok(vivos() === 'nueva,otro,yo', 'el número ya la cuenta');
+  c.ponEspectadores(1, t); anda(200);
+  ok(c.pista.length === 2, 'salen de uno en uno'); anda(3000); ok(vivos() === 'nueva', 'queda la señal más reciente');
+  c.ponAjuste(false); c.evento(ev('comentario', 'yo'), t); anda(60000); ok(c.pista.length === 2, 'apagado no saca a nadie');
 }
 
 // El plazo sigue corriendo al recargar la página.

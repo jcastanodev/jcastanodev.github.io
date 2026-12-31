@@ -15,7 +15,7 @@ const COLOR_XPULSE = new THREE.Color(0x5c6848);
 // La pastilla del nombre ocupa hasta TARJETA_MAX y el aviso del evento va a su derecha.
 const ETIQ_ANCHO = 832, ETIQ_ALTO = 128, TARJETA_MAX = 500;
 const TAM_ETIQUETA = .05, TAM_VERTICAL = .068, TAM_BAJA = .09; // celular en vertical y acostado
-export const COLOR_EVENTO = { entra: ['#2b6bff', '#fff'], comentario: ['#fbfaf3', '#10201a'], tap: ['#83ffab', '#10201a'], regalo: ['#ff4a1c', '#fff'] };
+export const COLOR_EVENTO = { entra: ['#2b6bff', '#fff'], comentario: ['#fbfaf3', '#10201a'], tap: ['#83ffab', '#10201a'], regalo: ['#ff4a1c', '#fff'], sale: ['#3a4048', '#fff'] };
 const DIST_ETIQUETA = 90;
 const HISTERESIS_ETIQUETA = .02;
 const tipoDe = v => TIPO[v] ? v : 'xpulse';
@@ -527,9 +527,9 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
     // se mide primero para que la pastilla use el ancho real del texto
     const x0 = 120, y = 66;
     ctx.font = '700 44px "Barlow Condensed","Arial Narrow",sans-serif';
-    const textoPuesto = `${e.puesto}.`;
+    const textoPuesto = e.puesto ? `${e.puesto}.` : ''; // sin puesto: va saliendo
     const anchoPuesto = ctx.measureText(textoPuesto).width;
-    const xNombre = x0 + anchoPuesto + 10;
+    const xNombre = x0 + (anchoPuesto && anchoPuesto + 10);
     const maxNombre = Math.max(24, TARJETA_MAX - 22 - xNombre);
     ctx.font = '600 42px "Barlow Condensed","Arial Narrow",sans-serif';
     const nombreCorto = recortarTexto(ctx, nombre, maxNombre);
@@ -800,7 +800,7 @@ export function crearCorredores({ escena, fabricas = [], coloca, movil = false }
       aplicarColor(w, e.color);
       coloca(w.raiz, e.s, e.d, e.a);
       estVeh.v = e.v; estVeh.inc = e.inc; estVeh.giro = e.giro; estVeh.a = e.a;
-      estVeh.gas = e.v > .1; estVeh.freno = false;
+      estVeh.freno = !!e.corredor.frena; estVeh.gas = e.v > .1 && !estVeh.freno;
       if (typeof w.modelo.anima === 'function') w.modelo.anima(estVeh, dtSeguro);
     }
 

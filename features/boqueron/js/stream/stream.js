@@ -16,6 +16,7 @@ const CADA_UI = .25;
 const RETENCION_MIN = 10; // minutos que se guardan los puntos de quien sale
 const QUIETO_MIN = 5;
 const MAX_AVISOS = 4;
+const SALE = { tipo: 'sale', corto: 'sale' };
 const DURA_AVISO = 7000, DURA_REGALO = 11000;
 const NOMBRES_DEMO = [
   'Ana', 'Beto', 'Carla', 'Dani', 'Elena', 'Fer', 'Gabi', 'Hugo',
@@ -78,7 +79,7 @@ export function crearStream(deps) {
     stCola: $id('stCola'), stCorto: $id('stCorto'), stEventos: $id('stEventos'), stCaida: $id('stCaida'), stMenu: $id('stMenu'), stOcultar: $id('stOcultar'),
     dStreamMenu: $id('dStreamMenu'), smCanal: $id('smCanal'), smLimite: $id('smLimite'),
     smAviso: $id('smAviso'), smSeguir: $id('smSeguir'), smNueva: $id('smNueva'), smSalir: $id('smSalir'),
-    smGente: $id('smGente'), smVacio: $id('smVacio'), smQuietos: $id('smQuietos'), smRetencion: $id('smRetencion'), smCuenta: $id('smCuenta'),
+    smGente: $id('smGente'), smVacio: $id('smVacio'), smQuietos: $id('smQuietos'), smRetencion: $id('smRetencion'), smCuenta: $id('smCuenta'), smAjuste: $id('smAjuste'), smAforo: $id('smAforo'),
   };
   const filas = [];
   for (let i = 0; i < 5; i++) {
@@ -125,6 +126,8 @@ export function crearStream(deps) {
   function marcaUI() { dirty = true; }
 
   const cifra = n => Number(n || 0).toLocaleString('es-CO');
+  let espectadores = null;
+  const conAjuste = () => leerConfig().ajuste !== false;
   const retencionMin = () => { const n = Number(leerConfig().retencion); return [5, 10, 30, 60].includes(n) ? n : RETENCION_MIN; };
 
   /** Textos de un evento: `largo` para la lista y `corto` para la tarjeta del corredor. null si no hay nada que contar. */
@@ -170,6 +173,8 @@ export function crearStream(deps) {
   function procesarEvento(ev, ahora, precarga = false) {
     if (!ev || !carrera) return;
     if (ev.tipo === 'espectadores') {
+      espectadores = ev.total;
+      carrera.ponEspectadores(ev.total, ahora);
       for (const u of ev.presentes || []) procesarEvento({ tipo: 'entra', lista: true, ...u }, ahora);
       return;
     }
@@ -340,7 +345,7 @@ export function crearStream(deps) {
     ui.smCanal.textContent = `Canal: ${canalTxt}`;
     ui.smLimite.value = String(limiteActual);
     ui.smAviso.textContent = '';
-    ui.smRetencion.value = String(retencionMin());
+    ui.smRetencion.value = String(retencionMin()); ui.smAjuste.checked = conAjuste();
     filasGente.clear(); ui.smGente.textContent = '';
     pintaGente();
     clearInterval(tGente); tGente = setInterval(pintaGente, 1000);
@@ -369,7 +374,7 @@ export function crearStream(deps) {
       f.li.classList.toggle('fuera', f.fuera);
       f.li.style.setProperty('--c', colorCss(p.color));
       f.nombre.textContent = p.nombre || p.id;
-      f.detalle.textContent = `${cifra(p.puntos)} pts · ` + (f.fuera ? `se borra en ${Math.max(1, Math.ceil(p.vence / 60000))} min` : (p.lugar === 'cola' ? 'en cola · ' : '') + hace(p.quieto));
+      f.detalle.textContent = `${cifra(p.puntos)} pts · ` + (f.fuera ? `${p.auto ? 'salió · ' : ''}se borra en ${Math.max(1, Math.ceil(p.vence / 60000))} min` : (p.lugar === 'cola' ? 'en cola · ' : '') + hace(p.quieto));
       f.boton.textContent = f.fuera ? 'Devolver' : 'Sacar';
       f.boton.setAttribute('aria-label', `${f.boton.textContent} a ${p.nombre || p.id}`);
     }
@@ -378,6 +383,7 @@ export function crearStream(deps) {
     ui.smQuietos.textContent = quietos === 1 ? `Sacar al que lleva ${QUIETO_MIN} min quieto` : `Sacar a los ${quietos} que llevan ${QUIETO_MIN} min quietos`;
     ui.smVacio.hidden = lista.length > 0;
     ui.smCuenta.textContent = `${lista.filter(p => p.lugar === 'pista').length} en pista`;
+    ui.smAforo.textContent = espectadores === null ? 'Esperando el número de espectadores de TikTok.' : `Ahora hay ${cifra(espectadores)} espectador${espectadores === 1 ? '' : 'es'} en el live.`;
   }
 
   function cierraMenu() {
@@ -425,6 +431,7 @@ export function crearStream(deps) {
       azar: Math.random, historial,
       retencion: retencionMin() * 60000, ahora: performance.now(), fecha: Date.now(),
     });
+    carrera.ponAjuste(conAjuste()); espectadores = null;
     director = crearDirector({ azar: Math.random });
     tomas = crearTomas({
       via: deps.via, punto: deps.punto, suelo: deps.suelo,
@@ -484,6 +491,7 @@ export function crearStream(deps) {
       fuente,
       canal: fuente === 'euler' ? canal : '',
       clave: fuente === 'euler' ? clave : undefined,
+      base: cantidadDemo,
       alEvento: ev => {
         if (!activo) return;
         procesarEvento(ev, performance.now(), false);
@@ -491,6 +499,7 @@ export function crearStream(deps) {
       alEstado: est => {
         if (!activo) return;
         estadoConexion = { estado: (est && est.estado) || 'conectando', texto: (est && est.texto) || '' };
+        if (estadoConexion.estado !== 'conectado') { espectadores = null; carrera.ponEspectadores(null); } // sin conexión el número ya no vale
         marcaUI();
       },
     });
@@ -544,7 +553,12 @@ export function crearStream(deps) {
     }
     focoCorredor = focoId == null ? null : (carrera.pista.find(c => c.id === focoId) || null);
     venceAvisos(ahora);
-    corredores.cuadro(carrera.pista, dt, deps.cam, focoId, porId);
+    let enVia = carrera.pista, letreros = porId;
+    if (carrera.saliendo.length) {
+      enVia = [...carrera.pista, ...carrera.saliendo]; letreros = new Map(porId);
+      for (const c of carrera.saliendo) letreros.set(c.id, SALE);
+    }
+    corredores.cuadro(enVia, dt, deps.cam, focoId, letreros);
     const veh = deps.getVeh();
     const f = focoCorredor;
     if (f) deps.coloca(veh.raiz, f.s, f.d, f.a);
@@ -704,6 +718,10 @@ export function crearStream(deps) {
     const n = Number(ui.smRetencion.value), cfg = leerConfig();
     cfg.retencion = n; escribeConfig(cfg);
     if (carrera) { carrera.ponRetencion(n * 60000); pintaGente(); }
+  });
+  ui.smAjuste.addEventListener('change', () => {
+    const cfg = leerConfig(); cfg.ajuste = ui.smAjuste.checked; escribeConfig(cfg);
+    carrera?.ponAjuste(cfg.ajuste);
   });
   ui.smQuietos.addEventListener('click', () => {
     if (!carrera) return;

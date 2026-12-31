@@ -55,7 +55,7 @@ function eventoValido(ev) {
  * Devuelve { cierra() }; tras cerrar no emite más eventos ni estados ni reconecta.
  */
 export function conecta({
-  fuente, canal, clave, url, alEvento, alEstado,
+  fuente, canal, clave, url, base = 0, alEvento, alEstado,
   WS = globalThis.WebSocket,
   espera = (fn, ms) => globalThis.setTimeout(fn, ms),
 } = {}) {
@@ -192,7 +192,7 @@ export function conecta({
     };
     abrir();
   } else if (fuente === 'simulador') {
-    simulado = crearSimulador({ alEvento: ev => emite(ev) });
+    simulado = crearSimulador({ alEvento: ev => emite(ev), base });
     avisa('conectado', 'Simulador');
   } else {
     avisa('error', 'Fuente desconocida.');

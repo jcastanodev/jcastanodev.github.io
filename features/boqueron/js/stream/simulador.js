@@ -19,7 +19,7 @@ const REGALOS = [
 ];
 
 /** Crea un simulador que emite eventos normalizados cada `cada` ms. */
-export function crearSimulador({ alEvento, azar = Math.random, cada = 900 } = {}) {
+export function crearSimulador({ alEvento, azar = Math.random, cada = 900, base = 0 } = {}) {
   const usuarios = [];
   let seq = 0, cerrado = false, temporizador = null;
 
@@ -39,13 +39,15 @@ export function crearSimulador({ alEvento, azar = Math.random, cada = 900 } = {}
   }
 
   function unUsuario() {
-    if (!usuarios.length || (usuarios.length < 40 && azar() < 0.15)) return nuevoUsuario();
+    if (!usuarios.length || (usuarios.length < 40 && azar() < 0.2)) return nuevoUsuario();
     return elige(usuarios);
   }
 
   function creaEvento(tipo) {
     if (tipo === 'espectadores') {
-      return { tipo, total: usuarios.length + 1 + indice(20) };
+      // de vez en cuando alguien se va sin avisar, como en TikTok: solo baja el número
+      if (usuarios.length > 5 && azar() < 0.5) usuarios.splice(indice(usuarios.length), 1);
+      return { tipo, total: usuarios.length + base };
     }
     if (tipo !== 'entra' && tipo !== 'comentario' && tipo !== 'tap' && tipo !== 'regalo') return null;
     const u = unUsuario();

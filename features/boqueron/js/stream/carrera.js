@@ -5,6 +5,13 @@ const MAX_HISTORIAL = 500;
 const MAX_PERSONAS = 2000;
 const MIN_EN_PISTA = 20000;
 const INACTIVIDAD = 180000;
+// Ajuste al número de espectadores (la misma idea de Sala del Live)
+const CADA_SALIDA = 2500;   // entre una salida y la siguiente
+const GRACIA_ENTRADA = 10000; // el conteo tarda en incluir a quien acaba de entrar
+const SENAL_RECIENTE = 15000; // quien acaba de dar señales no sale
+const EMPATE_QUIETO = 20000;  // con los mismos puntos, solo cede quien lleva esto sin reaccionar
+// Quien sale se orilla, frena y se queda atrás hasta perderse de vista
+const ORILLA = 4.1, FRENADA = 6, DEJA_ATRAS = 110, MAX_SALIENDO = 20;
 const MAX_LATERAL = 5.5;
 const MAX_ACEL = 14;
 const MIN_SEP = 2.6;
@@ -23,6 +30,8 @@ export function crearCarrera({
   let tope = limita(Math.round(numero(limite, 20)), 1, 100);
   const pista = [];
   const visible = [];
+  const retos = new Set(); // quienes reaccionaron desde la cola y quieren el puesto del último
+  const saliendo = []; // ya no compiten, pero todavía se ven
   const cola = [];
   const personas = new Map();
   const historialBase = new Map();
@@ -30,6 +39,7 @@ export function crearCarrera({
   let reloj = numero(arranque, 0);
   let guarda = retencion > 0 ? Number(retencion) : Infinity;
   let proximaLimpieza = 0;
+  let aforo = null, ajustar = true, gracia = 0, proximaSalida = 0;
   let siguienteLlegada = 1;
   let siguienteOrdenPuntos = 1;
   let ultimaRotacion = -1e9;
@@ -153,7 +163,9 @@ export function crearCarrera({
       entradaEn: 0,
       ultimaActividad: ahora,
       visto: ahora,
-      fuera: false,
+      senal: ahora,
+      reaccion: -1,
+      fuera: false, // 'mano' si lo sacaron, 'auto' si salió por el número de espectadores
       cedidoEn: -1,
       carril: 0,
       cambioCarrilEn: ahora,
@@ -200,6 +212,7 @@ export function crearCarrera({
     cola.sort((a, b) => {
       if (a.puntos !== b.puntos) return b.puntos - a.puntos;
       const pa = personas.get(a.id), pb = personas.get(b.id);
+      if (pa && pb && pa.reaccion !== pb.reaccion) return pb.reaccion - pa.reaccion;
       if (pa && pb && pa.llegada !== pb.llegada) return pa.llegada - pb.llegada;
       return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
     });
@@ -308,6 +321,36 @@ export function crearCarrera({
     }
   }
 
+  function despide(c) {
+    const cerca = lado => visible.filter(q => q.s < c.s + 3 && q.s > c.s - 25 && q.d * lado > 1).length;
+    c.lado = Math.abs(c.d) > 0.5 ? Math.sign(c.d) : cerca(1) <= cerca(-1) ? 1 : -1;
+    c.puesto = 0; c.turbo = 0; c.frena = false;
+    saliendo.push(c);
+    if (saliendo.length > MAX_SALIENDO) saliendo.shift();
+  }
+
+  function pasoSaliendo(seg, vBase) {
+    const cola = visible.length ? visible[visible.length - 1].s : ancla;
+    for (let i = saliendo.length - 1; i >= 0; i--) {
+      const c = saliendo[i], dVieja = c.d;
+      c.d += limita(c.lado * ORILLA - c.d, -3 * seg, 3 * seg);
+      c.frena = Math.abs(c.d) > 3.4; // primero se quita del carril y luego frena
+      if (c.frena) c.v = Math.max(Math.min(c.v, vBase * 0.25), c.v - FRENADA * seg);
+      c.s += c.v * seg;
+      const alpha = 1 - Math.exp(-8 * seg), k = curvaDe(c.s);
+      c.a += (limita(Math.atan2((c.d - dVieja) / seg, Math.max(c.v, 5)), -0.35, 0.35) - c.a) * alpha;
+      c.giro = limita(k * 12, -1, 1);
+      c.inc += (limita(Math.atan((c.v * c.v * k) / 9.81), -0.7, 0.7) - c.inc) * alpha;
+      if (cola - c.s > DEJA_ATRAS) saliendo.splice(i, 1);
+    }
+  }
+
+  /** Metros que un corredor se corre hacia el centro para pasar a quien está orillado. */
+  function esquiva(c, carril) {
+    for (const q of saliendo) if (carril * q.lado > 1 && q.s > c.s - 5 && q.s < c.s + 18) return -q.lado * 0.7;
+    return 0;
+  }
+
   function sacaDePista(p) {
     if (!p.enPista) return;
     if (p.cruce) {
@@ -321,6 +364,7 @@ export function crearCarrera({
       const j = visible.indexOf(p.corredor);
       if (j >= 0) visible.splice(j, 1);
       p.ultimoD = p.corredor.d;
+      despide(p.corredor);
     }
     p.enPista = false;
     p.corredor = null;
@@ -391,6 +435,8 @@ export function crearCarrera({
     c.d = p.ultimoD != null ? p.ultimoD : p.carril;
     p.recien = true;
     c.v = Math.max(0, velDe(ancla));
+    const ido = saliendo.findIndex(q => q.id === p.id);
+    if (ido >= 0) { const q = saliendo.splice(ido, 1)[0]; if (q.s > s0 - 45) { c.s = q.s; c.d = q.d; c.v = q.v; } } // volvió antes de alejarse: sigue desde donde iba
     c.a = 0; c.inc = 0; c.giro = 0; c.turbo = 0;
   }
 
@@ -415,6 +461,20 @@ export function crearCarrera({
     sacaDePista(pUlt);
     ponEnCola(pUlt);
     meteEnPista(pMejor, ahora);
+  }
+
+  /** Quien está en la cola y reacciona le quita el puesto al último si lo supera; con iguales puntos, solo si el último está quieto. */
+  function retaAlUltimo(p, ahora) {
+    let ult = null;
+    for (const c of pista) {
+      const q = c[SIMB];
+      if (!ult || q.puntos < ult.puntos || (q.puntos === ult.puntos && q.ultimaActividad <= ult.ultimaActividad)) ult = q;
+    }
+    if (!ult || p.puntos < ult.puntos || (p.puntos === ult.puntos && ahora - ult.ultimaActividad < EMPATE_QUIETO)) return;
+    ultimaRotacion = ahora;
+    sacaDePista(ult);
+    ponEnCola(ult);
+    meteEnPista(p, ahora);
   }
 
   function rotarInactivos(ahora) {
@@ -445,6 +505,17 @@ export function crearCarrera({
     }
   }
 
+  /** Atiende un reto cada 1,2 s, del mejor puntaje al menor, para que no entren todos encimados. */
+  function atiendeRetos(ahora) {
+    if (!retos.size || ahora - ultimaRotacion < 1200) return;
+    for (const it of [...cola]) {
+      if (!retos.delete(it.id)) continue;
+      retaAlUltimo(personas.get(it.id), ahora);
+      if (ultimaRotacion === ahora) return;
+    }
+    retos.clear(); // el resto ya entró, salió o no le alcanza
+  }
+
   function rotaciones(ahora) {
     let guard = 0;
     while (pista.length < tope && cola.length > 0 && guard++ < MAX_PERSONAS) {
@@ -453,6 +524,7 @@ export function crearCarrera({
       if (!p) { cola.shift(); continue; }
       meteEnPista(p, ahora);
     }
+    atiendeRetos(ahora);
     rotarPorPuntos(ahora);
     rotarInactivos(ahora);
   }
@@ -487,8 +559,8 @@ export function crearCarrera({
     // Lista de presentes de TikTok: solo mete a quien falta. No cuenta como actividad ni devuelve a quien sacaron.
     if (ev.lista && personas.has(id)) {
       const q = personas.get(id);
-      if (!q.fuera) q.visto = t;
-      return vacio();
+      if (!q.fuera) q.visto = q.senal = t;
+      if (q.fuera !== 'auto') return vacio(); // si salió por el conteo, TikTok confirma que sigue: vuelve
     }
 
     let p, nuevo, llega = '';
@@ -506,8 +578,11 @@ export function crearCarrera({
     }
     p.cedidoEn = -1;
     p.ultimaActividad = t;
-    p.visto = t;
+    p.visto = p.senal = t;
     p.fuera = false;
+    // Quien aparece al interactuar ya estaba en el live y ya está contado; quien entra quizá todavía no.
+    if (llega) gracia = Math.max(gracia, t + (tipo === 'entra' ? GRACIA_ENTRADA : CADA_SALIDA));
+    if (tipo !== 'entra') p.reaccion = t;
     if (delta > 0) {
       p.puntos += delta;
       p.reachedAt = t;
@@ -525,6 +600,7 @@ export function crearCarrera({
     if (!personas.has(id)) return { corredor: null, nuevo, enCola: false, puntos: delta, llega };
     rotaciones(t);
     const interaccion = tipo === 'comentario' || tipo === 'tap' || tipo === 'regalo';
+    if (interaccion && !p.enPista) { retos.add(p.id); atiendeRetos(t); reordenaPista(); }
     if (interaccion && p.enPista && p.corredor) p.corredor.turbo = 1;
     return {
       corredor: p.enPista ? p.corredor : null,
@@ -545,6 +621,7 @@ export function crearCarrera({
       limpiaCruces();
       intentaIntercambios(t);
       actualizaObjetivos();
+      pasoSaliendo(seg, vBase);
       const n = visible.length;
       for (let i = 0; i < n; i++) {
         const c = visible[i];
@@ -559,7 +636,7 @@ export function crearCarrera({
         if (p.recien) {
           p.recien = false;
         } else {
-          c.d = limita(c.d + limita(p.carril - c.d, -MAX_LATERAL * seg, MAX_LATERAL * seg), -2.7, 2.7);
+          c.d = limita(c.d + limita(p.carril + (saliendo.length ? esquiva(c, p.carril) : 0) - c.d, -MAX_LATERAL * seg, MAX_LATERAL * seg), -Math.max(2.7, Math.abs(dVieja)), Math.max(2.7, Math.abs(dVieja)));
         }
         const dd = c.d - dVieja;
         const vLat = dd / seg;
@@ -577,7 +654,42 @@ export function crearCarrera({
       }
     }
     olvidaVencidos(t);
+    ajustaAlAforo(t);
     rotaciones(t);
+  }
+
+  /**
+   * TikTok no dice quién sale, pero sí cuántos quedan. Si hay más personas que espectadores, sale de una
+   * en una la que lleva más tiempo sin dar señales. Siempre queda al menos una.
+   */
+  function ajustaAlAforo(t) {
+    if (!ajustar || aforo === null || t < gracia || t < proximaSalida) return;
+    proximaSalida = t + 500;
+    let n = 0, sale = null;
+    for (const p of personas.values()) {
+      if (p.fuera) continue;
+      n++;
+      if (!sale || p.senal < sale.senal || (p.senal === sale.senal && (p.puntos < sale.puntos || (p.puntos === sale.puntos && p.llegada > sale.llegada)))) sale = p;
+    }
+    if (n <= Math.max(1, aforo) || t - sale.senal < SENAL_RECIENTE) return;
+    echa(sale, 'auto', t);
+    proximaSalida = t + CADA_SALIDA;
+  }
+
+  /** Espectadores que hay ahora en el live; null si no se sabe. */
+  function ponEspectadores(n, ahora) {
+    const x = n == null ? NaN : Number(n);
+    if (Number.isFinite(ahora)) reloj = ahora;
+    aforo = Number.isFinite(x) && x >= 0 ? Math.round(x) : null;
+    gracia = Math.min(gracia, reloj);
+  }
+  function ponAjuste(si) { ajustar = !!si; }
+
+  function echa(p, motivo, t) {
+    sacaDePista(p);
+    if (p.colaItem) { const i = cola.indexOf(p.colaItem); if (i >= 0) cola.splice(i, 1); p.colaItem = null; }
+    p.fuera = motivo;
+    p.visto = t;
   }
 
   /** Saca a alguien de la pista o de la cola. Conserva sus puntos durante `guarda` ms por si vuelve. */
@@ -585,10 +697,7 @@ export function crearCarrera({
     const p = personas.get(id);
     if (!p || p.fuera) return false;
     if (Number.isFinite(ahora)) reloj = ahora;
-    sacaDePista(p);
-    if (p.colaItem) { const i = cola.indexOf(p.colaItem); if (i >= 0) cola.splice(i, 1); p.colaItem = null; }
-    p.fuera = true;
-    p.visto = reloj;
+    echa(p, 'mano', reloj);
     rotaciones(reloj);
     return true;
   }
@@ -599,7 +708,7 @@ export function crearCarrera({
     if (!p || !p.fuera) return false;
     if (Number.isFinite(ahora)) reloj = ahora;
     p.fuera = false;
-    p.visto = p.ultimaActividad = reloj;
+    p.visto = p.senal = p.ultimaActividad = reloj;
     p.cedidoEn = -1;
     ponEnCola(p);
     reordenaPista();
@@ -613,8 +722,8 @@ export function crearCarrera({
   function gente(ahora = reloj) {
     return [...personas.values()].map(p => ({
       id: p.id, nombre: p.nombre, puntos: p.puntos, color: p.color,
-      lugar: p.enPista ? 'pista' : p.fuera ? 'fuera' : 'cola',
-      quieto: Math.max(0, ahora - p.visto), vence: Math.max(0, guarda - (ahora - p.visto)),
+      lugar: p.enPista ? 'pista' : p.fuera ? 'fuera' : 'cola', auto: p.fuera === 'auto',
+      quieto: Math.max(0, ahora - p.senal), vence: Math.max(0, guarda - (ahora - p.visto)),
     }));
   }
 
@@ -651,7 +760,7 @@ export function crearCarrera({
     }
     ancla = numero(inicio, 0);
     reordenaPista();
-    visible.length = 0;
+    visible.length = 0; saliendo.length = 0;
     for (const c of pista) visible.push(c);
     reparaCarriles();
     actualizaObjetivos();
@@ -686,5 +795,5 @@ export function crearCarrera({
     };
   }
 
-  return { evento, paso, pista, cola, ponLimite, nuevaCarrera, exporta, sacar, devolver, gente, ponRetencion };
+  return { evento, paso, pista, cola, saliendo, ponLimite, nuevaCarrera, exporta, sacar, devolver, gente, ponRetencion, ponEspectadores, ponAjuste };
 }
