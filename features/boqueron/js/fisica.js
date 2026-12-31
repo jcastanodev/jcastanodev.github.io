@@ -35,7 +35,7 @@ export function crearFisica({ via, dist, vuelta, ANCHO }) {
     if (E.impulso > 0) { acc += 5.5; E.impulso -= dt; }
     // derrape: lo abre el freno de mano, o el gas a fondo con la dirección metida; se aguanta con gas y se cierra con contravolante
     const puede = fis.derrape && !auto && E.v > 9, met = Math.abs(E.giro);
-    if (puede && !E.derT && ((mano && met > .25) || (gas && met > .93 && E.v > 15 && Math.abs(w.k) * E.v * E.v > fis.agarre * .62 && Math.sign(w.k) === Math.sign(E.giro)))) { E.derT = 1e-3; E.der = Math.sign(E.giro) * .1; avisa('derrapa'); }
+    if (puede && !E.derT && ((mano && met > .25) || (gas && met > .97 && E.v > 19 && Math.abs(w.k) * E.v * E.v > fis.agarre * .86 && Math.sign(w.k) === Math.sign(E.giro)))) { E.derT = 1e-3; E.der = Math.sign(E.giro) * .1; avisa('derrapa'); }
     if (E.derT) {
       E.derT += dt; const obj = clamp(E.giro * (mano ? 1.05 : .72) * DER_MAX + (gas ? E.der * .42 : 0), -DER_MAX, DER_MAX); E.der = sua(E.der, obj, dir * E.der < 0 ? 4.6 : !dir ? 4 : gas || mano ? 2.9 : 5, dt);
       const q = Math.abs(E.der); acc -= q * (gas ? 3.1 : 7.5); if (q > .16) { const p = q * E.v * dt * 9; E.derP += p; E.nitro = Math.min(1, E.nitro + dt * q * .3); suma(E, p); }

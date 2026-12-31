@@ -16,7 +16,7 @@ const PIVOTE = new THREE.Vector3(0, .92, -.42);
 const LANZ = 24 * Math.PI / 180;
 const EJE_DIR = new THREE.Vector3(0, Math.cos(LANZ), Math.sin(LANZ));
 const GRIP = { x: .29, y: .88, z: -.34 };
-const FARO = [0, .84, -.76], OJO = [0, 1.33, .10];
+const FARO = [0, .84, -.76], OJO = [0, 1.41, .05];
 const PIE = [.17, .40, .42];
 
 // Paleta numérica: en las mallas fundidas el material solo aporta su color.
@@ -230,7 +230,7 @@ export function crearDeportiva({ ligera = false } = {}) {
     caja(k, .024, .07, .03, C.alumOsc, s * .145, .40, .42);
   }
   // tanque: tapa de gasolina cromada y almohadillas negras
-  cil(k, .036, .014, C.cromo, 0, 1.034, -.13, 0, 0, 0, 20);
+  cil(k, .026, .014, C.acero, 0, 1.034, -.13, 0, 0, 0, 20);
   cil(k, .030, .006, C.negro, 0, 1.043, -.13, 0, 0, 0, 20);
   cil(k, .010, .008, C.cromo, .012, 1.047, -.13, 0, 0, 0, 8);
   // entradas de aire del colín, stop y guardabarros trasero con placa
@@ -545,7 +545,7 @@ export function crearDeportiva({ ligera = false } = {}) {
     id: 'kaze', nombre: 'Kaze 600 RR', raiz, g, piloto, brazos, direccion, freno, ruedas, tab,
     faro: FARO.slice(), medio: { ancho: .33, largo: 1 },
     fis: { acel: 11.5, vmax: 62, freno: 12.5, agarre: 11.2, giro: 5.2 },
-    camara: { atras: 5.2, alto: 2.05, ojo: OJO.slice(), baja: .27, ladeo: .6 },
+    camara: { atras: 5.2, alto: 2.05, ojo: OJO.slice(), baja: .33, ladeo: .6 },
     anima
   };
 }

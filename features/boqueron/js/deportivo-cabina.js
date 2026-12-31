@@ -122,9 +122,8 @@ function pintarRelojes() {
     x.fillStyle = '#071211'; x.fillRect(rx, ry, w, h);
     x.strokeStyle = '#1d4340'; x.lineWidth = 4; x.strokeRect(rx + 4, ry + 4, w - 8, h - 8);
     for (let i = 0; i < 16; i++) { x.fillStyle = i < 10 ? '#3fe0bd' : i < 13 ? '#ffc24a' : '#ff4a36'; x.fillRect(rx + 26 + i * 29, ry + 22, 22, 13); }
-    x.textAlign = 'left'; x.fillStyle = '#7ff0d8'; x.font = 'bold 84px monospace'; x.fillText('1:42.38', rx + 28, ry + 134);
-    x.fillStyle = '#ffc24a'; x.font = 'bold 30px monospace'; x.fillText('VUELTA 3', rx + 30, ry + 198);
-    x.fillStyle = '#9fb4b0'; x.font = '24px monospace'; x.fillText('MEJOR 1:41.90', rx + 214, ry + 198);
+    x.textAlign = 'left'; x.fillStyle = '#7ff0d8'; x.font = 'bold 84px monospace'; x.fillText('RETO', rx + 28, ry + 134);
+    x.fillStyle = '#ffc24a'; x.font = 'bold 30px monospace'; x.fillText('BOQUERÓN', rx + 30, ry + 198);
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true;
   return t;
