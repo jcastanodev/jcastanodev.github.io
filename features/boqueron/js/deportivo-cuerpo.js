@@ -1,7 +1,7 @@
 // Carrocería del Kitsune GT: una sola jaula de subdivisión. Pintura, vidrios y negros salen de la misma superficie, sin costuras.
 // Mira a -Z, X+ es la derecha del conductor, origen a ras de piso, metros.
 import * as THREE from 'three';
-import { suaviza, jaula } from './suave.js';
+import { suaviza, jaula, crearSondaDe } from './suave.js';
 
 export const EJE_D = -1.32, EJE_T = 1.24, R_RUEDA = .335, R_PASO = .395, VIA_D = .775, VIA_T = .79;
 const mezcla = (a, b, t) => a + (b - a) * t;
@@ -35,7 +35,9 @@ function seccion(z) {
 }
 
 /** { pintura, vidrio, negro, goma }: geometrías listas. niveles 3 = alta densidad. */
+const hechos = new Map();
 export function cuerpo(niveles = 3) {
+  if (hechos.has(niveles)) return hechos.get(niveles); // las copias comparten geometría
   const S = Z.map(seccion), i = z => Z.findIndex(q => q >= z - 1e-6), cofre = i(-.7), t0 = i(.02), t1 = i(.62), lun = i(1.5), cuarto = i(EJE_T - R_PASO + .02);
   // la nariz avanza en el centro y se recoge en las esquinas; la cola igual, pero menos
   S.forEach(s => { const f = Math.max(0, (-s.z - 1.8) / .4), a = Math.max(0, (s.z - 1.8) / .4); s.p = s.p.map(([x, y]) => [x, y, (f * .3 - a * .13) * (x / .8) ** 2]); });
@@ -54,17 +56,17 @@ export function cuerpo(niveles = 3) {
     etiqueta, tapas: { delante: j => j < 2 ? 'negro' : j < 5 ? 'negro' : 'pintura', atras: j => j < 3 ? 'negro' : 'pintura' },
     filos: [['largo', 3, 2.4], ['largo', 5, 1.1], ['largo', 7, 1.6, cofre, cuarto + 1], ['largo', 8, 1.6, cofre, cuarto + 1], ['largo', 9, 1.4, cofre, lun], ['aro', cofre, 1.2, 7, 11], ['aro', t0, .7, 9, 11], ['aro', t1, .7, 9, 11], ['aro', 0, .8], ['aro', n, 1.8]]
   });
-  return suaviza(m, niveles, 32);
+  const g = suaviza(m, niveles, 32); hechos.set(niveles, g); return g;
 }
 
 /**
  * Sonda para pegar detalles a la carrocería: lado(z, y), arriba(x, z), frente(x, y) y atras(x, y) dan { p, n }
  * (punto y normal hacia afuera, Vector3) o null si no hay superficie. lado mira la derecha; para la izquierda, cambia el signo de x.
  */
+let sonda = null;
 export function crearSonda() {
-  const g = cuerpo(2), G = new THREE.Group(), m = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), r = new THREE.Raycaster(), o = new THREE.Vector3(), d = new THREE.Vector3(); for (const k in g) G.add(new THREE.Mesh(g[k], m)); G.updateMatrixWorld(true);
-  const tira = (x, y, z, a, b, c) => { r.set(o.set(x, y, z), d.set(a, b, c)); const h = r.intersectObject(G, true)[0]; if (!h) return null; const n = h.face.normal.clone(); if (n.dot(d) > 0) n.negate(); return { p: h.point.clone(), n }; };
-  return { lado: (z, y) => tira(3, y, z, -1, 0, 0), arriba: (x, z) => tira(x, 4, z, 0, -1, 0), frente: (x, y) => tira(x, y, -5, 0, 0, 1), atras: (x, y) => tira(x, y, 5, 0, 0, -1) };
+  if (sonda) return sonda; const toca = crearSondaDe(Object.values(cuerpo(2)));
+  return sonda = { lado: (z, y) => toca(0, 1, y, z), arriba: (x, z) => toca(1, 1, x, z), frente: (x, y) => toca(2, -1, x, y), atras: (x, y) => toca(2, 1, x, y) };
 }
 /** Tubo fino que sigue la carrocería: puntos = [{ p, n }] de la sonda; r = radio; alza = cuánto sobresale (negativo lo hunde). Para ranuras de puertas, capó y molduras. */
 export function ranura(puntos, r = .004, alza = -.001) { const q = puntos.filter(Boolean).map(({ p, n }) => p.clone().addScaledVector(n, alza)); return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(q), q.length * 3, r, 6); }

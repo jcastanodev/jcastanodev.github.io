@@ -557,6 +557,8 @@ const BLANCO = new THREE.Color(0xffffff), estVeh = { v: 0, inc: 0, giro: 0, a: 0
 let nAj = 0;
 function coloca(o, s, d, a = 0) { const w = via(s); punto(s, d, 0, o.position); o.rotation.set(0, 0, 0); o.rotation.order = 'YXZ'; o.rotation.y = w.r + a - Math.PI / 2; o.rotation.x = Math.atan(w.g); o.rotation.z = w.b * .9; }
 const brincoResalto = (s, v) => { for (const q of RESALTOS) { const L = q.largo || 4, x = dist(s, q.s); if (Math.abs(x) < L / 2) return Math.sin(Math.PI * (x / L + .5)) ** 2 * (.07 + .05 * clamp(v / 15, 0, 1)); } return 0; };
+// deja visibles las piezas de la portada antes de compilar
+function dibujaListo() { coloca(veh.raiz, E.s, E.d, 0); camaraPortada(); mundo.ajusta(cam.position, NIVELES[nivel].veg, false); }
 function dibuja(dt) {
   if (V.hay) { cam.position.copy(V.base); pC.copy(V.baseC); V.hay = false; }
   reloj += dt;
@@ -665,6 +667,7 @@ stream = crearStream({
   },
 });
 stream.autoArranque();
+ren.debug.checkShaderErrors = false; dibujaListo(); await efectos.compila(esc, cam); dibuja(0);
 requestAnimationFrame(ciclo);
 window.__juego = {
   E, T, paso, dibuja, reinicia, TR, ren, trafico2, cam, luces, V, camara, records,

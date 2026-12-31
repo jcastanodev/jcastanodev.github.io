@@ -28,5 +28,9 @@ export function crearLugares(G, { OX, OY, suelo, azar, pista }) {
   // accesos a fincas y barrios
   const mk = (col, o) => new THREE.MeshStandardMaterial({ color: col, roughness: 1, side: THREE.DoubleSide, ...o }), mP = mk(0x5d5c5a), mT = mk(0x7a5a3a), puntos = [];
   for (const a of pista.accesos) { const X = a.x.map(v => v - OX), Z = a.y.map(v => -(v - OY)), n = X.length, pos = [], ix = []; for (let i = 0; i < n; i++) { const p = Math.max(0, i - 1), q = Math.min(n - 1, i + 1), dx = X[q] - X[p], dz = Z[q] - Z[p], l = Math.hypot(dx, dz) || 1, an = a.an * (1 + .9 * Math.max(0, 1 - i / 5)); for (const w of [1, 0, -1]) { const x = X[i] + dz / l * an * w, z = Z[i] - dx / l * an * w; pos.push(x, a.z[i] - pista.z0 + .02, z); if (i && w < 1) { const k = i * 3 + (w === 0 ? 1 : 2); ix.push(k - 4, k - 1, k - 3, k - 3, k - 1, k); } } if (i > 2) puntos.push([X[i], Z[i]]); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); const m = new THREE.Mesh(g, a.tierra ? mT : mP); m.receiveShadow = true; G.add(m); }
-  return { ventanas, ciudad, libre: (x, z, r) => { for (const q of centros) if (Math.hypot(q[0] - x, q[1] - z) < q[2] + r) return false; for (const q of puntos) if (Math.hypot(q[0] - x, q[1] - z) < 2 + r) return false; return true; } };
+  // cuadrícula de 12 m: la vegetación pregunta por este espacio cientos de miles de veces
+  const L = 12, celdas = new Map(), clave = (i, j) => i * 100003 + j; for (const q of [...centros, ...puntos.map(p => [p[0], p[1], 2])]) { const R = q[2] + 3; for (let i = Math.floor((q[0] - R) / L); i <= Math.floor((q[0] + R) / L); i++) for (let j = Math.floor((q[1] - R) / L); j <= Math.floor((q[1] + R) / L); j++) { const k = clave(i, j); (celdas.get(k) || celdas.set(k, []).get(k)).push(q); } }
+  /** true si no hay casa ni acceso a r metros (r hasta 3). */
+  const libre = (x, z, r) => { const c = celdas.get(clave(Math.floor(x / L), Math.floor(z / L))); if (c) for (const q of c) if ((q[0] - x) ** 2 + (q[1] - z) ** 2 < (q[2] + r) ** 2) return false; return true; };
+  return { ventanas, ciudad, libre };
 }

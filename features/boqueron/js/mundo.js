@@ -217,8 +217,10 @@ export function crearMundo(escena, movil) {
   const cerca = (x, z) => cercaInfo(x, z).d, bx = T.x0 - OX, bz = -(T.y0 - OY), aX = (T.nx - 1) * T.paso, aZ = (T.ny - 1) * T.paso;
   const detalles = crearDetalles(G, { via, punto, suelo, cinta, tira, lienzo, grano, azar, movil, A, LARGO, LAZO, TUNEL, pista: P, libres, std, con, conOsc, def, ventanas: lug.ventanas, libre: lug.libre, cerca, cercaInfo, ruido, bx, bz, aX, aZ, alturaCruce });
   const horizonte = crearHorizonte(G, { OX, OY, suelo: sueloLejos, azar, cerca, limites: [bx + 45, bx + aX - 45, bz - aZ + 45, bz - 45], especies: detalles.especies, matV: detalles.matV });
+  // celdas de 2 m a menos de 6,1 m de cualquier calzada, para que el pasto no salga en otra vía
+  const junto = new Set(), C2 = (x, z) => Math.floor(x / 2) * 100003 + Math.floor(z / 2); for (const [x, z] of [...px.map((x, i) => [x, pz[i]]), ...rampos]) for (let a = -6; a <= 6; a += 2) for (let b = -6; b <= 6; b += 2) if (a * a + b * b < 38) junto.add(C2(x + a, z + b));
   const partesT = (a, b) => b < a ? [[a, LARGO], [0, b]] : [[a, b]], altT = { A, punto, suelo, partes: partesT }, enPuente = s => P.tramos.some(([t, a, b]) => t !== 0 && s > a - 3 && s < b + 3);
-  const pasto = crearPasto(G, { punto, suelo, altura: (s, lado, d) => alturaTalud(altT, vuelta(s), lado, d), LARGO, azar, ruido, densidad: movil ? .5 : 1, libre: (s, lado, d, x, z) => !enPuente(vuelta(s)) && !detalles.ocupado(s, lado, d, x, z) && cerca(x, z) > 6.1 && Math.abs(suelo(x, z) - punto(s, lado * d, 0).y) < 14 });
+  const pasto = crearPasto(G, { punto, suelo, altura: (s, lado, d) => alturaTalud(altT, vuelta(s), lado, d), LARGO, azar, ruido, densidad: movil ? .5 : 1, libre: (s, lado, d, x, z) => !enPuente(vuelta(s)) && !detalles.ocupado(s, lado, d, x, z) && !junto.has(C2(x, z)) && Math.abs(suelo(x, z) - punto(s, lado * d, 0).y) < 14 });
   if (CRUCES.length) crearCruces(G, { altura: alturaCruce, std, lienzo, tAsf, materialMarca: detalles.materialMarca, matT, color });
   // meta: se rehace cuando cambia el punto de inicio
   const tMeta = lienzo(1024, 64, (c, w, h) => { for (let i = 0; i < 32; i++) for (let j = 0; j < 2; j++) { c.fillStyle = (i + j) % 2 ? '#111' : '#f5f2e8'; c.fillRect(i * 32, j * 32, 32, 32); } }, false);

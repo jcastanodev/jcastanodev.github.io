@@ -19,7 +19,10 @@ export const apagadoCruce = s => { const v = mod(s, LARGO); return SIN_LINEAS.so
 export const abiertoPorCruce = (s, lado) => { const v = mod(s, LARGO); return ABERTURAS.some(([a, b, l]) => l === (lado || 1) && enRango(v, a, b)); };
 export const recorteRamal = nombre => { let r = 0; for (const c of CRUCES) r = Math.max(r, c.recortarRamales?.[nombre] || 0); return r; };
 
+const cajas = new WeakMap();
 function enPoligono(poli, X, Y) {
+  let q = cajas.get(poli); if (!q) { q = [Infinity, -Infinity, Infinity, -Infinity]; for (const [x, y] of poli) { q[0] = Math.min(q[0], x); q[1] = Math.max(q[1], x); q[2] = Math.min(q[2], y); q[3] = Math.max(q[3], y); } cajas.set(poli, q); }
+  if (X < q[0] || X > q[1] || Y < q[2] || Y > q[3]) return false;
   let c = false;
   for (let i = 0, j = poli.length - 1; i < poli.length; j = i++) {
     const [xi, yi] = poli[i], [xj, yj] = poli[j];
@@ -53,12 +56,12 @@ export function crearAlturaCruce({ via, suelo }) {
   const cx = new Float64Array(N), cz = new Float64Array(N);
   for (let i = 0; i < N; i++) { cx[i] = P.x[i] - OX; cz[i] = -(P.y[i] - OY); }
   const BS = 16, cubos = new Map();
-  for (let i = 0; i < N; i++) { const k = Math.floor(cx[i] / BS) + ',' + Math.floor(cz[i] / BS); let b = cubos.get(k); if (!b) cubos.set(k, b = []); b.push(i); }
+  for (let i = 0; i < N; i++) { const k = Math.floor(cx[i] / BS) * 100003 + Math.floor(cz[i] / BS); let b = cubos.get(k); if (!b) cubos.set(k, b = []); b.push(i); }
   const circCerca = (x, z) => {
     const bi = Math.floor(x / BS), bj = Math.floor(z / BS);
     let best = -1, bd = 1e30;
     for (let di = -2; di <= 2; di++) for (let dj = -2; dj <= 2; dj++) {
-      const arr = cubos.get((bi + di) + ',' + (bj + dj)); if (!arr) continue;
+      const arr = cubos.get((bi + di) * 100003 + bj + dj); if (!arr) continue;
       for (const i of arr) { const dx = cx[i] - x, dz = cz[i] - z, d2 = dx * dx + dz * dz; if (d2 < bd) { bd = d2; best = i; } }
     }
     return best < 0 ? null : { i: best, dist2: bd };

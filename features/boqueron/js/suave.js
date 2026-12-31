@@ -54,6 +54,24 @@ export function suaviza(m, niveles = 2, angulo = 38) {
 }
 
 /**
+ * Sonda rápida contra geometrías sin índices: lanza rayos paralelos a un eje. toca(eje, desde, u, v): eje 0|1|2, desde +1 o -1 (de qué lado viene),
+ * u y v son las otras dos coordenadas en orden x, y, z. Devuelve { p, n } (Vector3) del primer punto que toca, o null.
+ */
+export function crearSondaDe(geos, C = .06) {
+  const T = [], malla = [new Map(), new Map(), new Map()]; for (const g of geos) { const p = g.attributes.position.array; for (let i = 0; i < p.length; i += 9) T.push(p.subarray(i, i + 9)); }
+  T.forEach((t, i) => { for (let e = 0; e < 3; e++) { const a = e === 0 ? 1 : 0, b = e === 2 ? 1 : 2, mi = k => Math.floor(Math.min(t[k], t[k + 3], t[k + 6]) / C), ma = k => Math.floor(Math.max(t[k], t[k + 3], t[k + 6]) / C); for (let x = mi(a); x <= ma(a); x++) for (let y = mi(b); y <= ma(b); y++) { const k = x * 4099 + y; let l = malla[e].get(k); if (!l) malla[e].set(k, l = []); l.push(i); } } });
+  return function toca(e, desde, u, v) {
+    const a = e === 0 ? 1 : 0, b = e === 2 ? 1 : 2; let m = null, best = -Infinity; for (const i of malla[e].get(Math.floor(u / C) * 4099 + Math.floor(v / C)) || []) {
+      const t = T[i], x0 = t[a], y0 = t[b], x1 = t[a + 3] - x0, y1 = t[b + 3] - y0, x2 = t[a + 6] - x0, y2 = t[b + 6] - y0, D = x1 * y2 - x2 * y1; if (Math.abs(D) < 1e-12) continue;
+      const w1 = ((u - x0) * y2 - x2 * (v - y0)) / D, w2 = (x1 * (v - y0) - (u - x0) * y1) / D; if (w1 < -1e-6 || w2 < -1e-6 || w1 + w2 > 1 + 1e-6) continue;
+      const q = t[e] + w1 * (t[e + 3] - t[e]) + w2 * (t[e + 6] - t[e]); if (q * desde > best) { best = q * desde; m = [i, q]; }
+    }
+    if (!m) return null; const p = new THREE.Vector3(), t = T[m[0]]; p.setComponent(e, m[1]); p.setComponent(a, u); p.setComponent(b, v);
+    const n = new THREE.Vector3(t[3] - t[0], t[4] - t[1], t[5] - t[2]).cross(new THREE.Vector3(t[6] - t[0], t[7] - t[1], t[8] - t[2])).normalize(); if (n.getComponent(e) * desde < 0) n.negate(); return { p, n };
+  };
+}
+
+/**
  * Jaula por secciones. secciones: [{ z, p: [[x, y], ...] }] de adelante (z menor) hacia atrás, todas con el mismo número de puntos.
  * p recorre la mitad derecha (x >= 0) desde el centro de abajo hasta el centro de arriba; un tercer valor corre ese punto en z.
  * etiqueta(i, j): etiqueta de la cara entre las secciones i, i+1 y los puntos j, j+1; null deja un hueco.

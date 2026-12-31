@@ -25,7 +25,12 @@ export function crearEfectos(ren) {
       gl_FragColor.rgb+=(h(gl_FragCoord.xy+sem*7.)-.5)/255.;}`, U); final.toneMapped = true;
   const corre = (mat, destino) => { malla.material = mat; ren.setRenderTarget(destino); ren.render(esc, cam); };
   let nivel = 0, w = 4, h = 4; const px = (v, t) => v.set(1 / t.width, 1 / t.height);
-  const e = { info: { triangles: 0, calls: 0 },
+  const e = {
+    /** Compila los sombreadores sin congelar la página; hay que llamarla con la escena completa. */
+    async compila(mundo, camara) {
+      try { if (nivel) ren.setRenderTarget(escena); const p = ren.compileAsync(mundo, camara); ren.setRenderTarget(null); await p; if (nivel) for (const m of [brillo, suma, final]) { malla.material = m; ren.setRenderTarget(m === final ? null : baja[0]); const q = ren.compileAsync(esc, cam); ren.setRenderTarget(null); await q; } } catch (x) { console.warn(x); }
+    },
+    info: { triangles: 0, calls: 0 },
     talla(a, b) { w = Math.max(4, a | 0); h = Math.max(4, b | 0); U.asp.value = w / h; escena.setSize(w, h); let x = w, y = h; baja.forEach((t, i) => { x = Math.max(2, x >> 1); y = Math.max(2, y >> 1); t.setSize(x, y); if (i < N - 1) sube[i].setSize(x, y); }); },
     calidad(n) { nivel = n; const s = n > 1 ? 4 : 2; if (escena.samples !== s) { escena.samples = s; escena.dispose(); } },
     /** est: { vel 0..1, nitro 0..1, noche 0..1, golpe 0..1 } */

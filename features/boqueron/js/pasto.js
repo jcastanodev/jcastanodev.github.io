@@ -27,8 +27,8 @@ export function crearPasto(G, { punto, suelo, altura, LARGO, azar, ruido, libre,
   for (let k = 0; k < nT; k++) for (const lado of [1, -1]) {
     const S = [], M = [], T = [], caja = new THREE.Box3(), n = Math.round(620 * densidad);
     for (let i = 0; i < n; i++) {
-      const s = (k + azar()) * TROZO, d = 6.35 + azar() ** 1.7 * 19; punto(s, lado * d, 0, q); if (!libre(s, lado, d, q.x, q.z)) continue;
-      const r = ruido(q.x * 2.1, q.z * 2.1); if (r < -.45 && azar() < .7) continue; const y = Math.max(suelo(q.x, q.z), altura(s, lado, d) ?? -1e9), esc = mezcla(.24, .62, azar()) * (d < 8 ? .7 : 1) * (1 + Math.max(0, r) * .5), tipo = azar() < .5 ? 0 : azar() < .6 ? 1 : azar() < .72 ? 2 : 3;
+      const s = (k + azar()) * TROZO, d = 6.35 + azar() ** 1.7 * 19; punto(s, lado * d, 0, q); if (ruido(q.x * 2.1, q.z * 2.1) < -.45 && azar() < .7) continue; if (!libre(s, lado, d, q.x, q.z)) continue;
+      const r = ruido(q.x * 2.1, q.z * 2.1); const y = Math.max(suelo(q.x, q.z), altura(s, lado, d) ?? -1e9), esc = mezcla(.24, .62, azar()) * (d < 8 ? .7 : 1) * (1 + Math.max(0, r) * .5), tipo = azar() < .5 ? 0 : azar() < .6 ? 1 : azar() < .72 ? 2 : 3;
       S.push(q.x, y - .04, q.z, esc); M.push(azar() * 6.28, tipo, 0); tono.copy(verde).lerp(seco, Math.min(1, Math.max(0, r * .7 + azar() * .3))).multiplyScalar(.78 + azar() * .3); T.push(tono.r, tono.g, tono.b); caja.expandByPoint(q.setY(y));
     }
     if (!S.length) continue; const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(P.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(I);
