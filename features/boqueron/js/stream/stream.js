@@ -79,7 +79,7 @@ export function crearStream(deps) {
     stCola: $id('stCola'), stCorto: $id('stCorto'), stEventos: $id('stEventos'), stCaida: $id('stCaida'), stMenu: $id('stMenu'), stOcultar: $id('stOcultar'),
     dStreamMenu: $id('dStreamMenu'), smCanal: $id('smCanal'), smLimite: $id('smLimite'),
     smAviso: $id('smAviso'), smSeguir: $id('smSeguir'), smNueva: $id('smNueva'), smSalir: $id('smSalir'),
-    smGente: $id('smGente'), smVacio: $id('smVacio'), smQuietos: $id('smQuietos'), smRetencion: $id('smRetencion'), smCuenta: $id('smCuenta'), smAjuste: $id('smAjuste'), smAforo: $id('smAforo'), smRegistro: $id('smRegistro'), smRegistroVacio: $id('smRegistroVacio'), smCopiar: $id('smCopiar'),
+    smGente: $id('smGente'), smVacio: $id('smVacio'), smQuietos: $id('smQuietos'), smRetencion: $id('smRetencion'), smCuenta: $id('smCuenta'), smAjuste: $id('smAjuste'), smAforo: $id('smAforo'), smRegistro: $id('smRegistro'), smRegistroVacio: $id('smRegistroVacio'), smCopiar: $id('smCopiar'), smTipos: $id('smTipos'),
   };
   const filas = [];
   for (let i = 0; i < 5; i++) {
@@ -128,16 +128,19 @@ export function crearStream(deps) {
   const cifra = n => Number(n || 0).toLocaleString('es-CO');
   let espectadores = null;
   // Últimos mensajes que llegaron de TikTok, para saber si algo no llegó o llegó sin usuario.
-  const registro = [];
+  const registro = [], tipos = new Map(); // tipos: cuántos llegaron de cada uno y el último, tal como vino
   function anota(tipo, data, ev) {
-    if (typeof tipo !== 'string' || ev?.tipo === 'espectadores') return;
+    if (typeof tipo !== 'string') return;
+    if (tipos.has(tipo) || tipos.size < 60) tipos.set(tipo, { n: (tipos.get(tipo)?.n || 0) + 1, data });
+    if (ev?.tipo === 'espectadores') return;
     const deInteres = ev || /Like|Chat|Gift|Member|Social|Barrage/.test(tipo);
     if (!deInteres) return;
     registro.push({ hora: new Date().toLocaleTimeString('es-CO'), tipo: tipo.replace(/^Webcast|Message$/g, ''), quien: ev ? ev.nombre : '', id: ev?.id, hizo: ev ? ev.tipo + (ev.tipo === 'tap' ? ` ×${ev.cantidad}` : '') : 'no se usó', ...(ev ? {} : { crudo: JSON.stringify(data)?.slice(0, 1500) }) });
     if (registro.length > 60) registro.shift();
   }
   function pintaRegistro() {
-    ui.smRegistroVacio.hidden = registro.length > 0; ui.smCopiar.hidden = !registro.length;
+    ui.smRegistroVacio.hidden = tipos.size > 0; ui.smCopiar.hidden = !tipos.size;
+    ui.smTipos.textContent = tipos.size ? 'Recibidos: ' + [...tipos].sort((a, b) => b[1].n - a[1].n).map(([k, v]) => `${k.replace(/^Webcast|Message$/g, '')} ${v.n}`).join(', ') : '';
     ui.smRegistro.replaceChildren(...registro.slice(-15).reverse().map(r => { const li = document.createElement('li'); li.textContent = `${r.hora} · ${r.quien || r.tipo} · ${r.hizo}`; return li; }));
   }
   const conAjuste = () => leerConfig().ajuste !== false;
@@ -480,7 +483,7 @@ export function crearStream(deps) {
       return par;
     });
     estadoConexion = { estado: 'conectando', texto: 'Conectando…' };
-    limpiaEventos(); registro.length = 0;
+    limpiaEventos(); registro.length = 0; tipos.clear();
     focoId = null; focoCorredor = null; focoToma = 'persecucion';
     corteCam = true; estadoCamIniciada = false;
     tUI = 0; dirty = false; tGuardado = 0;
@@ -740,7 +743,7 @@ export function crearStream(deps) {
     carrera?.ponAjuste(cfg.ajuste);
   });
   ui.smCopiar.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(JSON.stringify(registro, null, 1)); ui.smCopiar.textContent = 'Copiado'; }
+    try { await navigator.clipboard.writeText(JSON.stringify({ registro, tipos: [...tipos].map(([tipo, v]) => ({ tipo, n: v.n, ultimo: JSON.stringify(v.data)?.slice(0, 1500) })) }, null, 1)); ui.smCopiar.textContent = 'Copiado'; }
     catch { ui.smCopiar.textContent = 'No se pudo copiar'; }
     setTimeout(() => { ui.smCopiar.textContent = 'Copiar registro'; }, 1500);
   });

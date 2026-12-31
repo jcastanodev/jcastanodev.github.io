@@ -84,7 +84,7 @@ TikTok no dice quién sale del live, pero sí cuántos quedan. Con **Ajustar a l
 
 Con la pista llena, quien está en la cola y reacciona le quita el puesto al último si tiene más puntos; si empatan, solo si el último lleva 20 s quieto. Quien sale de la pista, por lo que sea, se orilla, frena y desaparece cuando queda 110 m atrás del grupo (`saliendo` en `carrera.js`).
 
-TikTok agrupa los taps y no manda todos. **Avisos que llegan de TikTok**, en **Menú**, muestra los últimos mensajes recibidos; **Copiar registro** incluye los que no se pudieron usar, tal como llegaron.
+TikTok agrupa los taps y no manda todos. **Avisos que llegan de TikTok**, en **Menú**, muestra los últimos mensajes recibidos y cuántos llegaron de cada tipo; **Copiar registro** incluye el último de cada tipo, tal como llegó.
 
 En **Menú** está la lista de corredores, con **Sacar** y **Devolver**. Los puntos de quien no está en pista se guardan 10 minutos (se puede poner 5, 30 o 60) y luego se borran, también si la página se recargó en ese tiempo. A quien está en pista no se le borra nada. El historial se guarda por canal cada 5 s y al salir, salvo con el simulador.
 
