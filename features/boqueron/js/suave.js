@@ -58,7 +58,7 @@ export function suaviza(m, niveles = 2, angulo = 38) {
  * p recorre la mitad derecha (x >= 0) desde el centro de abajo hasta el centro de arriba; un tercer valor corre ese punto en z.
  * etiqueta(i, j): etiqueta de la cara entre las secciones i, i+1 y los puntos j, j+1; null deja un hueco.
  * filos: [[tipo, k, filo, desde, hasta]]: tipo 'largo' = línea del punto k a lo largo; 'aro' = la sección k. desde/hasta limitan el otro índice.
- * tapas: 'pintura' cierra adelante y atrás con esa etiqueta (o { delante, atras }).
+ * tapas: 'pintura' cierra adelante y atrás con esa etiqueta (o { delante, atras }, cada una etiqueta o función del punto j).
  */
 export function jaula(secciones, { etiqueta = () => 'pintura', filos = [], tapas = null } = {}) {
   const n = secciones[0].p.length, v = [], c = [], t = [], f = new Map(), id = [];
@@ -71,7 +71,7 @@ export function jaula(secciones, { etiqueta = () => 'pintura', filos = [], tapas
     c.push([d0[j], d0[j + 1], d1[j + 1], d1[j]]); t.push(e); c.push([z0[j], z1[j], z1[j + 1], z0[j + 1]]); t.push(e);
   }
   if (tapas) for (const [i, e] of [[0, tapas.delante ?? tapas], [secciones.length - 1, tapas.atras ?? tapas]]) {
-    const [d, z] = id[i]; for (let j = 0; j < n - 1; j++) { const q = [d[j], z[j], z[j + 1], d[j + 1]].filter((a, k, l) => l.indexOf(a) === k); if (q.length < 3) continue; c.push(i ? q.reverse() : q); t.push(typeof e === 'string' ? e : 'pintura'); }
+    const [d, z] = id[i]; for (let j = 0; j < n - 1; j++) { const q = [d[j], z[j], z[j + 1], d[j + 1]].filter((a, k, l) => l.indexOf(a) === k); if (q.length < 3) continue; c.push(i ? q.reverse() : q); t.push(typeof e === 'function' ? e(j) : typeof e === 'string' ? e : 'pintura'); }
   }
   for (const [tipo, k, s, a = 0, b = 1e9] of filos) {
     if (tipo === 'largo') for (let i = Math.max(0, a); i < Math.min(secciones.length - 1, b); i++) for (const l of [0, 1]) f.set(clave(id[i][l][k], id[i + 1][l][k]), s);
