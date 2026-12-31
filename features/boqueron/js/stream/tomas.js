@@ -38,7 +38,7 @@ export function crearTomas({ via, punto, suelo, TUNEL, LARGO, ANCHO = 4.3 }) {
       d = limitaD(d);
       h = clamp(h, .85, 4.4);
     } else if (toma !== 'dron') {
-      d = limitaD(d, ANCHO - .8);
+      d = limitaD(d, toma === 'lateral' ? 5.6 : ANCHO - .8);
       h = Math.max(h, .75);
     }
     estado.s = s; estado.d = d; estado.h = h;
@@ -91,19 +91,19 @@ export function crearTomas({ via, punto, suelo, TUNEL, LARGO, ANCHO = 4.3 }) {
 
     let ds, dd, dh, toffS, th;
     if (toma === 'frente') {
-      const adelante = 7 + cv * .22;
+      const adelante = 5 + cv * .12;
       ds = cs + adelante;
       dd = clamp(cd * .35, -2.2, 2.2);
-      dh = 1.75 + Math.min(1.2, cv * .02);
+      dh = 1.7;
       toffS = -1.4;
       th = 1;
     } else if (toma === 'lateral') {
-      const lado = cd > .9 ? -1 : 1;
-      ds = cs + 1.2 + Math.min(2, cv * .04);
-      dd = lado * 3.45;
-      dh = 1.55;
+      const lado = cd >= 0 ? 1 : -1;
+      ds = cs + 2.2;
+      dd = lado * 5.6;
+      dh = 3.2;
       toffS = 0;
-      th = .95;
+      th = .9;
     } else if (toma === 'borde') {
       if (!estado.bordeListo || corte || estado.toma !== toma || estado.id !== id ||
         Math.abs(cs - estado.bordeS) > 60 || racerDentro !== estado.bordeDentro) {
