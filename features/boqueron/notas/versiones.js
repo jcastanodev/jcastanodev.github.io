@@ -2,7 +2,7 @@
 // Cómo agregar una: sección "Versiones y notas" del README.
 export const VERSIONES = [
   {
-    version: '0.7.0', fecha: '2026-12-31T02:29:32-05:00', titulo: 'Ahora es Reto Boquerón',
+    version: '0.7.0', fecha: '2026-12-31T08:32:03-05:00', titulo: 'Ahora es Reto Boquerón',
     resumen: 'Nombre e imagen nuevos, un deportivo y una moto de carreras, derrapes con humo, nitro y un paisaje que sigue hasta la ciudad.',
     cambios: [
       { texto: 'El juego se llama Reto Boquerón y estrena carga, portada, tablero y menús. En la portada eliges el vehículo con flechas, comparas sus barras y le cambias el color.', capturas: [{ archivo: 'portada.webp', alt: 'Portada de Reto Boquerón al atardecer, con el Kitsune GT rojo y la ciudad al fondo' }] },
