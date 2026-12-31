@@ -25,7 +25,7 @@ const C = {
   asiento: 0x15181c, motor: 0x2a2e32, motorOsc: 0x1c1f22, alum: 0xb7bcbf, alumOsc: 0x848a8f,
   acero: 0x5d6469, cromo: 0xd9dde0, oro: 0xc9a24a, disco: 0xa7adb2, pinza: 0xc3201a,
   placa: 0xf0c21a, radiador: 0x343a40, escape: 0x8e8a82, boca: 0x080809, ambar: 0xe08a1a,
-  espejo: 0x9fb6c6, tornillo: 0x2b3034, lente: 0xe8f4ff, ceja: 0xfff3d6, teja: 0x262a2e
+  espejo: 0x9fb6c6, tornillo: 0x2b3034, lente: 0xa8c8dc, ceja: 0xffffff, teja: 0x262a2e, lamina: 0x4a5259
 };
 
 // Perfiles de media sección [x, y] de abajo hacia arriba (centro → lado derecho → centro).
@@ -52,20 +52,21 @@ function juntarGeos(geos) { // una sola geometría sin índices para la pintura
   return b;
 }
 
-export function crearDeportiva() {
+export function crearDeportiva({ ligera = false } = {}) {
   const raiz = new THREE.Group(), g = new THREE.Group(), ruedas = [];
   raiz.add(g);
+  const s2 = n => ligera ? Math.max(4, Math.round(n / 2)) : n;
 
   const matCache = new Map();
   const mc = c => { let m = matCache.get(c); if (!m) { m = mat(c, { roughness: .5 }); matCache.set(c, m); } return m; };
 
   const poner = (k, geo, c, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => k.pon(geo, mc(c), x, y, z, rx, ry, rz);
   const caja = (k, w, h, d, c, x, y, z, rx = 0, ry = 0, rz = 0) => poner(k, new THREE.BoxGeometry(w, h, d), c, x, y, z, rx, ry, rz);
-  const cil = (k, r, l, c, x, y, z, rx = 0, ry = 0, rz = 0, seg = 14, r2 = r) => poner(k, new THREE.CylinderGeometry(r2, r, l, seg), c, x, y, z, rx, ry, rz);
-  const esf = (k, r, c, x, y, z, sx = 1, sy = 1, sz = 1, ws = 14, hs = 10) => { const m = poner(k, new THREE.SphereGeometry(r, ws, hs), c, x, y, z); m.scale.set(sx, sy, sz); return m; };
+  const cil = (k, r, l, c, x, y, z, rx = 0, ry = 0, rz = 0, seg = 14, r2 = r) => poner(k, new THREE.CylinderGeometry(r2, r, l, s2(seg)), c, x, y, z, rx, ry, rz);
+  const esf = (k, r, c, x, y, z, sx = 1, sy = 1, sz = 1, ws = 14, hs = 10) => { const m = poner(k, new THREE.SphereGeometry(r, s2(ws), s2(hs)), c, x, y, z); m.scale.set(sx, sy, sz); return m; };
   function barra(k, a, b, r, c, seg = 8) {
     const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = new THREE.Vector3().subVectors(B, A);
-    const q = k.pon(new THREE.CylinderGeometry(r, r, d.length(), seg), mc(c), (A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2);
+    const q = k.pon(new THREE.CylinderGeometry(r, r, d.length(), s2(seg)), mc(c), (A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2);
     q.quaternion.setFromUnitVectors(UP, d.normalize()); return q;
   }
   function viga(k, a, b, w, t, c) {
@@ -75,17 +76,17 @@ export function crearDeportiva() {
   }
   function entre2(k, a, b, rA, rB, c, seg = 14, abierto = false) {
     const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = new THREE.Vector3().subVectors(B, A);
-    const q = k.pon(new THREE.CylinderGeometry(rB, rA, d.length(), seg, 1, abierto), mc(c), (A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2);
+    const q = k.pon(new THREE.CylinderGeometry(rB, rA, d.length(), s2(seg), 1, abierto), mc(c), (A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2);
     q.quaternion.setFromUnitVectors(UP, d.normalize()); return q;
   }
   function tuboCurvo(k, pts, r, c, seg = 12, rad = 7) {
     const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
-    return poner(k, new THREE.TubeGeometry(curve, seg, r, rad, false), c);
+    return poner(k, new THREE.TubeGeometry(curve, s2(seg), r, s2(rad), false), c);
   }
 
   // ---------- carrocería: carenado, tanque, sillín y colín con subdivisión Catmull-Clark ----------
   const geoPintura = [], grupoResto = new THREE.Group();
-  function sumarSuave(m, nivel = 3) {
+  function sumarSuave(m, nivel = ligera ? 2 : 3) {
     const o = suaviza(m, nivel);
     for (const k in o) {
       if (k === 'pintura') geoPintura.push(o[k]);
@@ -117,42 +118,59 @@ export function crearDeportiva() {
     { z: .20, p: perfil7(.080, .640, .735) }, { z: .32, p: perfil7(.140, .655, .800) }, { z: .46, p: perfil7(.150, .700, .872) }, { z: .60, p: perfil7(.128, .765, .952) }, { z: .74, p: perfil7(.100, .830, .996) }, { z: .86, p: perfil7(.066, .885, 1.010) }, { z: .95, p: perfil7(.026, .930, .990) }
   ], { etiqueta: (i, j) => j === 3 && i >= 2 && i <= 4 ? 'blanco' : j < 2 ? 'negro' : 'pintura', tapas: 'pintura', filos: [['largo', 3, 1]] }));
 
+  // Sonda contra la pintura: pega farolas, rejilla y vinilo a la superficie real.
+  const sondaG = new THREE.Group(), mSonda = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+  for (const q of geoPintura) sondaG.add(new THREE.Mesh(q, mSonda));
+  for (const m of grupoResto.children) sondaG.add(new THREE.Mesh(m.geometry, mSonda));
+  sondaG.updateMatrixWorld(true);
+  const rS = new THREE.Raycaster(), oS = new THREE.Vector3(), dS = new THREE.Vector3();
+  const tirar = (x, y, z, a, b, c) => { rS.set(oS.set(x, y, z), dS.set(a, b, c)); const h = rS.intersectObject(sondaG, true)[0]; if (!h) return null; const n = h.face.normal.clone(); if (n.dot(dS) > 0) n.negate(); return { p: h.point.clone(), n }; };
+  const sonda = { frente: (x, y) => tirar(x, y, -5, 0, 0, 1), lado: (s, z, y) => tirar(s * 3, y, z, -s, 0, 0) };
+  function parche(punto, nu = 10, nv = 4, alza = .004, voltea = false, uv = false) {
+    const G = [];
+    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const q = punto(i / nu, j / nv); G.push(q ? q.p.clone().addScaledVector(q.n, alza) : null); }
+    let ultimo = G.find(v => v) || new THREE.Vector3(), P = [], I = [], U = [];
+    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const k = j * (nu + 1) + i; if (G[k]) ultimo = G[k]; P.push(ultimo.x, ultimo.y, ultimo.z); if (uv) U.push(i / nu, j / nv); }
+    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; I.push(...(voltea ? [a, c, b, b, c, d] : [a, b, c, b, d, c])); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); if (uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g;
+  }
+
   // resto estático: piezas mecánicas y detalles
   const est = grupoResto, k = kit(est);
-  // motor en línea de cuatro, inclinado hacia adelante
-  caja(k, .30, .19, .34, C.motor, 0, .365, -.03);
-  caja(k, .25, .055, .30, C.alumOsc, 0, .245, -.02);
-  caja(k, .28, .16, .24, C.motor, 0, .52, -.06);
+  // motor en línea de cuatro, inclinado hacia adelante (todo dentro del carenado con 1 cm de holgura)
+  caja(k, .23, .19, .34, C.motor, 0, .365, -.03);
+  caja(k, .21, .055, .30, C.alumOsc, 0, .245, -.02);
+  caja(k, .24, .16, .24, C.motor, 0, .52, -.06);
   for (const s of [-1, 1]) {
-    cil(k, .084, .022, C.alumOsc, s * .156, .345, -.06, 0, 0, Math.PI / 2, 20);
-    cil(k, .054, .028, C.acero, s * .160, .345, -.06, 0, 0, Math.PI / 2, 16);
-    cil(k, .016, .032, C.alum, s * .164, .345, -.06, 0, 0, Math.PI / 2, 10);
-    cil(k, .048, .022, C.alumOsc, s * .156, .405, .045, 0, 0, Math.PI / 2, 16);
-    cil(k, .028, .028, C.motor, s * .160, .405, .045, 0, 0, Math.PI / 2, 12);
+    cil(k, .080, .020, C.alumOsc, s * .105, .345, -.06, 0, 0, Math.PI / 2, 20);
+    cil(k, .052, .014, C.acero, s * .108, .345, -.06, 0, 0, Math.PI / 2, 16);
+    cil(k, .016, .010, C.alum, s * .111, .345, -.06, 0, 0, Math.PI / 2, 10);
+    cil(k, .046, .018, C.alumOsc, s * .104, .405, .045, 0, 0, Math.PI / 2, 16);
+    cil(k, .026, .012, C.motor, s * .109, .405, .045, 0, 0, Math.PI / 2, 12);
     // tornillos de la tapa
-    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; cil(k, .007, .028, C.tornillo, s * .159, .345 + Math.cos(a) * .068, -.06 + Math.sin(a) * .068, 0, 0, Math.PI / 2, 6); }
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; cil(k, .007, .014, C.tornillo, s * .108, .345 + Math.cos(a) * .068, -.06 + Math.sin(a) * .068, 0, 0, Math.PI / 2, 6); }
   }
   // bancada de cilindros con aletas
   for (let i = 0; i < 9; i++) {
     const t = i * .019, y = .55 + Math.cos(.32) * t, z = -.12 - Math.sin(.32) * t;
-    caja(k, .30 - (i % 2) * .012, .008, .155, i % 2 ? C.acero : C.alumOsc, 0, y, z, -.32, 0, 0);
+    caja(k, .24 - (i % 2) * .012, .008, .155, i % 2 ? C.acero : C.alumOsc, 0, y, z, -.32, 0, 0);
   }
   for (const x of [-.105, -.035, .035, .105]) {
     entre2(k, [x, .535, -.10], [x, .70, -.158], .033, .033, C.motor, 12);
   }
-  caja(k, .285, .028, .15, C.alum, 0, .716, -.163, -.32, 0, 0);
-  caja(k, .25, .016, .12, C.negro, 0, .735, -.169, -.32, 0, 0);
+  caja(k, .23, .028, .15, C.alum, 0, .716, -.163, -.32, 0, 0);
+  caja(k, .21, .016, .12, C.negro, 0, .735, -.169, -.32, 0, 0);
   // caja de aire bajo el tanque, para que no se vea hueco entre carenado y tanque
-  caja(k, .27, .13, .38, C.motorOsc, 0, .675, -.08);
+  caja(k, .24, .13, .38, C.motorOsc, 0, .675, -.08);
   // radiador con láminas
-  caja(k, .31, .26, .018, C.radiador, 0, .50, -.332, .10, 0, 0);
-  caja(k, .34, .026, .044, C.motorOsc, 0, .635, -.317, .10, 0, 0);
-  caja(k, .34, .026, .044, C.motorOsc, 0, .365, -.347, .10, 0, 0);
-  for (const s of [-1, 1]) caja(k, .022, .27, .044, C.motorOsc, s * .16, .50, -.329, .10, 0, 0);
-  for (let i = 0; i < 11; i++) caja(k, .302, .004, .032, C.alum, 0, .385 + i * .022, -.334 + i * .0011, .10, 0, 0);
+  caja(k, .25, .24, .018, C.radiador, 0, .50, -.322, .10, 0, 0);
+  caja(k, .27, .026, .044, C.motorOsc, 0, .632, -.307, .10, 0, 0);
+  caja(k, .27, .026, .044, C.motorOsc, 0, .368, -.337, .10, 0, 0);
+  for (const s of [-1, 1]) caja(k, .018, .25, .044, C.motorOsc, s * .132, .50, -.319, .10, 0, 0);
+  for (let i = 0; i < 11; i++) caja(k, .242, .004, .032, C.alum, 0, .387 + i * .021, -.324 + i * .0011, .10, 0, 0);
   // chasis perimetral de aluminio, pipa y subchasis
   for (const s of [-1, 1]) {
-    tuboCurvo(k, [[s * .11, .84, -.36], [s * .16, .73, -.22], [s * .185, .66, -.05], [s * .175, .55, .10], [s * .15, .45, .16]], .024, C.alum, 14, 8);
+    tuboCurvo(k, [[s * .10, .84, -.36], [s * .14, .73, -.22], [s * .155, .66, -.05], [s * .15, .55, .10], [s * .135, .45, .16]], .024, C.alum, 14, 8);
     cil(k, .034, .028, C.alumOsc, s * .15, .42, .16, 0, 0, Math.PI / 2, 16);
     barra(k, [s * .13, .48, .12], [s * .10, .78, .48], .015, C.negro, 8);
     barra(k, [s * .10, .78, .48], [s * .075, .88, .78], .012, C.negro, 8);
@@ -175,7 +193,7 @@ export function crearDeportiva() {
     entre2(k, a.toArray(), b.toArray(), .021, .021, C.acero, 12);
     for (let i = 0; i < 8; i++) {
       const t = .16 + i * .085, p = a.clone().addScaledVector(d, len * t);
-      poner(k, new THREE.TorusGeometry(.029, .005, 6, 14), C.pinza, p.x, p.y, p.z).quaternion.setFromUnitVectors(EJE_Z, d);
+      poner(k, new THREE.TorusGeometry(.029, .005, s2(6), s2(14)), C.pinza, p.x, p.y, p.z).quaternion.setFromUnitVectors(EJE_Z, d);
     }
     cil(k, .016, .05, C.negro, 0, .69, .185, .5, 0, 0, 10);
   }
@@ -233,14 +251,14 @@ export function crearDeportiva() {
     esf(k, .036, C.espejo, s * .29, 1.007, -.435, 1.14, .54, .10, 14, 8);
     const ind = esf(k, .02, C.ambar, s * .205, .935, -.505, 2.0, .46, .55, 10, 8); ind.rotation.set(0, -s * .55, s * .12);
   }
-  // toma de aire central, huecos y cejas de las farolas
-  esf(k, .04, C.boca, 0, .726, -.757, 1.60, .70, .52, 14, 10);
-  for (const s of [-1, 1]) {
-    const hueco = esf(k, .04, C.boca, s * .062, .827, -.746, 1.68, .66, .34, 16, 10); hueco.rotation.set(0, -s * .88, s * .22);
+  // rejilla del costado: cinco láminas inclinadas pegadas al panel negro
+  const partesRejilla = [];
+  for (const s of [-1, 1]) for (let i = 0; i < 5; i++) {
+    const yc = .446 + i * .023, zc = -.1975, lz = .0675, gl = parche((u, v) => { const z = zc - lz + 2 * lz * u, y = yc - .10 * (z - zc) + (v * 2 - 1) * .0052; return sonda.lado(s, z, y); }, 8, 1, .006);
+    partesRejilla.push([gl, C.lamina]);
   }
-  caja(k, .03, .010, .016, C.alumOsc, 0, .726, -.781);
-  caja(k, .016, .075, .014, C.alumOsc, -.017, .726, -.782, -.25, 0, 0);
-  caja(k, .016, .075, .014, C.alumOsc, .017, .726, -.782, -.25, 0, 0);
+  const rejilla = new THREE.Mesh(fusionarBasico(partesRejilla), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false }));
+  rejilla.castShadow = false; rejilla.name = 'rejilla'; g.add(rejilla);
 
   // ---------- ruedas ----------
   const ruedaTras = new THREE.Group(); ruedaTras.position.set(0, R_TRA, Z_TRA);
@@ -265,7 +283,6 @@ export function crearDeportiva() {
     entre2(kd, pF(x, .205), pF(x, .242), .027, .027, C.alumOsc, 12);
     entre2(kd, pF(x, .668), pF(x, .695), .021, .017, C.acero, 12);
     caja(kd, .042, .06, .052, C.alumOsc, x, .305, Z_DEL);
-    // guardabarros delantero suave (blanco)
     // clip-on, puño, contrapeso y palanca
     barra(kd, [s * .105, .90, -.405], [s * .238, .882, -.348], .012, C.negro, 8);
     barra(kd, [s * .238, .88, -.34], [s * .345, .88, -.34], .0175, C.goma, 10);
@@ -292,15 +309,32 @@ export function crearDeportiva() {
   cil(kd, .012, .008, C.cromo, .243, .956, -.362, .25, 0, 0, 10);
   tuboCurvo(kd, [[.232, .89, -.385], [.17, .83, -.44], [.128, .68, -.535], [.105, .50, -.60], [.092, .40, -.585]], .0042, C.negro, 12, 5);
   tuboCurvo(kd, [[-.232, .88, -.382], [-.17, .82, -.435], [-.132, .70, -.48], [-.115, .60, -.50]], .0042, C.negro, 10, 5);
-  // guardabarros delantero con perfil curvo
+  // guardabarros delantero: cáscara curva que abraza la llanta (150°, radio .325, ancho .15)
   {
-    const pts = [], zc = Z_DEL, yc = R_DEL, rO = .345, rI = .330;
-    for (let i = 0; i <= 14; i++) { const a = .55 + i * (2.35 - .55) / 14; pts.push([zc + Math.cos(a) * rO, yc + Math.sin(a) * rO]); }
-    for (let i = 14; i >= 0; i--) { const a = .55 + i * (2.35 - .55) / 14; pts.push([zc + Math.cos(a) * rI, yc + Math.sin(a) * rI]); }
-    poner(kd, extruirZY(pts, .118, .006, 2), C.blanco);
+    const NA = ligera ? 10 : 18, NX = ligera ? 4 : 8, hw = .075, a0 = .38, a1 = a0 + Math.PI * 150 / 180;
+    const rOut = x => .325 - .048 * (x / hw) ** 2, rIn = x => rOut(x) - .012;
+    const pt = (x, a, r) => [x, R_DEL + Math.sin(a) * r, Z_DEL + Math.cos(a) * r];
+    function reja(rf) {
+      const P = [], I = [], nc = NX + 1;
+      for (let i = 0; i <= NA; i++) { const a = a0 + (a1 - a0) * i / NA; for (let j = 0; j <= NX; j++) { const x = -hw + 2 * hw * j / NX; P.push(...pt(x, a, rf(x))); } }
+      for (let i = 0; i < NA; i++) for (let j = 0; j < NX; j++) { const a = i * nc + j, b = a + 1, c = a + nc, d = c + 1; I.push(a, b, c, b, d, c); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
+    }
+    const borde = (() => {
+      const L = [];
+      for (let j = 0; j <= NX; j++) L.push([-hw + 2 * hw * j / NX, a0]);
+      for (let i = 1; i <= NA; i++) L.push([hw, a0 + (a1 - a0) * i / NA]);
+      for (let j = NX - 1; j >= 0; j--) L.push([-hw + 2 * hw * j / NX, a1]);
+      for (let i = NA - 1; i >= 1; i--) L.push([-hw, a0 + (a1 - a0) * i / NA]);
+      const P = [], I = [];
+      for (const [x, a] of L) P.push(...pt(x, a, rOut(x)), ...pt(x, a, rIn(x)));
+      for (let k = 0; k < L.length; k++) { const a = k * 2, b = ((k + 1) % L.length) * 2, c = a + 1, d = b + 1; I.push(a, b, c, b, d, c); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
+    })();
+    for (const [geo, c] of [[reja(rOut), C.pintura], [reja(rIn), C.negro], [borde, C.negro]]) { const m = new THREE.Mesh(geo, mc(c)); m.castShadow = true; dGroup.add(m); }
     for (const s of [-1, 1]) {
-      barra(kd, [s * .058, .625, -.565], [s * .105, .61, -.57], .007, C.negro, 6);
-      barra(kd, [s * .058, .42, -.93], [s * .105, .47, -.86], .007, C.negro, 6);
+      barra(kd, [s * .105, .614, -.55], [s * .06, .566, -.565], .007, C.negro, 6);
+      barra(kd, [s * .105, .367, -.66], [s * .06, .49, -.91], .007, C.negro, 6);
     }
   }
   // carcasa del tablero
@@ -315,15 +349,43 @@ export function crearDeportiva() {
   const vidrio = crearCupula();
   g.add(vidrio);
 
-  const gFaro = new THREE.Group(), kf = kit(gFaro);
-  for (const s of [-1, 1]) {
-    const l = poner(kf, new THREE.SphereGeometry(.04, 14, 10), C.lente, s * .066, .827, -.752); l.scale.set(1.48, .46, .24); l.rotation.set(0, -s * .88, s * .22);
-    const c = poner(kf, new THREE.SphereGeometry(.02, 10, 8), C.ceja, s * .078, .849, -.738); c.scale.set(2.1, .24, .32); c.rotation.set(0, -s * .88, s * .22);
+  // farolas rasgadas pegadas al frente, cejas LED, toma de aire ovalada y vinilo del colín
+  function fusionarBasico(partes) {
+    const P = [], N = [], K = [];
+    for (const [geo, c] of partes) {
+      const q = geo.index ? geo.toNonIndexed() : geo, p = q.attributes.position.array, n = q.attributes.normal.array, col = new THREE.Color(c);
+      for (let i = 0; i < p.length; i += 3) { P.push(p[i], p[i + 1], p[i + 2]); N.push(n[i], n[i + 1], n[i + 2]); K.push(col.r, col.g, col.b); }
+    }
+    const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); b.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); b.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); return b;
   }
-  const faro = fundir(gFaro, .3);
-  faro.material = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
-  faro.castShadow = false;
-  g.add(faro);
+  function juntarUV(gs) {
+    const P = [], N = [], U = [];
+    for (const g of gs) {
+      const q = g.index ? g.toNonIndexed() : g, p = q.attributes.position.array, n = q.attributes.normal.array, u = q.attributes.uv.array;
+      for (let i = 0; i < p.length; i++) { P.push(p[i]); N.push(n[i]); } for (let i = 0; i < u.length; i++) U.push(u[i]);
+    }
+    const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); b.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); b.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); return b;
+  }
+  const yFaro = t => .810 + .052 * t, hFaro = (t, amp) => amp * Math.pow(Math.sin(Math.PI * t), .6);
+  const partesFaro = [];
+  for (const s of [-1, 1]) {
+    partesFaro.push([parche((u, v) => sonda.frente(s * (.028 + .124 * u), yFaro(u) + (v * 2 - 1) * hFaro(u, .019)), 14, 4, .003), C.negro]);
+    partesFaro.push([parche((u, v) => sonda.frente(s * (.047 + .096 * u), yFaro(u) + (v * 2 - 1) * hFaro(u, .0105)), 14, 4, .0055), C.lente]);
+    partesFaro.push([parche((u, v) => { const t = .05 + .90 * u; return sonda.frente(s * (.028 + .124 * t), yFaro(t) + hFaro(t, .019) * (.94 - .18 * v)); }, 12, 1, .0075), C.ceja]);
+  }
+  partesFaro.push([parche((u, v) => { const a = u * 2 - 1, w = v * 2 - 1; return sonda.frente(a * .05, .755 + w * .019 * Math.sqrt(Math.max(0, 1 - a * a))); }, 12, 4, .004), C.boca]);
+  const faro = new THREE.Mesh(fusionarBasico(partesFaro), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false }));
+  faro.castShadow = false; faro.name = 'faros'; g.add(faro);
+
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128;
+  const cx = cv.getContext('2d'); cx.clearRect(0, 0, 256, 128); cx.fillStyle = '#f1efe8'; cx.beginPath(); cx.ellipse(128, 64, 119, 55, 0, 0, TAU); cx.fill();
+  cx.lineWidth = 6; cx.strokeStyle = '#15181c'; cx.stroke();
+  cx.fillStyle = '#15181c'; cx.font = 'italic 900 96px Arial, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('57', 128, 68);
+  const texN = new THREE.CanvasTexture(cv); texN.colorSpace = THREE.SRGBColorSpace; texN.anisotropy = 4;
+  const yColin = z => .845 + .52 * (z - .515), zF = .472, zR = .592, parchesDeg = [];
+  for (const s of [-1, 1]) parchesDeg.push(parche((u, v) => { const z = s > 0 ? zR + (zF - zR) * u : zF + (zR - zF) * u; return sonda.lado(s, z, yColin(z) + (v - .5) * .070); }, 12, 6, .005, false, true));
+  const vinilo = new THREE.Mesh(juntarUV(parchesDeg), new THREE.MeshBasicMaterial({ map: texN, transparent: true, alphaTest: .35, side: THREE.DoubleSide, depthWrite: false }));
+  vinilo.castShadow = false; vinilo.name = 'vinilo57'; g.add(vinilo);
 
   const freno = new THREE.Mesh(new THREE.BoxGeometry(.088, .018, .014), new THREE.MeshBasicMaterial({ color: 0xa3160c }));
   freno.position.set(0, .948, .927); freno.rotation.x = -.25; freno.castShadow = true; g.add(freno);
@@ -339,7 +401,7 @@ export function crearDeportiva() {
   g.add(resto);
 
   // piloto con traje a juego; cuerpo y brazos van separados para la cámara casco
-  const P = Piloto.crearPiloto(), piloto = P.cuerpo, brazos = P.brazos;
+  const P = Piloto.crearPiloto({ ligera }), piloto = P.cuerpo, brazos = P.brazos;
   g.add(piloto, brazos);
 
   // ---------- animación ----------
@@ -410,15 +472,15 @@ export function crearDeportiva() {
     const w = new THREE.Group(), kw = kit(w);
     const rtubo = R * .175, Rm = R - rtubo, sx = (ancho / 2) / rtubo;
     // neumático redondeado (toro aplastado)
-    const tire = poner(kw, new THREE.TorusGeometry(Rm, rtubo, 14, 52), C.goma, 0, 0, 0, 0, Math.PI / 2, 0); tire.scale.set(1, 1, sx);
+    const tire = poner(kw, new THREE.TorusGeometry(Rm, rtubo, s2(14), s2(52)), C.goma, 0, 0, 0, 0, Math.PI / 2, 0); tire.scale.set(1, 1, sx);
     // surcos finos
     for (const dd of [-.032, 0, .032]) {
       const z0 = dd * (ancho / .12) / sx, rr = Rm + Math.sqrt(Math.max(0, rtubo * rtubo - z0 * z0)) - .0012;
-      poner(kw, new THREE.TorusGeometry(rr, .003, 5, 44), C.surco, 0, 0, 0, 0, Math.PI / 2, 0);
+      poner(kw, new THREE.TorusGeometry(rr, .003, s2(5), s2(44)), C.surco, 0, 0, 0, 0, Math.PI / 2, 0);
     }
     // rin y barril
-    poner(kw, new THREE.TorusGeometry(radioLlanta, .013, 8, 40), C.alum, 0, 0, 0, 0, Math.PI / 2, 0);
-    poner(kw, new THREE.CylinderGeometry(radioLlanta - .004, radioLlanta - .004, ancho * .72, 28, 1, true), C.alumOsc, 0, 0, 0, 0, 0, Math.PI / 2);
+    poner(kw, new THREE.TorusGeometry(radioLlanta, .013, s2(8), s2(40)), C.alum, 0, 0, 0, 0, Math.PI / 2, 0);
+    poner(kw, new THREE.CylinderGeometry(radioLlanta - .004, radioLlanta - .004, ancho * .72, s2(28), 1, true), C.alumOsc, 0, 0, 0, 0, 0, Math.PI / 2);
     cil(kw, .046, ancho * .74, C.alumOsc, 0, 0, 0, 0, 0, Math.PI / 2, 16);
     cil(kw, .036, ancho * .78, C.acero, 0, 0, 0, 0, 0, Math.PI / 2, 14);
     cil(kw, .016, ancho * .82, C.alum, 0, 0, 0, 0, 0, Math.PI / 2, 10);
@@ -431,13 +493,13 @@ export function crearDeportiva() {
     }
     // discos perforados flotantes
     for (const { x: dx, r: dr } of discos) {
-      poner(kw, new THREE.RingGeometry(dr * .61, dr, 40, 1), C.disco, dx, 0, 0, 0, Math.PI / 2, 0);
-      poner(kw, new THREE.RingGeometry(.045, dr * .59, 24, 1), C.alumOsc, dx, 0, 0, 0, Math.PI / 2, 0);
+      poner(kw, new THREE.RingGeometry(dr * .61, dr, s2(40), 1), C.disco, dx, 0, 0, 0, Math.PI / 2, 0);
+      poner(kw, new THREE.RingGeometry(.045, dr * .59, s2(24), 1), C.alumOsc, dx, 0, 0, 0, Math.PI / 2, 0);
       for (const lado of [-1, 1]) {
         const ry = lado > 0 ? Math.PI / 2 : -Math.PI / 2, hx = dx + lado * .0022;
         for (const [rr, n] of [[dr - .022, 14], [dr - .048, 10]]) for (let j = 0; j < n; j++) {
           const a = (j + .5) / n * TAU;
-          poner(kw, new THREE.CircleGeometry(.0048, 6), C.tornillo, hx, Math.cos(a) * rr, Math.sin(a) * rr, 0, ry, 0);
+          poner(kw, new THREE.CircleGeometry(.0048, s2(6)), C.tornillo, hx, Math.cos(a) * rr, Math.sin(a) * rr, 0, ry, 0);
         }
       }
       for (let j = 0; j < 8; j++) { const a = j / 8 * TAU + .2; cil(kw, .006, .009, C.acero, dx, Math.cos(a) * dr * .58, Math.sin(a) * dr * .58, 0, 0, Math.PI / 2, 6); }
@@ -452,7 +514,7 @@ export function crearDeportiva() {
     // válvula
     cil(kw, .004, .028, C.acero, 0, radioLlanta - .015, .035, 0, 0, 0, 6);
     const m = fundir(w, .58);
-    w.add(m);
+    w.clear(); w.add(m);
     return w;
   }
 
