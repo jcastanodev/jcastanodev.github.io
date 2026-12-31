@@ -91,7 +91,7 @@ export function crearStream(deps) {
   let focoId = null, focoCorredor = null, focoToma = 'persecucion', corteCam = true, estadoCamIniciada = false;
   let estadoConexion = { estado: 'conectando', texto: 'Conectando…' };
   let ultimaInteraccionTxt = '';
-  let mallasVeh = null, traficoVisible = null, metaAnterior = null, spritesBase = null;
+  let mallasVeh = null, traficoVisible = null, metaAnterior = null;
   let tUI = 0, dirty = false, tGuardado = 0, tLimite = 0;
   const estFaro = { v: 0, inc: 0, giro: 0, a: 0, gas: false, freno: false };
 
@@ -141,7 +141,7 @@ export function crearStream(deps) {
   }
 
   function guardarHistorial() {
-    if (!carrera || !canalHistorial) return;
+    if (!carrera || !canalHistorial || fuenteActual === 'simulador') return;
     try { escribeLocal(PREFIJO_HISTORIAL + encodeURIComponent(canalHistorial), JSON.stringify(carrera.exporta())); } catch { /* nada */ }
   }
 
@@ -341,7 +341,7 @@ export function crearStream(deps) {
     limiteActual = clamp(Math.round(Number.isFinite(Number(limite)) ? Number(limite) : limitePorDefecto()), 1, 100);
     inicioActual = Number.isFinite(Number(inicio)) ? Number(inicio) : INICIO_STREAM;
 
-    const historial = leeLocal(PREFIJO_HISTORIAL + encodeURIComponent(canalHistorial));
+    const historial = fuente === 'simulador' ? null : leeLocal(PREFIJO_HISTORIAL + encodeURIComponent(canalHistorial));
     carrera = crearCarrera({
       limite: limiteActual, largo: deps.LARGO, inicio: inicioActual,
       velocidad: creaVelocidad(), curva: s => deps.via(s).k,
@@ -373,8 +373,6 @@ export function crearStream(deps) {
       v.g.visible = false;
       return par;
     });
-    spritesBase = new Set(deps.escena.children.filter(o => o.isSprite));
-
     estadoConexion = { estado: 'conectando', texto: 'Conectando…' };
     ultimaInteraccionTxt = '';
     focoId = null; focoCorredor = null; focoToma = 'persecucion';
@@ -443,7 +441,6 @@ export function crearStream(deps) {
     carrera = null; director = null;
     focoId = null; focoCorredor = null; focoToma = 'persecucion';
     corteCam = true; estadoCamIniciada = false;
-    spritesBase = null;
     activo = false; dirty = false; tUI = 0;
   }
 
@@ -461,11 +458,6 @@ export function crearStream(deps) {
     }
     focoCorredor = focoId == null ? null : (carrera.pista.find(c => c.id === focoId) || null);
     corredores.cuadro(carrera.pista, dt, deps.cam, focoId);
-    if (document.body.classList.contains('limpio')) {
-      for (const o of deps.escena.children) {
-        if (o.isSprite && !spritesBase.has(o)) o.visible = false;
-      }
-    }
     const veh = deps.getVeh();
     const f = focoCorredor;
     if (f) deps.coloca(veh.raiz, f.s, f.d, f.a);

@@ -328,7 +328,7 @@ dialog.signo h2{font-size:48px;line-height:1;margin:0 0 12px;font-weight:700}
 .streamCupo{font:600 17px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--blanco);margin-top:5px}
 .streamAyuda{margin:7px 0 0;font:600 16px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--ambar);letter-spacing:.01em}
 .modoStream .hudIzq,.modoStream .vel,.modoStream .tac{display:none}
-.limpio #streamHud{display:none}
+.limpio .streamOps,.limpio .streamDetalle,.modoStream.limpio #horas{display:none}
 @media (orientation:portrait){
   #streamHud{width:min(580px,calc(100vw - 220px))}
   .streamPanel{padding:14px 17px 12px}
@@ -340,6 +340,21 @@ dialog.signo h2{font-size:48px;line-height:1;margin:0 0 12px;font-weight:700}
   .streamTabla th:last-child{width:74px}
   .streamCupo{font-size:20px}.streamCola,.streamInter{font-size:16px}.streamAyuda{font-size:19px}
   .streamDetalle{font-size:15px}.streamSin{font-size:27px}
+}
+@media (orientation:portrait) and (min-width:900px){
+  #streamHud{width:700px}
+  #stEstado{font-size:40px}
+  .streamTabla th{font-size:18px}
+  .streamTabla td{font-size:31px;padding:6px 6px}
+  .streamTabla td:first-child{font-size:33px;width:46px}
+  .streamTabla td:last-child{font-size:34px;width:120px}
+  .streamTabla th:first-child{width:46px}
+  .streamTabla th:last-child{width:120px}
+  .streamCupo{font-size:31px}
+  .streamCola,.streamInter{font-size:25px}
+  .streamAyuda{font-size:30px}
+  .streamDetalle{font-size:22px}
+  .streamOps button{font-size:22px}
 }
 @media (max-width:600px){#streamHud{top:calc(max(10px,env(safe-area-inset-top)) + 112px);width:calc(100vw - 24px)}}
 @media (max-height:480px){#btnStream{min-height:38px;margin-top:6px;font-size:17px;padding:4px 12px}}
