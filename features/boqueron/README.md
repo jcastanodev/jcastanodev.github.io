@@ -1,6 +1,6 @@
-# Feature: Boquerón (`/features/boqueron/`)
+# Feature: Reto Boquerón (`/features/boqueron/`)
 
-Juego de motos en el navegador sobre la vía real Boquerón, entre Dosquebradas y Santa Rosa de Cabal: 7 km en circuito, de La Romelia al retorno de El Tambo por el helicoidal, y de vuelta por la bajada. Es HTML y JavaScript con three.js, sin compilación.
+Juego de carreras en el navegador, en carros y motos, sobre la vía real Boquerón, entre Dosquebradas y Santa Rosa de Cabal: 7 km en circuito, de La Romelia al retorno de El Tambo por el helicoidal, y de vuelta por la bajada. Es HTML y JavaScript con three.js, sin compilación.
 
 ## Probarlo
 
@@ -14,6 +14,7 @@ Desde la raíz del sitio, `npx browser-sync start --server` y abrir `/features/b
 node features/boqueron/herramientas/captura.mjs "nombre=dia,s=3800" "nombre=noche,s=3800,hora=20" "nombre=arriba,x=9303,y=7985,alto=110"
 ```
 
+- Un modelo suelto se ve en 1 s, sin cargar el mundo: `"modelo=deportivo.js:crearDeportivo"` muestra seis ángulos en una imagen.
 - `--help` muestra las cámaras, el tráfico, la interfaz, el celular y los planes JSON para escenas en vivo (menús, `?consulta`). Las comillas son necesarias en PowerShell.
 - Cada línea de salida trae la ruta, el punto, los triángulos y los dibujos, con `aviso` si pasa el límite. Un error de la página se imprime y sale con 1.
 - Abrir solo las imágenes que hacen falta para decidir: cada una ocupa contexto del agente.
@@ -28,7 +29,15 @@ node features/boqueron/herramientas/captura.mjs "nombre=dia,s=3800" "nombre=noch
 | `tramos/` | **Detalles de la vía, un archivo por tramo.** Aquí se trabaja casi siempre |
 | `js/cruces.js` | Motor de cruces: calzadas, islas, pintura, marcas y empalmes declarados en `tramos/cruces/` |
 | `js/carga.js` | Pantalla de carga; arranca `juego.js` cuando todo está listo |
-| `js/juego.js` | Física, controles, cámaras, vueltas, reloj y rendimiento |
+| `css/estilo.css` | Identidad visual: colores, logotipo, portada, tablero y diálogos |
+| `js/juego.js` | Controles, cámaras, vueltas, reloj, sonido y ajustes |
+| `js/fisica.js` | Física del jugador y del tráfico, sin gráficos: derrape, nitro, rebufo, choques y caídas |
+| `js/calidad.js` | Niveles de calidad gráfica y modo automático |
+| `js/efectos.js` | Imagen final: resplandor, desenfoque de velocidad y color (Alta y Ultra) |
+| `js/horizonte.js` | Lo que se ve más allá del circuito: ciudad, bosque de siluetas, laderas y cordillera |
+| `js/pasto.js` | Pasto y flores al borde de la vía |
+| `js/humo.js`, `js/caida.js` | Humo y marcas de llanta; caída de la moto |
+| `js/garaje-panel.js` | Selector de vehículo y color de la portada |
 | `js/mundo.js` | Terreno, vía, puentes, túnel, señales, vegetación y muros |
 | `js/detalles.js` | Reúne los detalles de los tramos: pintura, vegetación y lotes de dibujo |
 | `js/bordes.js` | Barreras, bordillos, muros y taludes |
@@ -37,7 +46,11 @@ node features/boqueron/herramientas/captura.mjs "nombre=dia,s=3800" "nombre=noch
 | `js/especies.js` | Árboles y plantas |
 | `js/luces.js` | Hora del día, cielo, farola, lámparas y luces de vehículos |
 | `js/lugares.js` | Accesos, casas y luces de las ciudades |
-| `js/vehiculos.js` | Tráfico: mulas, buses y carros; reúne las piezas y la moto |
+| `js/suave.js` | Superficies de subdivisión para modelos lisos, y sonda para pegarles detalles |
+| `js/relleno/` | Tráfico: `base.js` (taller), `mula.js`, `bus.js` y `carros.js`, cada uno con versión lejana |
+| `js/vehiculos.js` | Reúne el tráfico, las piezas y la moto |
+| `js/deportivo.js`, `-cuerpo.js`, `-cabina.js` | Kitsune GT: detalles, carrocería y cabina con conductor |
+| `js/deportiva.js`, `js/piloto.js` | Kaze 600 RR y su piloto articulado |
 | `js/moto.js` | Hero XPulse 200 y su piloto, con manos, pies y cuerpo animados |
 | `js/e36.js` | BMW E36: carrocería, cabina, ruedas y conductor |
 | `js/piezas.js` | Piezas y materiales compartidos por los vehículos (`kit`, `mat`, `fundir`) |
@@ -53,7 +66,7 @@ node features/boqueron/herramientas/captura.mjs "nombre=dia,s=3800" "nombre=noch
 | `js/stream/corredores.js` | Corredores en 3D: modelos, etiquetas, estela de turbo y modelos sencillos |
 | `js/stream/tomas.js` | Cámaras del modo stream: frente, persecución, lateral, borde y dron |
 | `js/stream/stream.js` | Integración del modo stream: configuración, pantalla, menú e historial |
-| `pruebas/` | Pruebas sin dependencias: `vueltas.mjs`, `records.mjs`, `cruces.mjs` (nada estorba en el carril) y las del modo stream (`eventos.mjs`, `conexion.mjs`, `carrera.mjs`, `director.mjs`): `node features/boqueron/pruebas/<archivo>`. `stream3d.html` es una prueba manual en el navegador |
+| `pruebas/` | Pruebas sin dependencias: `vueltas.mjs`, `records.mjs`, `cruces.mjs` (nada estorba en el carril), `fisica.mjs`, `suave.mjs` y las del modo stream (`eventos.mjs`, `conexion.mjs`, `carrera.mjs`, `director.mjs`): `node features/boqueron/pruebas/<archivo>`. `stream3d.html` es una prueba manual en el navegador |
 | `js/notas.js` | Notas de la versión en la portada |
 | `notas/` | **Contenido de las notas: `versiones.js` y `capturas/`** |
 | `herramientas/` | Capturas en lote (`captura.mjs`) y generación de la pista |
@@ -67,28 +80,36 @@ Durante la carrera se ven los cinco primeros, el cupo, la cola, la última inter
 
 Para probar sin live, `?stream=demo&corredores=20` arranca directo con el simulador y 20 corredores en pista. El límite por defecto es 20 en escritorio y 10 en móvil; un número alto pide un PC más potente. `window.__juego.stream` expone `pista`, `cola` y `foco` para pruebas, sin la clave.
 
+### Calidad gráfica
+
+`NIVELES` en `js/calidad.js` dice qué prende cada nivel. En Automática el nivel inicial sale de la tarjeta gráfica y luego lo corrigen los FPS. `?calidad=minima` (o `baja`, `media`, `alta`, `ultra`) lo fija para probar. Todo efecto nuevo que cueste debe depender de un campo de esa tabla.
+
+El fondo se logra con trucos baratos: la ciudad es una sola malla instanciada sobre las casas reales de OpenStreetMap; los árboles lejanos son cuadros de dos triángulos con la foto de cada especie, tomada al cargar; las laderas y la cordillera se pintan en el sombreador. Los árboles de verdad dan paso a las siluetas a la distancia `siluetas` del nivel.
+
 ### Agregar un vehículo
 
-Cada vehículo jugable es una fábrica registrada en `js/garaje.js` (`{ id, nombre, crear }`) que se puede llamar varias veces: cada llamada devuelve una instancia nueva, con sus propios materiales, porque la sombra de la mejor vuelta usa una copia aparte. Convenciones: mira hacia -Z, X+ es la derecha del conductor, Y arriba, origen a ras de piso y unidades en metros.
+Cada vehículo jugable es una fábrica registrada en `js/garaje.js` (`{ id, nombre, clase, crear }`) que se puede llamar varias veces: cada llamada devuelve una instancia nueva, con sus propios materiales, porque la sombra de la mejor vuelta usa una copia aparte. Convenciones: mira hacia -Z, X+ es la derecha del conductor, Y arriba, origen a ras de piso y unidades en metros.
 
 La fábrica devuelve:
 
 ```js
 {
-  id, nombre,            // 'xpulse' | 'e36', texto para el selector
+  id, nombre,            // 'kitsune' | 'kaze' | 'e36' | 'xpulse', texto para el selector
   raiz,                  // THREE.Group que juego.js coloca en la vía (posición, rumbo, pendiente, peralte)
   g,                     // THREE.Group hijo de raiz; la inclinación y el balanceo se aplican aquí
   piloto,                // Group que se oculta en cámara casco/cabina (manillar o tablero siguen visibles)
   freno,                 // Mesh con MeshBasicMaterial propio; juego.js le cambia el color al frenar
   faro: [x, y, z],       // posición de la farola en el espacio de g
   medio: { ancho, largo }, // semiancho y semilargo para choques
-  fis: { acel, vmax, freno, agarre, giro }, // m/s², m/s, m/s², m/s², respuesta del giro (1/s)
+  fis: { acel, vmax, freno, agarre, giro }, // m/s², m/s, m/s², m/s², respuesta del giro (1/s); derrape: 1 si puede derrapar
   camara: { atras, alto, ojo: [x, y, z], ladeo }, // persecución; ojo del conductor en g; ladeo en casco (0 a 1)
   anima(est, dt),        // única entrada de animación; juego.js la llama en cada cuadro
 }
 ```
 
-`est = { v, inc, giro, a, gas, freno }`: velocidad (m/s), inclinación pedida (+ izquierda), giro suavizado (-1..1, + izquierda), ángulo respecto a la vía, gas y freno. `anima` hace todo el movimiento interno (inclinación en `g.rotation.z`, ruedas, dirección, conductor) sin reservar memoria por cuadro. Rotación positiva en Z inclina a la izquierda; rotación positiva en Y gira la dirección a la izquierda. Si el vehículo tiene sonido propio, agrega su perfil en `MOTORES` de `js/juego.js`.
+`crear({ ligera })` debe aceptar `ligera`: menos de 60.000 triángulos, para calidad baja, la sombra y el modo stream. La malla que se pinta se llama `carroceria`.
+
+`est = { v, inc, giro, a, gas, freno, derrape, rpm, nitro }`: velocidad (m/s), inclinación pedida (+ izquierda), giro suavizado (-1..1, + izquierda), ángulo respecto a la vía, gas y freno. `anima` hace todo el movimiento interno (inclinación en `g.rotation.z`, ruedas, dirección, conductor) sin reservar memoria por cuadro. Rotación positiva en Z inclina a la izquierda; rotación positiva en Y gira la dirección a la izquierda. Si el vehículo tiene sonido propio, agrega su perfil en `MOTORES` de `js/juego.js`.
 
 ## Repartir el trabajo
 

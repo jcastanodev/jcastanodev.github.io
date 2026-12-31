@@ -2,6 +2,21 @@
 // Cómo agregar una: sección "Versiones y notas" del README.
 export const VERSIONES = [
   {
+    version: '0.7.0', fecha: '2026-12-31T02:29:32-05:00', titulo: 'Ahora es Reto Boquerón',
+    resumen: 'Nombre e imagen nuevos, un deportivo y una moto de carreras, derrapes con humo, nitro y un paisaje que sigue hasta la ciudad.',
+    cambios: [
+      { texto: 'El juego se llama Reto Boquerón y estrena carga, portada, tablero y menús. En la portada eliges el vehículo con flechas, comparas sus barras y le cambias el color.', capturas: [{ archivo: 'portada.webp', alt: 'Portada de Reto Boquerón al atardecer, con el Kitsune GT rojo y la ciudad al fondo' }] },
+      { texto: 'Dos vehículos nuevos y muy detallados: el Kitsune GT, un deportivo con cabina completa y relojes que se mueven, y la Kaze 600 RR, una moto de carreras cuyo piloto se cuelga en las curvas.', capturas: [{ archivo: 'garaje.webp', alt: 'La moto Kaze 600 RR con su piloto en la portada' }, { archivo: 'cabina.webp', alt: 'Vista desde la cabina del Kitsune GT, con el volante, los relojes y las manos del conductor' }] },
+      { texto: 'Derrapa en el Kitsune con el freno de mano (Espacio): sale humo, deja marcas en el asfalto y ganas puntos de estilo. Rozar el tráfico y derrapar llenan el nitro (Shift). También puedes jugar con un control.', capturas: [{ archivo: 'derrape.webp', alt: 'El Kitsune GT derrapa en el helicoidal al atardecer con humo en las llantas' }] },
+      { texto: 'Manejo nuevo: marchas de verdad, menos aire en contra detrás de una mula y choques con peso. Si le pegas duro a algo en la moto, te caes.', capturas: [{ archivo: 'caida.webp', alt: 'La moto en el piso y el piloto adelante, después de chocar con una mula' }] },
+      { texto: 'De día se ven Dosquebradas, Pereira y Santa Rosa en su sitio, con laderas llenas de bosque y cultivos hasta la cordillera y sus nevados. De noche las ventanas se encienden.', capturas: [{ archivo: 'ciudad.webp', alt: 'El valle de día, con la ciudad al fondo y las laderas llenas de árboles' }, { archivo: 'nevados.webp', alt: 'Cafetales y bosque desde lo alto, con los nevados al oriente' }, { archivo: 'noche.webp', alt: 'El mismo valle de noche, con las luces de la ciudad' }] },
+      { texto: 'Tráfico rehecho: mulas de tres tipos, buses, busetas, camionetas, camionetas con platón, carros y taxis. Los rápidos adelantan a los lentos y todos encienden los stops al frenar.', capturas: [{ archivo: 'trafico.webp', alt: 'El Kitsune GT detrás de una mula, un carro y un bus' }] },
+      { texto: 'Ajustes de calidad gráfica, de Mínima a Ultra. En Automática el juego la escoge según tu equipo y la corrige si va lento. También hay volumen, desenfoque de velocidad y sacudida de cámara.', capturas: [{ archivo: 'ajustes.webp', alt: 'Ventana de ajustes con la calidad gráfica, el volumen y las opciones de cámara' }] },
+      { texto: 'El modo stream reparte los cuatro vehículos y la tarjeta para compartir tiene la imagen nueva.' },
+      { texto: 'Tus récords se conservan. Con el nitro ahora se pueden bajar.' },
+    ],
+  },
+  {
     version: '0.6.1', fecha: '2026-12-30T20:17:23-05:00', titulo: 'Tus datos se quedan',
     resumen: 'El modo stream recuerda lo que escribes en su formulario.',
     cambios: [
