@@ -11,6 +11,10 @@ Una vista es "clave=valor,clave=valor" entre comillas:
 Comunes: nombre, hora (0 a 24, por defecto 11), ancho, altura (1280 x 720), vehiculo (xpulse | e36),
   formato (png | webp; webp baja la calidad hasta 150 KB), trafico=1, interfaz=1, movil=1
 
+Modelo suelto, sin cargar el mundo (1 s): "modelo=e36.js:crearE36" muestra seis ángulos en una sola imagen e imprime
+  triángulos y medidas. args=[...] no cabe aquí por las comas: usar --plan. ver=tres+lado+atras elige los ángulos
+  (tres tresAtras lado ladoIzq frente atras arriba bajo ojo); v, inc, giro y freno posan la animación; lejos=1 pide la versión lejana.
+
 --plan: lista JSON de vistas con esas claves. Ahí también caben escenas en vivo, con la interfaz visible:
   { "nombre": "menu", "consulta": "?x=1", "js": "__juego.reinicia()", "hasta": "__juego.E.v > 0", "espera": 500 }
   js se ejecuta, hasta se espera (máximo 45 s) y espera son ms. Vistas seguidas con igual consulta comparten la página.
@@ -19,8 +23,8 @@ Imprime una línea JSON por captura, con la ruta. Sale con 1 si hubo un error en
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { spawn } from 'node:child_process';
 
 const RAIZ = path.resolve(import.meta.dirname, '../../..'), PESO = 150 * 1024, CAMARAS = ['persecucion', 'casco', 'dron'];
-const NUMEROS = ['s', 'd', 'alto', 'giro', 'x', 'y', 'rumbo', 'hora', 'ancho', 'altura', 'espera'], SI_NO = ['trafico', 'interfaz', 'movil'];
-const CLAVES = [...NUMEROS, ...SI_NO, 'cam', 'nombre', 'vehiculo', 'formato', 'consulta', 'js', 'hasta'];
+const NUMEROS = ['s', 'd', 'alto', 'giro', 'x', 'y', 'rumbo', 'hora', 'ancho', 'altura', 'espera', 'v', 'inc'], SI_NO = ['trafico', 'interfaz', 'movil', 'lejos', 'freno'];
+const CLAVES = [...NUMEROS, ...SI_NO, 'cam', 'nombre', 'vehiculo', 'formato', 'consulta', 'js', 'hasta', 'modelo', 'args', 'ver'];
 const sale = m => { console.error(m); process.exit(2); }, duerme = ms => new Promise(r => setTimeout(r, ms));
 
 function revisa(v, i) {
@@ -30,6 +34,12 @@ function revisa(v, i) {
   for (const k of SI_NO) if (k in v) v[k] = v[k] === true || +v[k] === 1;
   if (v.cam && !CAMARAS.includes(v.cam)) sale(`${donde}: cam debe ser ${CAMARAS.join(', ')}`);
   if (v.formato && !['png', 'webp'].includes(v.formato)) sale(`${donde}: formato debe ser png o webp`);
+  if (v.modelo) {
+    const [m, f] = v.modelo.split(':'); if (!f) sale(`${donde}: modelo va como archivo.js:fabrica`);
+    const q = new URLSearchParams({ m: '../js/' + m, f }); if (v.args) q.set('args', typeof v.args === 'string' ? v.args : JSON.stringify(v.args)); if (v.ver) q.set('vistas', v.ver.replaceAll('+', ','));
+    for (const k of ['v', 'inc', 'giro']) if (k in v) q.set(k, v[k]); for (const k of ['lejos', 'freno']) if (v[k]) q.set(k, 1);
+    v.consulta = 'herramientas/modelo.html?' + q; v.js = 'window.__info';
+  }
   v.escena = 'js' in v || 'hasta' in v || 'espera' in v;
   const mapa = 'x' in v || 'y' in v;
   if (mapa && !('x' in v && 'y' in v && 'alto' in v)) sale(`${donde}: una vista de mapa necesita x, y y alto`);
@@ -120,17 +130,17 @@ try {
       await cdp('Emulation.setDeviceMetricsOverride', { width: v.ancho, height: v.altura, deviceScaleFactor: 1, mobile: movil });
       // una escena en vivo cambia el estado del juego: después de ella, una vista fija vuelve a cargar
       const clave = JSON.stringify([v.consulta, movil, v.escena]);
-      if (clave !== cargada) {
+      if (v.modelo || clave !== cargada) {
         cargada = null; await cdp('Emulation.setTouchEmulationEnabled', { enabled: movil });
         await cdp('Page.navigate', { url: 'about:blank' });
         await cdp('Page.navigate', { url: `http://127.0.0.1:${srv.address().port}/features/boqueron/${v.consulta}` });
         await hasta(`window.__juego || !(document.getElementById('cRe')?.hidden ?? true)`, 90000);
         if (!await evalua('!!window.__juego')) throw Error('el juego no cargó: ' + await evalua(`document.getElementById('cEst').textContent`));
-        cargada = clave;
+        cargada = v.modelo ? null : clave;
       }
       let info = {};
       if (v.escena) {
-        await hasta(`document.getElementById('carga').hidden`, 10000);
+        if (!v.modelo) await hasta(`document.getElementById('carga').hidden`, 10000);
         if (v.js) { const r = await evalua(v.js); if (r !== undefined && r !== null) info.js = r; }
         if (v.hasta) await hasta(v.hasta, 45000);
         if (v.espera) await duerme(v.espera);

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Visor de modelos</title><meta name="robots" content="noindex">
+<style>body{margin:0;background:#222;color:#eee;font:14px system-ui}canvas{display:block}#nota{position:fixed;left:8px;bottom:6px;white-space:pre}</style>
+</head><body><div id="carga" hidden></div><canvas id="v"></canvas><div id="nota"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js"}}</script>
+<script type="module">
+// Hoja de contacto de un modelo, sin cargar el mundo. La usa captura.mjs con modelo=archivo:fabrica.
+// ?m=../js/e36.js&f=crearE36&args=["bus",1999999]&vistas=tres,lado,atras,frente,arriba,ojo&v=20&inc=.4&giro=1
+import * as THREE from 'three';
+const q = new URLSearchParams(location.search), nota = document.getElementById('nota');
+try {
+  const mod = await import(new URL(q.get('m'), location.href).href), hecho = mod[q.get('f')](...JSON.parse(q.get('args') || '[]'));
+  const obj = hecho.isObject3D ? hecho : hecho.raiz || hecho.g;
+  const ren = new THREE.WebGLRenderer({ canvas: document.getElementById('v'), antialias: true }); ren.setSize(innerWidth, innerHeight); ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap;
+  ren.toneMapping = THREE.ACESFilmicToneMapping; ren.setScissorTest(true);
+  const esc = new THREE.Scene(); esc.background = new THREE.Color(0xa9bccb); esc.add(new THREE.HemisphereLight(0xc6dcf4, 0x737a50, 1.5));
+  const sol = new THREE.DirectionalLight(0xfff3de, 3.4); sol.position.set(-6, 10, -7); sol.castShadow = true; sol.shadow.mapSize.setScalar(2048); Object.assign(sol.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10 }); sol.shadow.normalBias = .02; esc.add(sol);
+  const piso = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: 0x6a6b6a, roughness: .95 })); piso.rotation.x = -Math.PI / 2; piso.receiveShadow = true; esc.add(piso, obj);
+  // reflejos de estudio: cielo claro arriba, suelo oscuro y una banda blanca
+  const est = new THREE.Scene(); est.background = new THREE.Color(0x5b6a78); for (const [y, c, s] of [[9, 0xffffff, 12], [-6, 0x26282a, 60]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.y = y; m.rotation.x = Math.PI / 2; est.add(m); }
+  esc.environment = new THREE.PMREMGenerator(ren).fromScene(est, .03).texture; esc.environmentIntensity = .7;
+  const e = { v: +(q.get('v') || 0), inc: +(q.get('inc') || 0), giro: +(q.get('giro') || 0), a: 0, gas: +(q.get('v') || 0) > 0, freno: q.get('freno') === '1' };
+  if (hecho.anima) for (let i = 0; i < 90; i++) hecho.anima(e, 1 / 60);
+  if (q.has('lejos') && hecho.lejos) { hecho.lejos(true); }
+  const caja = new THREE.Box3().setFromObject(obj), c = caja.getCenter(new THREE.Vector3()), t = caja.getSize(new THREE.Vector3()), R = Math.max(t.x, t.y, t.z);
+  // dirección desde el centro; el modelo mira a -Z y X+ es su derecha
+  const D = { tres: [-.75, .38, -1], tresAtras: [.75, .45, 1], lado: [1, .06, 0], ladoIzq: [-1, .06, 0], frente: [0, .1, -1], atras: [0, .1, 1], arriba: [0, 1, .001], bajo: [-.8, .02, -1] };
+  const vistas = (q.get('vistas') || 'tres,lado,frente,tresAtras,atras,arriba').split(','), n = vistas.length, col = n < 2 ? 1 : n < 5 ? 2 : 3, fil = Math.ceil(n / col), w = innerWidth / col, h = innerHeight / fil, cam = new THREE.PerspectiveCamera(28, w / h, .02, 300);
+  let tri = 0, dib = 0;
+  vistas.forEach((id, i) => {
+    const x = (i % col) * w, y = innerHeight - (Math.floor(i / col) + 1) * h; ren.setViewport(x, y, w, h); ren.setScissor(x, y, w, h);
+    if (hecho.piloto) hecho.piloto.visible = id !== 'ojo';
+    if (id === 'ojo') { const o = hecho.camara.ojo; cam.fov = 75; cam.position.set(...o); cam.lookAt(o[0], o[1] - .16, o[2] - 1); }
+    else { cam.fov = 28; const d = new THREE.Vector3(...(D[id] || D.tres)).normalize(), A = Math.abs(d.x) * t.z + Math.abs(d.z) * t.x + (Math.abs(d.y) > .9 ? t.x : 0), alto = Math.abs(d.y) > .9 ? t.z : t.y + .35 * R * Math.abs(d.y), L = Math.max(alto, A / cam.aspect) / 2 / Math.tan(14 * Math.PI / 180) * 1.04 + (Math.abs(d.x) * t.x + Math.abs(d.y) * t.y + Math.abs(d.z) * t.z) / 2; cam.position.copy(c).addScaledVector(d, L); cam.position.y = Math.max(.12, cam.position.y); cam.lookAt(c); }
+    cam.updateProjectionMatrix(); ren.render(esc, cam); if (!i) { tri = ren.info.render.triangles; dib = ren.info.render.calls; }
+  });
+  let malla = 0; obj.traverse(o => { if (o.isMesh && o.visible) malla += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3 * (o.count ?? 1); });
+  const info = { triangulos: Math.round(malla), dibujosConSombra: dib, medidas: t.toArray().map(v => +v.toFixed(2)), centro: c.toArray().map(v => +v.toFixed(2)) };
+  nota.textContent = `${vistas.join('  |  ')}\n${JSON.stringify(info)}`; window.__info = info; window.__juego = { modelo: hecho };
+} catch (e) { nota.textContent = String(e?.stack || e); console.error(e); window.__info = { error: String(e) }; window.__juego = {}; }
+</script></body></html>
