@@ -19,29 +19,6 @@ const sample = (s0, s1, d, step = 2) => {
   return out;
 };
 
-// Ajuste local de las medidas de la foto al eje del circuito en la curva de la bocacalle.
-function proyeccion(X, Y) {
-  let best = { err: 1e9, s: 4295, d: 0 };
-  for (let s = 4250; s <= 4345; s += 0.5) {
-    const v = via(s), dx = X - v.x, dy = Y - v.y;
-    const s2 = s + dx * v.tx + dy * v.ty;
-    const w = via(s2), ex = X - w.x, ey = Y - w.y;
-    const err = Math.abs(ex * w.tx + ey * w.ty);
-    if (err < best.err) best = { err, s: s2, d: ex * (-w.ty) + ey * w.tx };
-  }
-  return best;
-}
-const correccion = s => {
-  if (s <= 4275 || s >= 4318) return 0;
-  const t = (s - 4275) / (4318 - 4275);
-  return 4.0 * Math.sin(Math.PI * t) ** 2;
-};
-function warp(p) {
-  const q = proyeccion(p[0], p[1]), d = q.d - correccion(q.s), v = via(q.s);
-  return [v.x - v.ty * d, v.y + v.tx * d];
-}
-const warpPts = pts => pts.map(warp);
-
 const RAM = P.ramales.find(q => q.n === 'De Santa Rosa');
 function ramalAt(dist) {
   let acc = 0;
@@ -101,28 +78,24 @@ const unir = (...partes) => {
 };
 
 // --- Líneas maestras
-// Borde exterior izquierdo/sur: entra por la secundaria, rodea la bocacalle y sigue por la principal al oeste.
-const outMeas = [[9120, 8352.1], [9108.5, 8353.3], [9099, 8356], [9091.8, 8360.3], [9087, 8365.5], [9083.2, 8372.7], [9081.8, 8378.4], [9081.8, 8384.6], [9082.5, 8389.8], [9072.7, 8393], [9065.5, 8396.4], [9058.3, 8400.4]];
-const outerWhite = cr([
-  ...sample(4210, 4274, 3.75, 8),
-  ...outMeas.slice(1),
-  ...sample(4358, 4385, 3.75, 9)
-], 1.2);
+// Carril del PARE: línea derecha que sigue el circuito.
+const innerWhite = cr([...sample(4262, 4290, -3.75, 7), off(4300, -3.6), off(4308, -3.2), off(4315, -2.7)]);
 
-// Borde interior derecho del carril que llega (PARE).
-const innerMeas = warpPts([[9120, 8358.8], [9108.5, 8360.7], [9100.9, 8363.1], [9095.6, 8368.4], [9093.6, 8373.9], [9092.3, 8377.5], [9090.4, 8383.7]]);
-const innerWhite = cr([...sample(4210, 4264, -3.75, 9), ...innerMeas], 1.2);
+// Doble amarilla de la vía de dos sentidos, de s 4262 a 4286.
+const yellowL = sample(4262, 4286, .12, 3);
+const yellowR = sample(4262, 4286, -.12, 3);
 
-// Doble amarilla de la vía de dos sentidos, termina en la punta de la isla 1.
-const yellowMeas = warpPts([[9120, 8355.5], [9108.5, 8357.9], [9101.8, 8359.3], [9095.6, 8362.2], [9091.8, 8365.5]]);
-const yellowC = cr([...sample(4210, 4258, 0, 9), ...yellowMeas], 1.2);
-const yellowL = desplaza(yellowC, 0.12), yellowR = desplaza(yellowC, -0.12);
+// Línea exterior del carril que sale: termina en esquina viva en [9079.6, 8388].
+const outerWhite = cr([off(4262, 3.75), off(4268, 3.8), [9108.5, 8353.3], [9099, 8356], [9091.8, 8360.3],
+  [9087, 8365.5], [9082.6, 8372.7], [9080.4, 8378.4], [9079.6, 8384], [9079.6, 8388]]);
+
+// Línea sur de la principal al oeste, aparte: nace en la misma esquina viva.
+const sWest = [[9079.6, 8388], ...sample(4330, 4385, 3.75, 3)];
 
 // Borde norte de la principal: continuo al oeste, discontinuo corto frente a La Ventana, continuo al este.
-const nwDisc = [[9066.5, 8403.8], [9075.1, 8399.7], [9084.6, 8396.6]];
-const nWest = cr([...[4385, 4378, 4370, 4362, 4356].map(s => off(s, -3.75)), nwDisc[0]], 1.2);
-const nDisc = cr(nwDisc, 1.0);
-const nEast = cr([[9084.6, 8396.6], [9091.8, 8394.9], [9099, 8393.5], [9111.4, 8392.8],
+const nWest = sample(4385, 4340, -3.75, 3);
+const nDisc = cr([off(4340, -3.75), [9084.6, 8397.3]], 1.0);
+const nEast = cr([[9084.6, 8397.3], [9091.8, 8394.9], [9099, 8393.5], [9111.4, 8392.8],
   [9128, 8393.1], [9146, 8393.85], [9165, 8394.25], [9178, 8394.45], ramalLado(3.75)], 1.0);
 
 // Borde sur continuo al este del cruce, empalma con el borde de la autopista.
@@ -136,6 +109,22 @@ const cMain = cr([
   [9136, 8389.75], [9148, 8390.1], ...[70, 80, 90, CORTE_RAMAL].map(d => { const q = ramalAt(d); return [q.x, q.y]; })
 ], 1.0);
 
+// --- Islas
+// Media luna amarilla entre los dos carriles.
+const isla1Borde = [off(4286, 0), off(4292, .2), off(4300, .4), off(4308, .6), off(4316, .6),
+  off(4317, 1.2), off(4316, 1.9), off(4308, 3.4), off(4300, 2.8), off(4292, 1)];
+// Triángulo blanco a la derecha del carril del PARE.
+const isla2Borde = [[9091.4, 8383.9], [9093.3, 8383.9], off(4314, -4.6), off(4308, -4.6), off(4300, -4.6),
+  off(4292, -4.5), off(4292, -3.85), off(4300, -3.75), off(4308, -3.35), off(4315, -2.85)];
+
+// Línea de pare y marcas
+const stopLine = [[9091.2, 8383.8], [9087.7, 8383.5]];
+const pareEn = off(4312.5, -1.1);
+
+// Explanada pavimentada de El Mirador de Pedro
+const explanada = [off(4358, 4.6), [9054.5, 8396], [9057.5, 8388.5], [9074.5, 8388.5], [9074.5, 8368.5],
+  [9081.5, 8372.5], [9080.4, 8378.4], [9079.6, 8384], [9079.6, 8388], off(4334, 3.8), off(4346, 3.8)];
+
 // --- Geometría de asfalto
 // Borde norte del asfalto: 0.95 m fuera de la línea en el circuito, 0.65 m en el resto.
 const nAsf = unir(
@@ -144,58 +133,25 @@ const nAsf = unir(
   desplaza(nEast, .65)
 );
 const sAsf = desplaza(sEast, -.65);
-const innerAsf = desplaza(innerWhite, -.40);
 
-// Borde exterior del asfalto: sale del borde del circuito, rodea la bocacalle y vuelve al circuito.
-const outCr = cr([off(4274, 3.75), ...outMeas.slice(1)], 1.2);
-const outAsf = outCr.map((p, i, a) => {
-  const q = a[Math.min(a.length - 1, i + 1)], r = a[Math.max(0, i - 1)];
-  const dx = q[0] - r[0], dy = q[1] - r[1], l = Math.hypot(dx, dy) || 1;
-  const f = i / (a.length - 1);
-  let o;
-  if (f < .10) o = .95 + (.38 - .95) * (f / .10);
-  else if (f < .68) o = .38;
-  else if (f < .82) o = .38 + (.95 - .38) * ((f - .68) / .14);
-  else o = .95;
-  return [p[0] - dy / l * o, p[1] + dx / l * o];
-});
-const outerAsf = unir(outAsf, sample(4358, 4385, 4.7, 7));
-const outerCurb = unir(sample(4250, 4274, 4.7, 4), outAsf.slice(0, Math.max(2, outAsf.findIndex(p => p[0] < 9073) + 1)));
-
-// Línea de pare y marcas
-const stopLine = warpPts([[9086.5, 8383.7], [9090.4, 8384.1]]);
-const isla1Borde = warpPts([[9086.8, 8382.3], [9087.7, 8378.4], [9088.5, 8375.1], [9089.7, 8372], [9090.8, 8368.1], [9091.8, 8365.5], [9088.9, 8368.9], [9087, 8372.2], [9085.8, 8376], [9085.8, 8379.9]]);
-const isla2Borde = warpPts([[9090.4, 8383.7], [9094.4, 8383.7], [9093.7, 8379.9], [9093.6, 8373.9], [9092.3, 8377.5]]);
-const pareEn = warp([9088.9, 8380.8]);
-
-// --- Isla de pasto que cubre el sobrante del circuito al este del carril del PARE
-const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
-const idxC = innerAsf.reduce((best, p, i) => dist(p, isla2Borde[3]) < dist(innerAsf[best], isla2Borde[3]) ? i : best, 0);
-const proyS = p => {
-  let best = { err: 1e9, s: 4290 };
-  for (let s = 4210; s <= 4340; s += 0.5) {
-    const v = via(s), dx = p[0] - v.x, dy = p[1] - v.y, s2 = s + dx * v.tx + dy * v.ty;
-    const w = via(s2), ex = p[0] - w.x, ey = p[1] - w.y, err = Math.abs(ex * w.tx + ey * w.ty);
-    if (err < best.err) best = { err, s: s2 };
-  }
-  return best.s;
-};
-const idxSE = innerAsf.reduce((best, p, i) => Math.abs(proyS(p) - 4290) < Math.abs(proyS(innerAsf[best]) - 4290) ? i : best, 0);
-const idxRoad = innerAsf.reduce((best, p, i) => dist(p, [9119.5, 8358.6]) < dist(innerAsf[best], [9119.5, 8358.6]) ? i : best, 0);
-const eastEdge = sample(4315, 4290, -4.7, 1.5); // de norte a sur
-const pastoBorde = unir(innerAsf.slice(idxSE, idxC + 1), [isla2Borde[3], isla2Borde[2], isla2Borde[1]], eastEdge);
-
-// Explanada pavimentada de El Mirador de Pedro
-const explanada = [[9054, 8400.9], [9055.9, 8395.7], [9058.3, 8388.5], [9075.1, 8385.6], [9076.5, 8375.1], [9082.2, 8375.6], [9081.8, 8384.6], [9082.5, 8389.8], [9072.7, 8393], [9058.3, 8400.4]];
-// Polígono principal de asfalto: principal (este), bocacalle, ramal que sale y borde oeste.
+// Polígono principal de asfalto: principal (este), bocacalle, carril que sale y borde oeste.
+const asfDer = [...sample(4262, 4315, -4.7, 2), [9094.4, 8384.3]];
+const asfIzq = desplaza(outerWhite, .4);
 const polyRoad = unir(
   nAsf,
   [ramalLado(-4.4, CORTE_RAMAL)],
   [...sAsf].reverse(),
-  [isla2Borde[1], isla2Borde[2], isla2Borde[3]],
-  innerAsf.slice(idxRoad, idxC + 1).reverse(),
-  outerAsf
+  [...asfDer].reverse(),
+  asfIzq,
+  sample(4330, 4385, 4.7, 3)
 );
+
+// Sardinel: solo el borde izquierdo del asfalto desde s 4268 hasta [9080.4, 8378.4].
+const masCerca = (pts, q) => pts.reduce((best, p, i) => (
+  Math.hypot(p[0] - q[0], p[1] - q[1]) < Math.hypot(pts[best][0] - q[0], pts[best][1] - q[1]) ? i : best
+), 0);
+// El borde nace del circuito en s 4268, pero hasta s ~4273 queda dentro de la calzada (d < 4.6).
+const outerCurb = asfIzq.slice(masCerca(outerWhite, off(4268, 3.8)) + 5, masCerca(outerWhite, [9080.4, 8378.4]) + 1);
 
 // --- Línea central discontinua: fase continua con el circuito en s = 4385.
 function puntoEn(pts, q) {
@@ -246,17 +202,17 @@ export default {
   asfalto: [polyRoad, explanada],
   islas: [
     {
-      borde: isla1Borde,
+      borde: isla1Borde, suave: true,
       tipo: 'achurado', color: 'amarilla', fondo: true, angulo: 45, paso: 2.2, franja: .6
     },
     {
       borde: isla2Borde,
-      tipo: 'achurado', color: 'blanca', fondo: false, angulo: 45, paso: .78, franja: .65
-    },
-    { borde: pastoBorde, tipo: 'pasto' }
+      tipo: 'achurado', color: 'blanca', fondo: false, angulo: 135, paso: 2.2, franja: .6
+    }
   ],
   lineas: [
     { ...linear, puntos: outerWhite },
+    { ...linear, puntos: sWest },
     { ...linear, puntos: innerWhite },
     { color: 'amarilla', tipo: 'continua', ancho: .12, puntos: yellowL },
     { color: 'amarilla', tipo: 'continua', ancho: .12, puntos: yellowR },
@@ -268,13 +224,13 @@ export default {
     ...dashes.map(puntos => ({ ...linear, puntos }))
   ],
   marcas: [
-    { en: pareEn, rumbo: 350, tipo: 'texto', texto: 'PARE', largo: 4.8, ancho: 1.35 },
+    { en: pareEn, rumbo: 330, tipo: 'texto', texto: 'PARE', largo: 4.8, ancho: 1.35 },
     { en: [9090.6, 8387.8], rumbo: 281, tipo: 'cedaPaso', largo: 4, ancho: 1.8 }
   ],
   bordillos: [
     { puntos: outerCurb, tipo: 'bordillo' }
   ],
-  aberturas: [[4290, 4370, -1], [4250, 4337, 1]],
-  sinLineas: [[4210, 4385]],
+  aberturas: [[4312, 4370, -1], [4262, 4358, 1]],
+  sinLineas: [[4262, 4385]],
   recortarRamales: { 'De Santa Rosa': CORTE_RAMAL }
 };
