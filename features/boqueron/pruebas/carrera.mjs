@@ -506,8 +506,6 @@ const rango = pista => Math.max(...pista.map(x => x.s)) - Math.min(...pista.map(
   ok(c.evento(ev('entra', 'z'), 0).enCola, 'llena, va a la cola');
   ok(c.sacar('a', 1000) && !c.sacar('a', 1000) && !c.sacar('nadie', 1000), 'sacar una sola vez');
   ok(!c.pista.some(x => x.id === 'a') && c.pista.some(x => x.id === 'z') && !c.cola.length, 'el puesto lo toma quien esperaba');
-  c.evento({ ...ev('entra', 'a'), lista: true }, 2000);
-  ok(c.gente(2000).find(x => x.id === 'a').lugar === 'fuera', 'la lista de presentes no devuelve a quien sacaron');
   c.sacar('b', 2000);
   r = c.evento(ev('entra', 'a'), 9 * MIN);
   ok(r.llega === 'vuelve' && r.corredor.puntos === 40, 'vuelve a tiempo con sus puntos');
@@ -560,10 +558,9 @@ const rango = pista => Math.max(...pista.map(x => x.s)) - Math.min(...pista.map(
   ok(vivos() === 'otro,yo', 'al comentar entro');
   anda(3000);
   ok(vivos() === 'yo', 'hay un espectador y soy yo: sale el otro aunque tenga más puntos');
-  // TikTok confirma que el otro sigue: vuelve con sus puntos
   c.ponEspectadores(2, t);
-  const r = c.evento({ ...ev('entra', 'otro'), lista: true }, t);
-  ok(r.llega === 'vuelve' && r.corredor.puntos === 80, 'vuelve por la lista de presentes');
+  const r = c.evento(ev('entra', 'otro'), t);
+  ok(r.llega === 'vuelve' && r.corredor.puntos === 80, 'vuelve con sus puntos');
   anda(30000); ok(vivos() === 'otro,yo', 'si caben, nadie sale');
   c.evento(ev('entra', 'nueva'), t); anda(5000);
   ok(vivos() === 'nueva,otro,yo', 'recién entró y el número viene atrasado: no sale nadie');
@@ -596,6 +593,19 @@ for (const [nombre, vuelve] of [
   ok(c.pista.map(x => x.id).join() === 'b' && c.gente().find(x => x.id === 'a').lugar === 'fuera', 'TikTok avisó que salió');
   anda(1000); c.ponEspectadores(60, t); anda(10000);
   ok(c.pista.length === 1, 'con muchos callados, que suba el número no devuelve a nadie');
+}
+
+// Recargar la página: con un espectador vuelve quien dio señales de último, no quien estaba en pista.
+{
+  const c = base({ retencion: 600000 }); c.evento(ev('entra', 'santi'), 0); c.evento(ev('comentario', 'juan'), 5000);
+  c.sacar('juan', 6000); c.paso(0.1, 60000);
+  const personas = JSON.parse(JSON.stringify(c.exporta(1e12))).personas;
+  for (const viejo of [false, true]) { // un historial de la versión anterior no dice quién dio señales
+    const n = base({ retencion: 600000, historial: { personas: viejo ? personas.map(({ senal, ...x }) => x) : personas }, fecha: 1e12 + 1000, ahora: 100 });
+    n.ponEspectadores(1, 200); let t = 200; for (; t < 8000; t += 100) n.paso(0.1, t);
+    ok(n.pista.map(x => x.id + x.puntos).join() === (viejo ? '' : 'juan1'), 'vuelve juan con su punto');
+    if (!viejo) { n.evento(ev('entra', 'santi'), t); for (const f = t + 25000; t < f; t += 100) n.paso(0.1, t); ok(n.pista.length === 1, 'sigue habiendo uno'); }
+  }
 }
 
 // El plazo sigue corriendo al recargar la página.

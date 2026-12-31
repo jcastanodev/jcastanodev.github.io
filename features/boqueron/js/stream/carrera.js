@@ -41,6 +41,7 @@ export function crearCarrera({
   let guarda = retencion > 0 ? Number(retencion) : Infinity;
   let proximaLimpieza = 0;
   let aforo = null, ajustar = true, gracia = 0, proximaSalida = 0;
+  let contado = false;
   let sinNombre = 0, nombraEn = 0; // subidas del conteo que nadie ha explicado
   let anunciados = []; // entradas que el conteo todavía no refleja
   let siguienteLlegada = 1;
@@ -98,7 +99,8 @@ export function crearCarrera({
       const foto = typeof e.foto === 'string' ? e.foto : '';
       const vehiculo = VEHICULOS_STREAM.includes(e.vehiculo) ? e.vehiculo : alAzarVehiculo();
       const color = Number.isInteger(e.color) && e.color >= 0 && e.color <= 0xffffff ? e.color : alAzarColor();
-      historialBase.set(id, { id, nombre, foto, puntos: e.puntos, vehiculo, color, visto: reloj - edad });
+      historialBase.set(id, { id, nombre, foto, puntos: e.puntos, vehiculo, color, visto: reloj - edad,
+        real: Number.isFinite(e.senal) && Number.isFinite(fecha) ? reloj - Math.max(0, fecha - e.senal) : -Infinity });
     }
   }
   leeHistorial(historial);
@@ -167,6 +169,7 @@ export function crearCarrera({
       ultimaActividad: ahora,
       visto: ahora,
       senal: ahora,
+      real: h ? h.real : ahora, // como `senal`, pero sin contar los regresos que solo se suponen
       reaccion: -1,
       fuera: false, // 'mano' si lo sacaron, 'auto' si salió por el número de espectadores
       cedidoEn: -1,
@@ -565,13 +568,6 @@ export function crearCarrera({
       return vacio();
     }
 
-    // Lista de presentes de TikTok: solo mete a quien falta. No cuenta como actividad ni devuelve a quien sacaron.
-    if (ev.lista && personas.has(id)) {
-      const q = personas.get(id);
-      if (!q.fuera) q.visto = q.senal = t;
-      if (q.fuera !== 'auto') return vacio(); // si salió por el conteo, TikTok confirma que sigue: vuelve
-    }
-
     let p, nuevo, llega = '';
     if (personas.has(id)) {
       p = personas.get(id);
@@ -587,11 +583,11 @@ export function crearCarrera({
     }
     p.cedidoEn = -1;
     p.ultimaActividad = t;
-    p.visto = p.senal = t;
+    p.visto = p.senal = p.real = t;
     p.fuera = false;
     // Quien aparece al interactuar ya estaba en el live y ya está contado; quien entra quizá todavía no.
     if (llega) gracia = Math.max(gracia, t + (tipo === 'entra' ? GRACIA_ENTRADA : CADA_SALIDA));
-    if (llega || (tipo === 'entra' && !ev.lista)) { if (sinNombre > 0) sinNombre--; else anunciados.push(t); }
+    if (llega || tipo === 'entra') { if (sinNombre > 0) sinNombre--; else anunciados.push(t); }
     if (tipo !== 'entra') p.reaccion = t;
     if (delta > 0) {
       p.puntos += delta;
@@ -691,8 +687,10 @@ export function crearCarrera({
   /** TikTok no siempre anuncia a quien vuelve. Si el número subió sin que nadie se anunciara, vuelve el último que dio señales. */
   function regresa(t) {
     let p = null;
-    for (const q of personas.values()) if (q.fuera === 'auto' && (!p || q.senal > p.senal)) p = q;
+    for (const q of personas.values()) if (q.fuera === 'auto' && (!p || q.real > p.real)) p = q;
+    for (const h of historialBase.values()) if (Number.isFinite(h.real) && (!p || h.real > p.real)) p = h; // de antes de recargar
     if (!p) { sinNombre = 0; return; }
+    if (historialBase.has(p.id)) p = creaPersona(p.id, {}, t).p;
     sinNombre--;
     p.fuera = false;
     p.visto = p.senal = p.ultimaActividad = t;
@@ -708,7 +706,14 @@ export function crearCarrera({
     const antes = aforo;
     aforo = Number.isFinite(x) && x >= 0 ? Math.round(x) : null;
     anunciados = anunciados.filter(q => reloj - q < 15000);
-    if (antes === null || aforo === null) sinNombre = 0;
+    if (antes === null || aforo === null) {
+      sinNombre = 0;
+      if (aforo !== null && !contado) { // primer conteo: tras recargar, vuelven los últimos que dieron señales
+        contado = true;
+        let n = 0; for (const p of personas.values()) if (!p.fuera) n++;
+        sinNombre = Math.max(0, Math.min(aforo - n, [...historialBase.values()].filter(h => Number.isFinite(h.real)).length)); nombraEn = reloj + ESPERA_NOMBRE;
+      }
+    }
     else if (aforo < antes) sinNombre = Math.max(0, sinNombre - (antes - aforo));
     else if (aforo > antes) {
       let n = 0; for (const p of personas.values()) if (!p.fuera) n++;
@@ -811,7 +816,7 @@ export function crearCarrera({
 
   /** Con `ahora` (Date.now()) guarda cuándo se vio a cada persona, para que el plazo siga corriendo al recargar. */
   function exporta(ahora) {
-    const visto = x => (Number.isFinite(ahora) ? { visto: Math.round(x.enPista ? ahora : ahora - (reloj - x.visto)) } : {});
+    const visto = x => (Number.isFinite(ahora) ? { visto: Math.round(x.enPista ? ahora : ahora - (reloj - x.visto)), ...(Number.isFinite(x.real) ? { senal: Math.round(ahora - (reloj - x.real)) } : {}) } : {});
     const todos = new Map();
     for (const [id, h] of historialBase) {
       todos.set(id, { id, nombre: h.nombre, foto: h.foto, puntos: h.puntos, vehiculo: h.vehiculo, color: h.color, ...visto(h) });

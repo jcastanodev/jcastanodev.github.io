@@ -229,13 +229,13 @@ const FOTO2 = 'https://cdn.ejemplo.com/otra.jpg';
   }
 }
 
-// 9. Presencia: seguir o compartir mete a la persona, y la lista de espectadores trae a los presentes.
+// 9. Presencia: seguir o compartir mete a la persona; la lista de los que más regalan no dice quién está.
 {
   const n = crearNormalizador();
   igual(n('WebcastSocialMessage', { user: { uniqueId: 's', nickname: 'Sara' } }), { tipo: 'entra', id: 's', nombre: 'Sara', foto: '' }, 'seguir cuenta como entrar');
   for (const campo of ['ranks', 'ranksList', 'topViewers']) {
     const r = n('WebcastRoomUserSeqMessage', { total: '3', [campo]: [{ user: { uniqueId: 'p', nickname: 'Pau' } }, { user: undefined }, null] });
-    igual(r, { tipo: 'espectadores', total: 3, presentes: [{ id: 'p', nombre: 'Pau', foto: '' }] }, campo);
+    igual(r, { tipo: 'espectadores', total: 3 }, campo);
   }
 }
 

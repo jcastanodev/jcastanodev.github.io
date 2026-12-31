@@ -166,9 +166,8 @@ export function crearNormalizador() {
       if (bruto == null) return null;
       const n = Number(bruto);
       if (!Number.isFinite(n) || n < 0) return null;
-      // TikTok no anuncia a todos los que entran; aquí repite a los más activos que siguen en el live.
-      const presentes = [data.ranks, data.ranksList, data.topViewers].find(l => Array.isArray(l) && l.length)?.map(userOf).filter(Boolean);
-      return { tipo: 'espectadores', total: Math.round(n), ...(presentes?.length ? { presentes } : {}) };
+      // `ranks` trae a los que más han regalado, no a los presentes: incluye a gente que ya se fue.
+      return { tipo: 'espectadores', total: Math.round(n) };
     }
 
     return null;

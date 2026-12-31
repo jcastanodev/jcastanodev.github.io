@@ -191,12 +191,11 @@ export function crearStream(deps) {
     if (ev.tipo === 'espectadores') {
       espectadores = ev.total;
       carrera.ponEspectadores(ev.total, ahora);
-      for (const u of ev.presentes || []) procesarEvento({ tipo: 'entra', lista: true, ...u }, ahora);
       return;
     }
     const r = carrera.evento(ev, ahora);
     if (!precarga) {
-      if (!ev.lista) director.interaccion(ev.id, ev.tipo, ahora);
+      director.interaccion(ev.id, ev.tipo, ahora);
       if (r.llega === 'vuelve') r.total = carrera.gente(ahora).find(p => p.id === ev.id)?.puntos || 0;
       avisaEvento(ev, r, ahora);
     }
