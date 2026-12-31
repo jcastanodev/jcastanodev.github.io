@@ -80,6 +80,10 @@ Quien entra al live pasa directo a la pista si hay puesto; si no, a la cola. Tik
 
 Durante la carrera se ven los cinco primeros (tres en celular), el cupo, la cola y el estado de la conexión. Cada evento sale con sus puntos en una lista y junto al nombre del corredor: un comentario vale 1, cada tap 1 y cada diamante 10. El límite se cambia en vivo desde **Menú** y **Nueva carrera** pone los puntos a cero. **Ocultar** quita la tabla, el mapa, la hora y los botones, y deja los eventos y los nombres; se recupera tocando la pantalla o con H.
 
+TikTok no dice quién sale del live, pero sí cuántos quedan. Con **Ajustar a los espectadores** (en **Menú**, encendido), si hay más personas en pista y en cola que espectadores, sale cada 2,5 s la que lleva más tiempo sin dar señales; siempre queda una. Quien interactúa cuenta como presente y vuelve con sus puntos. Es la misma idea de `fitToViewers` en Sala del Live, con una espera de 10 s para quien acaba de entrar, porque el conteo llega atrasado.
+
+Con la pista llena, quien está en la cola y reacciona le quita el puesto al último si tiene más puntos; si empatan, solo si el último lleva 20 s quieto. Quien sale de la pista, por lo que sea, se orilla, frena y desaparece cuando queda 110 m atrás del grupo (`saliendo` en `carrera.js`).
+
 En **Menú** está la lista de corredores, con **Sacar** y **Devolver**. Los puntos de quien no está en pista se guardan 10 minutos (se puede poner 5, 30 o 60) y luego se borran, también si la página se recargó en ese tiempo. A quien está en pista no se le borra nada. El historial se guarda por canal cada 5 s y al salir, salvo con el simulador.
 
 Para probar sin live, `?stream=demo&corredores=20` arranca directo con el simulador y 20 corredores en pista. El límite por defecto es 20 en escritorio y 10 en móvil; un número alto pide un PC más potente. `window.__juego.stream` expone `pista`, `cola` y `foco` para pruebas, sin la clave, y `evento({ tipo, id, nombre, foto, … })` simula uno.
