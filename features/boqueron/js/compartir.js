@@ -2,12 +2,13 @@
 import { decodificaSombra, textoVuelta } from './records.js';
 
 const $ = id => document.getElementById(id);
-const VERDE = '#0b6b3f', VERDE_OSC = '#074427', BLANCO = '#fbfaf3', AMBAR = '#ffc928';
-const CLARO = '#d3dcd5', ANCHO = 1080, ALTO = 1350;
-const RAMPA = [[86, 182, 255], [255, 216, 74], [255, 90, 60]]; // lento (azul) a rápido (rojo)
+const TINTA = '#0b0c0f', PAPEL = '#f4f1ea', GRIS = '#a9adb3', ROJO = '#ff4a1c', AMBAR = '#ffc928';
+const ANCHO = 1080, ALTO = 1350;
+const RAMPA = [[47, 107, 255], [255, 201, 40], [255, 58, 28]]; // lento (azul) a rápido (rojo)
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const FUENTE_C = '"Barlow Condensed", "Arial Narrow", sans-serif';
 const FUENTE = 'Barlow, system-ui, sans-serif';
+const FUENTE_JP = '"Noto Sans JP", "Yu Gothic", "Hiragino Sans", sans-serif';
 const mod = (s, n) => { const r = s % n; return r < 0 ? r + n : r; };
 
 const fmtRes = ms => {
@@ -28,7 +29,7 @@ export function urlJuego(loc = location) { return loc.origin + loc.pathname; }
 /** Resumen corto para copiar o compartir como texto. */
 export function textoResumen(datos) {
   const r = datos.rec, v = textoVuelta(r.vuelta);
-  return `${fmtRes(r.t)} en Boquerón con ${datos.vehNombre} desde ${datos.tramoNombre}`
+  return `${fmtRes(r.t)} en Reto Boquerón con ${datos.vehNombre} desde ${datos.tramoNombre}`
     + `${v ? `, ${v}` : ''}. ¿Me superas? ${urlJuego()}`;
 }
 
@@ -64,9 +65,12 @@ async function cargaFuentes() {
   if (!document.fonts) return;
   try {
     await Promise.all([
-      document.fonts.load(`700 120px ${FUENTE_C}`),
-      document.fonts.load(`600 48px ${FUENTE_C}`),
-      document.fonts.load(`500 32px ${FUENTE}`),
+      document.fonts.load(`italic 800 168px ${FUENTE_C}`),
+      document.fonts.load(`italic 800 58px ${FUENTE_C}`),
+      document.fonts.load(`600 36px ${FUENTE_C}`),
+      document.fonts.load(`500 36px ${FUENTE}`),
+      document.fonts.load(`600 36px ${FUENTE}`),
+      document.fonts.load(`900 34px ${FUENTE_JP}`, 'ボケロン'),
     ]);
     await document.fonts.ready;
   } catch { /* si falla, se dibuja con la fuente de respaldo */ }
@@ -77,6 +81,12 @@ function poneTexto(g, t, x, y, fuente, color, alin = 'left') {
   g.fillText(t, x, y);
 }
 const anchoTexto = (g, t, fuente) => { g.font = fuente; return g.measureText(t).width; };
+
+// Achica la letra hasta que el texto quepa en `max` píxeles.
+function pxQueCabe(g, t, fuente, px, max, min = 20) {
+  while (px > min && anchoTexto(g, t, fuente(px)) > max) px--;
+  return px;
+}
 
 function rectRedondeado(g, x, y, w, h, r) {
   g.beginPath();
@@ -106,7 +116,7 @@ function dibujaCircuito(g, datos, x0, y0, ancho, alto) {
   const n = pts.length;
 
   g.lineJoin = 'round'; g.lineCap = 'round';
-  g.strokeStyle = '#04351f'; g.lineWidth = 21;
+  g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 21;
   g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
   for (let k = 1; k < n; k++) g.lineTo(pts[k][0], pts[k][1]);
   g.closePath(); g.stroke();
@@ -125,7 +135,7 @@ function dibujaCircuito(g, datos, x0, y0, ancho, alto) {
       g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
     }
   } else {
-    g.strokeStyle = BLANCO; g.lineWidth = 11;
+    g.strokeStyle = PAPEL; g.lineWidth = 11;
     g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
     for (let k = 1; k < n; k++) g.lineTo(pts[k][0], pts[k][1]);
     g.closePath(); g.stroke();
@@ -136,14 +146,14 @@ function dibujaCircuito(g, datos, x0, y0, ancho, alto) {
   const mx = M.X(trazo.x[i0] + (trazo.x[i1] - trazo.x[i0]) * f);
   const my = M.Y(trazo.z[i0] + (trazo.z[i1] - trazo.z[i0]) * f);
   g.save(); g.translate(mx, my); g.rotate(Math.PI / 4);
-  g.fillStyle = BLANCO; g.fillRect(-15, -15, 30, 30);
-  g.fillStyle = '#0b3f28'; g.fillRect(-15, -15, 15, 15); g.fillRect(0, 0, 15, 15);
-  g.strokeStyle = '#083d26'; g.lineWidth = 3; g.strokeRect(-15, -15, 30, 30);
+  g.fillStyle = PAPEL; g.fillRect(-15, -15, 30, 30);
+  g.fillStyle = TINTA; g.fillRect(-15, -15, 15, 15); g.fillRect(0, 0, 15, 15);
+  g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 3; g.strokeRect(-15, -15, 30, 30);
   g.restore();
   const etiquetaDer = mx < x0 + ancho * .72;
   const lx = etiquetaDer ? mx + 24 : mx - 24;
   g.font = `600 30px ${FUENTE_C}`; g.textAlign = etiquetaDer ? 'left' : 'right'; g.textBaseline = 'middle';
-  g.lineWidth = 5; g.strokeStyle = VERDE_OSC; g.strokeText('Meta', lx, my - 18);
+  g.lineWidth = 5; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText('Meta', lx, my - 18);
   g.fillStyle = AMBAR; g.fillText('Meta', lx, my - 18);
 
   if (haySombra) {
@@ -152,8 +162,8 @@ function dibujaCircuito(g, datos, x0, y0, ancho, alto) {
     grad.addColorStop(0, colorRampa(0)); grad.addColorStop(.5, colorRampa(.5)); grad.addColorStop(1, colorRampa(1));
     g.fillStyle = grad; rectRedondeado(g, bx, by, bw, 14, 7); g.fill();
     g.textBaseline = 'middle';
-    poneTexto(g, 'lento', bx - 12, by + 8, `600 26px ${FUENTE}`, CLARO, 'right');
-    poneTexto(g, 'rápido', bx + bw + 12, by + 8, `600 26px ${FUENTE}`, CLARO, 'left');
+    poneTexto(g, 'lento', bx - 12, by + 8, `600 26px ${FUENTE}`, GRIS, 'right');
+    poneTexto(g, 'rápido', bx + bw + 12, by + 8, `600 26px ${FUENTE}`, GRIS, 'left');
   }
 }
 
@@ -162,64 +172,84 @@ export async function dibujaTarjeta(datos) {
   await cargaFuentes();
   const cv = document.createElement('canvas'); cv.width = ANCHO; cv.height = ALTO;
   const g = cv.getContext('2d'), r = datos.rec;
-  const fondo = g.createLinearGradient(0, 0, 0, ALTO);
-  fondo.addColorStop(0, '#0d7445'); fondo.addColorStop(1, '#074c2e');
-  g.fillStyle = fondo; g.fillRect(0, 0, ANCHO, ALTO);
-  g.strokeStyle = BLANCO; g.lineWidth = 6; rectRedondeado(g, 26, 26, ANCHO - 52, ALTO - 52, 22); g.stroke();
+  g.fillStyle = TINTA; g.fillRect(0, 0, ANCHO, ALTO);
+  const resplandor = g.createRadialGradient(ANCHO, ALTO, 0, ANCHO, ALTO, 900);
+  resplandor.addColorStop(0, '#3a170c'); resplandor.addColorStop(1, 'rgba(58,23,12,0)');
+  g.fillStyle = resplandor; g.fillRect(0, 0, ANCHO, ALTO);
+  g.fillStyle = ROJO; g.fillRect(0, 0, 14, ALTO);
 
-  // Cabecera
-  poneTexto(g, 'Boquerón', 76, 176, `700 146px ${FUENTE_C}`, BLANCO);
-  const km = (datos.largo / 1000).toFixed(2).replace('.', ',');
-  poneTexto(g, `Circuito · ${km} km`, 1004, 116, `600 34px ${FUENTE_C}`, AMBAR, 'right');
+  // Cabecera: logotipo en texto, como la portada.
+  const tieneEspaciado = 'letterSpacing' in g;
+  g.font = `italic 800 58px ${FUENTE_C}`; g.fillStyle = PAPEL; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  if (tieneEspaciado) g.letterSpacing = '17px';
+  g.fillText('RETO', 76, 118);
+  let anchoReto = g.measureText('RETO').width;
+  if (tieneEspaciado) { g.letterSpacing = '0px'; anchoReto -= 17; } // el espaciado final no cuenta
+  const altoBarra = 15, sesgo = altoBarra * Math.tan(20 * Math.PI / 180);
+  const xBarra = Math.min(540, 76 + anchoReto + 12);
+  const yBarra = 118 - 58 * .36 - altoBarra / 2;
+  g.fillStyle = ROJO;
+  g.beginPath();
+  g.moveTo(xBarra + sesgo, yBarra); g.lineTo(560, yBarra);
+  g.lineTo(560 - sesgo, yBarra + altoBarra); g.lineTo(xBarra, yBarra + altoBarra);
+  g.closePath(); g.fill();
+  const fNom = `italic 800 168px ${FUENTE_C}`;
+  poneTexto(g, 'BOQUERÓN', 76, 262, fNom, PAPEL);
+  // Kana en columna, pegada a la derecha del nombre (el nombre mide más de 600 px).
+  const xKana = Math.round(76 + anchoTexto(g, 'BOQUERÓN', fNom) + 16);
+  g.font = `900 34px ${FUENTE_JP}`; g.fillStyle = ROJO; g.textAlign = 'left'; g.textBaseline = 'top';
+  const kana = 'ボケロン';
+  for (let i = 0; i < kana.length; i++) g.fillText(kana[i], xKana, 108 + i * 36);
+  const km = `${(datos.largo / 1000).toFixed(2).replace('.', ',')} km`;
+  poneTexto(g, km, 1004, 118, `italic 800 46px ${FUENTE_C}`, PAPEL, 'right');
   const fecha = fmtFecha(r.fecha);
-  if (fecha) poneTexto(g, fecha, 1004, 164, `500 31px ${FUENTE}`, CLARO, 'right');
-  // 14 px más de aire bajo la cola de la "q" de Boquerón.
-  g.fillStyle = AMBAR; g.fillRect(76, 218, 928, 4);
+  if (fecha) poneTexto(g, fecha, 1004, 162, `500 29px ${FUENTE}`, GRIS, 'right');
 
-  // Vehículo e inicio
-  poneTexto(g, datos.vehNombre, 76, 296, `600 62px ${FUENTE_C}`, BLANCO);
-  poneTexto(g, `Inicio: ${datos.tramoNombre}`, 76, 348, `500 36px ${FUENTE}`, CLARO);
+  // Vehículo e inicio; los nombres largos se achican para no salirse.
+  const fVeh = px => `italic 800 ${px}px ${FUENTE_C}`, fIni = px => `500 ${px}px ${FUENTE}`;
+  poneTexto(g, datos.vehNombre, 76, 348, fVeh(pxQueCabe(g, datos.vehNombre, fVeh, 66, 928)), PAPEL);
+  const ini = `Inicio: ${datos.tramoNombre}`;
+  poneTexto(g, ini, 76, 398, fIni(pxQueCabe(g, ini, fIni, 36, 928)), GRIS);
 
-  // Tiempo grande con centésimas (24 px más de aire respecto a "Inicio").
+  // Tiempo grande en itálica, centésimas en naranja.
   const txt = fmtRes(r.t), coma = txt.indexOf(',');
   const entero = coma >= 0 ? txt.slice(0, coma) : txt, frac = coma >= 0 ? txt.slice(coma) : '';
   let pxE = 218, pxF = 128;
-  const fE = () => `700 ${pxE}px ${FUENTE_C}`, fF = () => `700 ${pxF}px ${FUENTE_C}`;
+  const fE = () => `italic 800 ${pxE}px ${FUENTE_C}`, fF = () => `italic 800 ${pxF}px ${FUENTE_C}`;
   const total = anchoTexto(g, entero, fE()) + anchoTexto(g, frac, fF());
   if (total > 928) { const k = 928 / total; pxE = Math.floor(pxE * k); pxF = Math.floor(pxF * k); }
-  poneTexto(g, entero, 76, 548, fE(), BLANCO);
-  if (frac) poneTexto(g, frac, 76 + anchoTexto(g, entero, fE()), 548, fF(), AMBAR);
+  poneTexto(g, entero, 76, 592, fE(), PAPEL);
+  if (frac) poneTexto(g, frac, 76 + anchoTexto(g, entero, fE()), 592, fF(), ROJO);
 
-  // Vuelta del récord, con aire bajo el tiempo y sobre las estadísticas.
+  // Vuelta del récord, en amarillo como la meta.
   const lapTxt = textoVuelta(r.vuelta);
-  if (lapTxt) {
-    poneTexto(g, lapTxt[0].toUpperCase() + lapTxt.slice(1), 76, 600, `600 36px ${FUENTE}`, AMBAR);
-  }
+  if (lapTxt) poneTexto(g, lapTxt[0].toUpperCase() + lapTxt.slice(1), 76, 638, `600 36px ${FUENTE}`, AMBAR);
 
-  // Datos: los que falten no se inventan.
+  // Datos: los que falten no se inventan; una columna por dato, sin caja.
   const filas = filasEstadisticas(r);
-  const yCaja = lapTxt ? 632 : 586;
-  let yMapa = lapTxt ? 684 : 628;
+  const yCaja = lapTxt ? 668 : 616;
+  let yMapa = lapTxt ? 668 : 616;
   if (filas.length) {
-    g.fillStyle = 'rgba(255,255,255,.09)'; rectRedondeado(g, 76, yCaja, 928, 128, 16); g.fill();
     const colW = 928 / filas.length;
     filas.forEach(([rot, val], i) => {
-      const cx = 76 + i * colW + 28;
-      if (i) { g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(76 + i * colW, yCaja + 24, 2, 82); }
-      poneTexto(g, rot.toUpperCase(), cx, yCaja + 42, `600 25px ${FUENTE}`, '#bcd6c8');
-      poneTexto(g, val, cx, yCaja + 106, `600 58px ${FUENTE_C}`, BLANCO);
+      const x0 = 76 + i * colW, cx = x0 + (i ? 26 : 0);
+      if (i) { g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(x0, yCaja + 12, 2, 96); }
+      poneTexto(g, rot, cx, yCaja + 40, `500 27px ${FUENTE}`, GRIS);
+      const fVal = px => `600 ${px}px ${FUENTE_C}`;
+      const maxVal = colW - (i ? 26 : 0) - 18;
+      poneTexto(g, val, cx, yCaja + 104, fVal(pxQueCabe(g, val, fVal, 58, maxVal, 26)), PAPEL);
     });
-    yMapa = yCaja + 168;
+    yMapa = yCaja + 142;
   }
   dibujaCircuito(g, datos, 100, yMapa, 880, 1126 - yMapa);
 
   // Pie: URL sin parámetros y crédito ODbL.
-  g.strokeStyle = 'rgba(251,250,243,.35)'; g.lineWidth = 2;
+  g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 2;
   g.beginPath(); g.moveTo(76, 1212); g.lineTo(1004, 1212); g.stroke();
   const url = urlJuego(); let pxUrl = 31;
   while (pxUrl > 18 && anchoTexto(g, url, `600 ${pxUrl}px ${FUENTE}`) > 928) pxUrl--;
-  poneTexto(g, url, 76, 1264, `600 ${pxUrl}px ${FUENTE}`, BLANCO);
-  poneTexto(g, 'Trazado © colaboradores de OpenStreetMap', 76, 1312, `500 27px ${FUENTE}`, CLARO);
+  poneTexto(g, url, 76, 1264, `600 ${pxUrl}px ${FUENTE}`, PAPEL);
+  poneTexto(g, 'Trazado © colaboradores de OpenStreetMap', 76, 1312, `500 27px ${FUENTE}`, GRIS);
   return cv;
 }
 
@@ -231,7 +261,7 @@ function estado(t) { const e = $('cEstado'); if (e) e.textContent = t; }
 function revoca() { if (urlActual) { URL.revokeObjectURL(urlActual); urlActual = null; } archivoActual = null; }
 function nombreArchivo(d) {
   const limpia = t => String(t || 'vuelta').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  return `boqueron-${limpia(d.vehId)}-${limpia(d.tramoId)}.png`;
+  return `reto-boqueron-${limpia(d.vehId)}-${limpia(d.tramoId)}.png`;
 }
 function puedeCompartir(file) {
   try {
@@ -243,7 +273,7 @@ function puedeCompartir(file) {
 async function comparte() {
   if (!archivoActual || !datosActual || typeof navigator.share !== 'function') return;
   try {
-    await navigator.share({ files: [archivoActual], title: 'Boquerón', text: textoResumen(datosActual) });
+    await navigator.share({ files: [archivoActual], title: 'Reto Boquerón', text: textoResumen(datosActual) });
     estado('Listo para compartir.');
   } catch (e) {
     if (e && e.name === 'AbortError') return; // cancelar el diálogo del sistema no es un error
