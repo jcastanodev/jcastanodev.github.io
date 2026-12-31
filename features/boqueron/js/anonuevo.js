@@ -6,7 +6,7 @@ import * as THREE from 'three';
 const DIAS_AUTO = [[11, 31], [0, 1], [0, 2], [0, 3]];        // [mes, día] en que el show arranca solo a medianoche
 const VISIBLE_HASTA = [0, 6];                                  // el botón se ve en diciembre y hasta el 6 de enero
 const S_MIRADOR = 3870;                                         // el punto más alto del circuito, en el mirador de El Tambo
-const PRE = 12, FIN = 74;                                       // segundos antes de la medianoche y duración después
+const PRE = 12, FIN = 167;                                      // segundos antes de la medianoche y duración después (2:47)
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const azar = (a, b) => a + Math.random() * (b - a);
 const elige = l => l[Math.random() * l.length | 0];
@@ -220,12 +220,18 @@ function crearSonido() {
     if (!listo()) return; let t = ac.currentTime + cuando; const b = .52;
     for (const [m, d] of MEL) { const fr = 440 * 2 ** ((m - 69) / 12); for (const [mul, a] of [[1, .07], [2, .025], [3, .012]]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = fr * mul; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(a * vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d * b * 2.2); o.connect(g); g.connect(sal); o.start(t); o.stop(t + d * b * 2.3); } t += d * b; }
   }
+  let fuente = null;
+  function cancion(buffer, desde) { // la canción que el jugador eligió en su equipo
+    para(); if (!ac || !buffer) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buffer; g.gain.value = .8 * vol; s.connect(g); g.connect(sal); s.start(0, Math.max(0, desde)); fuente = s;
+  }
+  function para() { if (fuente) { try { fuente.stop(); } catch { } fuente = null; } }
+  async function decodifica(datos) { abre(); return ac ? await ac.decodeAudioData(datos.slice(0)) : null; }
   return {
-    abre, golpe, crepita, silba, tic, melodia,
+    abre, golpe, crepita, silba, tic, melodia, cancion, para, decodifica,
     get on() { return on; }, set on(v) { on = v; if (sal) sal._g.gain.value = v ? .9 : 0; },
     set vol(v) { vol = v; },
     reanuda() { abre(); if (ac && ac.state === 'suspended') ac.resume().catch(() => { }); },
-    cierra() { if (ac) { ac.close().catch(() => { }); ac = null; } },
+    cierra() { para(); if (ac) { ac.close().catch(() => { }); ac = null; } },
   };
 }
 
@@ -237,10 +243,11 @@ function crearPantalla() {
     <div class="sfCuenta" aria-live="assertive"></div>
     <div class="sfTitulo"><small class="sfPre">Bienvenido</small><b class="sfAno"></b><em class="sfSub">Feliz año desde el Alto de Boquerón</em></div>
     <div class="sfViaje"><small>Viajando al</small><b class="sfViajeFecha"></b></div>
-    <div class="sfBotones"><button class="sfSon">Silenciar</button><button class="sfSaltar">Saltar show</button></div>`;
+    <div class="sfBotones"><button class="sfMusica">Poner mi canción</button><button class="sfSon">Silenciar</button><button class="sfSaltar">Saltar show</button></div>
+    <input class="sfArchivo" type="file" accept="audio/*" hidden>`;
   document.body.append(d);
   const q = s => d.querySelector(s);
-  return { d, flash: q('.sfFlash'), velo: q('.sfVelo'), reloj: q('.sfReloj'), fecha: q('.sfFecha'), cuenta: q('.sfCuenta'), titulo: q('.sfTitulo'), pre: q('.sfPre'), ano: q('.sfAno'), sub: q('.sfSub'), viaje: q('.sfViaje'), viajeFecha: q('.sfViajeFecha'), son: q('.sfSon'), saltar: q('.sfSaltar') };
+  return { d, flash: q('.sfFlash'), velo: q('.sfVelo'), reloj: q('.sfReloj'), fecha: q('.sfFecha'), cuenta: q('.sfCuenta'), titulo: q('.sfTitulo'), pre: q('.sfPre'), ano: q('.sfAno'), sub: q('.sfSub'), viaje: q('.sfViaje'), viajeFecha: q('.sfViajeFecha'), son: q('.sfSon'), saltar: q('.sfSaltar'), musica: q('.sfMusica'), archivo: q('.sfArchivo') };
 }
 
 /**
@@ -262,7 +269,7 @@ export function crearShow({ esc, punto, suelo, movil, pr = () => 1, alEmpezar, a
   refl.pon(sitios);
   const ctxP = { chispas: movil ? 90 : 170, estela: movil ? 90 : 200, rastro: movil ? .5 : 1, derecha: der, alEstallar: c => { flashea(c.lejos ? .12 : .32, c.col); son.golpe(c.lejos ? .9 : .35, c.lejos ? .45 : .9, c.lejos); if (c.forma === 'estrobo' || c.forma === 'sauce') son.crepita(1.1, 1.6, .05); } };
 
-  let activo = false, t = 0, mediaNoche = 0, titFinal = false, guardado = null, ultimoTic = 99, nuevo = 2027, viejo = 2026, flash = 0, flashCol = [1, 1, 1], ultimaForma = '', auto = false, siguienteSalva = 0;
+  let activo = false, t = 0, fin = FIN, mediaNoche = 0, titFinal = false, ultimaMelodia = -1e9, guardado = null, ultimoTic = 99, nuevo = 2027, viejo = 2026, flash = 0, flashCol = [1, 1, 1], ultimaForma = '', auto = false, siguienteSalva = 0;
   function flashea(f, c) { if (f > flash) { flash = f; flashCol = c; } }
   const fmtHora = s => { const x = ((s % 86400) + 86400) % 86400, H = x / 3600 | 0, m = (x / 60 | 0) % 60, ss = x % 60 | 0; return `${H % 12 || 12}:${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')} ${H < 12 ? 'a. m.' : 'p. m.'}`; };
 
@@ -290,6 +297,8 @@ export function crearShow({ esc, punto, suelo, movil, pr = () => 1, alEmpezar, a
     figs.boqueron = drones.deTexto(['RETO', 'BOQUERÓN'], A, W * 1.1);
     figs.corazon = drones.deDibujo((c, W2, H2) => { c.beginPath(); for (let i = 0; i <= 200; i++) { const a = i / 200 * Math.PI * 2, x = 16 * Math.sin(a) ** 3, y = 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a); c.lineTo(W2 / 2 + x * 5.8, H2 / 2 - y * 5.8); } c.fill(); }, A * 1.05, W);
     figs.gracias = drones.deTexto(['GRACIAS', String(viejo)], A, W);
+    figs.pereira = drones.deTexto('PEREIRA', A * .7, W * 1.1); figs.dosq = drones.deTexto(['DOS', 'QUEBRADAS'], A, W * 1.1); figs.santarosa = drones.deTexto(['SANTA', 'ROSA'], A, W);
+    figs.estrella = drones.deDibujo((c, W2, H2) => { c.beginPath(); for (let i = 0; i <= 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 40 : 98; c.lineTo(W2 / 2 + Math.cos(a) * r, H2 / 2 + Math.sin(a) * r); } c.fill(); }, A * 1.1, W);
     figs.moto = drones.deDibujo((c, W2, H2) => { // una moto de carreras de perfil, hecha de luz
       c.lineWidth = 9; c.lineCap = 'round'; c.lineJoin = 'round';
       c.beginPath(); c.arc(W2 * .27, H2 * .68, 36, 0, 7); c.stroke(); c.beginPath(); c.arc(W2 * .73, H2 * .68, 36, 0, 7); c.stroke();
@@ -307,22 +316,23 @@ export function crearShow({ esc, punto, suelo, movil, pr = () => 1, alEmpezar, a
   const bandera = (i, tt, n) => { const cols = Math.ceil(Math.sqrt(n * 2)), fil = Math.ceil(n / cols), cx = i % cols, cy = i / cols | 0, x = (cx / (cols - 1) - .5) * 300, y = (.5 - cy / Math.max(1, fil - 1)) * 160; return [x, y + Math.sin(x * .025 - tt * 3) * 12, Math.sin(x * .02 - tt * 2.4) * 18]; };
   const espiral = (i, tt, n) => { const f = i / n, a = f * Math.PI * 14 + tt * 1.4, r = 30 + f * 130; return [Math.cos(a) * r, (f - .5) * 230, Math.sin(a) * r]; };
 
+  const FIGURAS = [
+    ['feliz', 'feliz', arcoiris], ['esfera', esfera, arcoiris, 2.4], ['corazon', 'corazon', () => C.rojo], ['boqueron', 'boqueron', (i, x, y) => y > 0 ? C.rojo : C.blanco],
+    ['pereira', 'pereira', (i, x, y, tt) => arcoiris(i, x, y, tt)], ['moto', 'moto', (i, x, y) => y > 30 ? C.cian : C.blanco], ['bandera', bandera, (i, x, y) => tricolor(i, x, y - Math.sin(x * .025 - t * 3) * 12), 2.6],
+    ['dosq', 'dosq', () => C.verde], ['estrella', 'estrella', oro], ['espiral', espiral, arcoiris, 2.6], ['santarosa', 'santarosa', () => C.violeta], ['nuevo', 'nuevo', arcoiris], ['gracias', 'gracias', oro],
+  ];
   function guion(dt) {
     let nombre, fig, col, vel = 3.5;
     if (t < -10) { nombre = 'viejo'; fig = figs.viejo; col = blanco; vel = 1.6; }
     else if (t < 0) { const s = Math.ceil(-t); nombre = 'c' + s; fig = figs[Math.min(10, s)]; col = s <= 3 ? (() => C.rojo) : blanco; vel = 9; }
     else if (t < 9) { nombre = 'nuevo'; fig = figs.nuevo; col = oro; vel = 5; }
-    else if (t < 16) { nombre = 'feliz'; fig = figs.feliz; col = arcoiris; }
-    else if (t < 23) { nombre = 'esfera'; fig = esfera; col = arcoiris; vel = 2.4; }
-    else if (t < 30) { nombre = 'corazon'; fig = figs.corazon; col = () => C.rojo; }
-    else if (t < 37) { nombre = 'boqueron'; fig = figs.boqueron; col = (i, x, y) => y > 0 ? C.rojo : C.blanco; }
-    else if (t < 44) { nombre = 'moto'; fig = figs.moto; col = (i, x, y) => y > 30 ? C.cian : C.blanco; }
-    else if (t < 52) { nombre = 'bandera'; fig = bandera; col = (i, x, y) => tricolor(i, x, y - Math.sin(x * .025 - t * 3) * 12); vel = 2.6; }
-    else if (t < 59) { nombre = 'gracias'; fig = figs.gracias; col = oro; }
-    else if (t < 66) { nombre = 'espiral'; fig = espiral; col = arcoiris; vel = 2.6; }
+    else if (t < fin - 11) { // las figuras se turnan cada 7,5 s hasta el final, dure lo que dure el show
+      const k = Math.floor((t - 9) / 7.5), f = FIGURAS[Math.min(k, FIGURAS.length - 1) === k ? k : (k - FIGURAS.length) % (FIGURAS.length - 1) + 1];
+      nombre = f[0] + k; fig = typeof f[1] === 'string' ? figs[f[1]] : f[1]; col = f[2]; vel = f[3] || 3.5;
+    }
     else { nombre = 'final'; fig = figs.nuevo; col = oro; vel = 4; }
     if (nombre !== ultimaForma) { ultimaForma = nombre; drones.forma(fig, col, vel); }
-    const brillo = suave((t + PRE + 1) / 2) * (1 - suave((t - FIN + 2.5) / 2.5));
+    const brillo = suave((t + PRE + 1) / 2) * (1 - suave((t - fin + 2.5) / 2.5));
     drones.paso(dt, t, CENTRO_DRONES, der, arriba, fondoDrones, brillo);
 
     // pólvora: velas en la cuenta, gran salva a medianoche, oleadas y final
@@ -330,13 +340,13 @@ export function crearShow({ esc, punto, suelo, movil, pr = () => 1, alEmpezar, a
       if (t < -3) { siguienteSalva = t + azar(1.6, 2.6); if (t > -10) lanza('peonia', elige([C.blanco, C.plata]), null, { R: 60, alto: M.y + azar(20, 80) }); }
       else if (t < 0) { siguienteSalva = 0; }
       else if (t < 1) { salva(movil ? 9 : 14, ['peonia', 'crisantemo', 'mezcla', 'anillo', 'doble'], { en: .5, fuse: 1.1 }); salva(4, ['sauce'], { en: .8, fuse: 1.4, alto: M.y + 250 }); salva(5, FORMAS, { lejos: true, en: 2 }); siguienteSalva = 2; }
-      else if (t < 60) { const fuerte = (t % 15) > 11; siguienteSalva = t + (fuerte ? azar(.2, .4) : azar(.45, .9)); lanza(elige(FORMAS), elige(PALETA)); if (Math.random() < .35) lanza(elige(FORMAS), elige(PALETA), null, { lejos: true }); if (t > 26 && t < 30 && Math.random() < .5) lanza('corazon', C.rosa, null, { R: 90 }); }
-      else if (t < 70) { siguienteSalva = t + azar(.12, .28); lanza(elige(FORMAS), elige(PALETA)); if (Math.random() < .5) lanza(elige(['sauce', 'estrobo', 'crisantemo']), elige(PALETA)); if (Math.random() < .3) lanza(elige(FORMAS), elige(PALETA), null, { lejos: true }); }
+      else if (t < fin - 14) { const fuerte = (t % 15) > 11; siguienteSalva = t + (fuerte ? azar(.2, .4) : azar(.45, .9)); lanza(elige(FORMAS), elige(PALETA)); if (Math.random() < .35) lanza(elige(FORMAS), elige(PALETA), null, { lejos: true }); if (ultimaForma.startsWith('corazon') && Math.random() < .5) lanza('corazon', C.rosa, null, { R: 90 }); }
+      else if (t < fin - 4) { siguienteSalva = t + azar(.12, .28); lanza(elige(FORMAS), elige(PALETA)); if (Math.random() < .5) lanza(elige(['sauce', 'estrobo', 'crisantemo']), elige(PALETA)); if (Math.random() < .3) lanza(elige(FORMAS), elige(PALETA), null, { lejos: true }); }
       else siguienteSalva = 1e9;
     }
     for (let i = pendientes.length - 1; i >= 0; i--) if (t >= pendientes[i].t) { const p = pendientes.splice(i, 1)[0]; p.f(); }
     polvora.paso(dt, ctxP);
-    refl.paso(t, t < 0 ? suave((t + 8) / 4) * .5 : (1 - suave((t - FIN + 4) / 3)));
+    refl.paso(t, t < 0 ? suave((t + 8) / 4) * .5 : (1 - suave((t - fin + 4) / 3)));
   }
 
   // ---- cámara: tomas encadenadas con transición suave
@@ -344,7 +354,7 @@ export function crearShow({ esc, punto, suelo, movil, pr = () => 1, alEmpezar, a
   // detrás del vehículo parqueado en el mirador, mirando hacia donde está `objetivo`
   const VEH = punto(S_MIRADOR - 3, ladoValle * 3.1, 0);
   const detras = (objetivo, atras, h) => { const d = tmp2.subVectors(objetivo, VEH).setY(0).normalize(); const p = VEH.clone().addScaledVector(d, -atras); p.y = Math.max(VEH.y, alto(p.x, p.z, VEH.y)) + h; return p; };
-  const TOMAS = [
+  const TOMAS_BASE = [
     { t: -PRE, pos: () => detras(CENTRO_DRONES, 9, 2.4), mir: () => CENTRO_DRONES.clone().setY(CENTRO_DRONES.y - 55), fov: 46 },
     { t: -1.5, pos: () => detras(CENTRO_DRONES, 7, 3.2), mir: () => CENTRO_DRONES.clone().setY(CENTRO_DRONES.y - 10), fov: 58 },
     { t: 8, pos: () => M.clone().addScaledVector(mira, -30).setY(M.y + 45), mir: () => zona(1500, 0, 0).setY(M.y + 230), fov: 64 },
@@ -353,6 +363,13 @@ export function crearShow({ esc, punto, suelo, movil, pr = () => 1, alEmpezar, a
     { t: 48, pos: () => detras(CENTRO_DRONES, 6.5, 1.8).addScaledVector(der, -3), mir: () => CENTRO_DRONES.clone().setY(CENTRO_DRONES.y - 20), fov: 60 },
     { t: 58, pos: () => M.clone().addScaledVector(mira, -55).setY(M.y + 30), mir: () => zona(1300, 0, 0).setY(M.y + 240), fov: 70 },
   ];
+  // las tomas del medio se repiten cada 13 s hasta la toma final, 16 s antes de terminar
+  let TOMAS = TOMAS_BASE;
+  function armaTomas() {
+    const [a, b, c, d, e, f, g] = TOMAS_BASE, ciclo = [d, e, f, c], L = [a, b, c];
+    for (let tt = 18, i = 0; tt < fin - 18; tt += 13, i++) L.push({ ...ciclo[i % 4], t: tt });
+    L.push({ ...g, t: fin - 16 }); TOMAS = L;
+  }
     function toma(tt, pos, mir) {
     let i = 0; while (i < TOMAS.length - 1 && tt >= TOMAS[i + 1].t) i++;
     const A = TOMAS[i], B = TOMAS[i + 1], dur = B ? B.t - A.t : 20, f = (tt - A.t) / dur;
@@ -363,11 +380,26 @@ export function crearShow({ esc, punto, suelo, movil, pr = () => 1, alEmpezar, a
     return fov;
   }
 
+  // ---- canción propia: el jugador la elige en su equipo y se guarda solo en este navegador
+  let cancion = null; // { buffer, nombre }
+  const BD = 'boqueron-show', abreBD = () => new Promise((ok, no) => { const q = indexedDB.open(BD, 1); q.onupgradeneeded = () => q.result.createObjectStore('cancion'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+  const guardaBD = async v => { try { const d = await abreBD(); d.transaction('cancion', 'readwrite').objectStore('cancion').put(v, 'una'); } catch { } };
+  const leeBD = async () => { try { const d = await abreBD(); return await new Promise(ok => { const q = d.transaction('cancion').objectStore('cancion').get('una'); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); }); } catch { return null; } };
+  async function ponCancion(datos, nombre) {
+    try { const buffer = await son.decodifica(datos); if (!buffer) return false; cancion = { buffer, nombre }; pinMusica(); if (activo) { fin = Math.max(30, buffer.duration + 1.5); armaTomas(); if (t >= 0) son.cancion(buffer, t); } return true; } catch { return false; }
+  }
+  const pinMusica = () => { ui.musica.textContent = cancion ? 'Quitar mi canción' : 'Poner mi canción'; ui.musica.title = cancion ? cancion.nombre : 'Elige un archivo de audio de tu equipo; no se sube a ningún lado'; };
+  ui.musica.addEventListener('click', e => { e.currentTarget.blur(); if (cancion) { cancion = null; son.para(); guardaBD(null); pinMusica(); if (activo) { fin = Math.max(t + 20, FIN); armaTomas(); } } else ui.archivo.click(); });
+  ui.archivo.addEventListener('change', async () => { const f = ui.archivo.files[0]; ui.archivo.value = ''; if (!f) return; const datos = await f.arrayBuffer(); if (await ponCancion(datos, f.name)) guardaBD({ datos, nombre: f.name }); });
+  leeBD().then(v => { if (v?.datos) { cancion = { pendiente: v }; pinMusica(); } });
+  async function preparaCancion() { if (cancion?.pendiente) { const v = cancion.pendiente; cancion = null; await ponCancion(v.datos, v.nombre); } }
+
   function iniciar({ automatico = false, segHastaMedianoche = PRE } = {}) {
     if (activo) return;
     const ahora = new Date(); ({ viejo, nuevo } = anos(ahora)); if (automatico) { viejo = ahora.getMonth() === 11 ? ahora.getFullYear() : ahora.getFullYear() - 1; nuevo = viejo + 1; }
     auto = automatico; prepara(); activo = true; t = -segHastaMedianoche; mediaNoche = Date.now() + segHastaMedianoche * 1000; titFinal = false; ultimoTic = 99; ultimaForma = ''; siguienteSalva = -1e9; pendientes.length = 0; flash = 0;
-    son.abre(); son.reanuda(); ui.son.textContent = son.on ? 'Silenciar' : 'Sonido';
+    son.abre(); son.reanuda(); ui.son.textContent = son.on ? 'Silenciar' : 'Sonido'; ultimaMelodia = -1e9;
+    fin = cancion?.buffer ? Math.max(30, cancion.buffer.duration + 1.5) : FIN; armaTomas(); preparaCancion().then(() => { if (activo && cancion?.buffer) { fin = Math.max(30, cancion.buffer.duration + 1.5); armaTomas(); if (t >= 0) son.cancion(cancion.buffer, t); } });
     G.visible = true; polvora.limpia(); drones.coloca(CENTRO_DRONES, der, arriba, fondoDrones);
     ui.d.hidden = false; ui.titulo.classList.remove('ve'); ui.cuenta.textContent = ''; ui.fecha.textContent = `31 de diciembre de ${viejo}`;
     ui.viajeFecha.textContent = `31 de diciembre de ${viejo}, 11:59 p. m.`; ui.viaje.classList.toggle('ve', !automatico); ui.velo.style.opacity = automatico ? 0 : 1;
@@ -375,7 +407,7 @@ export function crearShow({ esc, punto, suelo, movil, pr = () => 1, alEmpezar, a
     guardado = alEmpezar?.() || null;
   }
   function terminar() {
-    if (!activo) return; activo = false; G.visible = false; polvora.limpia(); drones.apaga(); refl.paso(0, 0);
+    if (!activo) return; activo = false; son.para(); G.visible = false; polvora.limpia(); drones.apaga(); refl.paso(0, 0);
     ui.d.hidden = true; ui.titulo.classList.remove('ve'); ui.viaje.classList.remove('ve'); document.body.classList.remove('enShow');
     alTerminar?.(guardado); guardado = null;
   }
@@ -394,23 +426,24 @@ export function crearShow({ esc, punto, suelo, movil, pr = () => 1, alEmpezar, a
   }
 
   return {
-    get activo() { return activo; }, get t() { return t; }, iniciar, terminar, vigila,
+    get activo() { return activo; }, get t() { return t; }, get fin() { return fin; }, iniciar, terminar, vigila, ponCancion,
     set volumen(v) { son.vol = v; }, get sonido() { return son.on; }, set sonido(v) { son.on = v; ui.son.textContent = v ? 'Silenciar' : 'Sonido'; },
     paso(dt) {
       if (!activo) return;
       // la medianoche automática sigue al reloj real; el viaje con el botón cuenta desde que se pulsa
       if (auto) { const n = (Date.now() - mediaNoche) / 1000; dt = Math.min(.1, Math.max(0, n - t)); t = Math.max(n, -PRE); } else t += dt;
-      const intro = auto ? 0 : 1 - suave((t + PRE - .9) / 1.1); ui.velo.style.opacity = Math.max(intro, suave((t - FIN + 1.2) / 1.2)).toFixed(3);
+      const intro = auto ? 0 : 1 - suave((t + PRE - .9) / 1.1); ui.velo.style.opacity = Math.max(intro, suave((t - fin + 1.2) / 1.2)).toFixed(3);
       if (!auto) ui.viaje.classList.toggle('ve', t < -PRE + 2.1);
       const seg = 86400 + t; ui.reloj.textContent = fmtHora(seg); ui.fecha.textContent = t < 0 ? `31 de diciembre de ${viejo}` : `1 de enero de ${nuevo}`;
       const s = Math.ceil(-t);
       if (t < 0 && t >= -10) { if (s !== ultimoTic) { ultimoTic = s; son.tic(false); ui.cuenta.textContent = s; ui.cuenta.classList.remove('late'); void ui.cuenta.offsetWidth; ui.cuenta.classList.add('late'); } }
-      else if (t >= 0 && ultimoTic !== 0) { ultimoTic = 0; son.tic(true); ui.cuenta.textContent = ''; ui.pre.textContent = 'Bienvenido'; ui.ano.textContent = nuevo; ui.sub.textContent = 'Feliz año desde el Alto de Boquerón'; ui.titulo.classList.add('ve'); flashea(.6, C.oro); son.melodia(3); }
-      if (t > 7 && t < FIN - 8 && ui.titulo.classList.contains('ve')) ui.titulo.classList.remove('ve');
-      if (t > FIN - 8 && !titFinal) { titFinal = true; ui.pre.textContent = `Adiós ${viejo}`; ui.ano.textContent = nuevo; ui.sub.textContent = 'Gracias por correr en Boquerón'; ui.titulo.classList.add('ve'); }
+      else if (t >= 0 && ultimoTic !== 0) { ultimoTic = 0; son.tic(true); ui.cuenta.textContent = ''; ui.pre.textContent = 'Bienvenido'; ui.ano.textContent = nuevo; ui.sub.textContent = 'Feliz año desde el Alto de Boquerón'; ui.titulo.classList.add('ve'); flashea(.6, C.oro); if (cancion?.buffer) son.cancion(cancion.buffer, t); else { son.melodia(3); ultimaMelodia = t; } }
+      if (!cancion?.buffer && t > 0 && t - ultimaMelodia > 48 && t < fin - 20) { ultimaMelodia = t; son.melodia(0); }
+      if (t > 7 && t < fin - 8 && ui.titulo.classList.contains('ve')) ui.titulo.classList.remove('ve');
+      if (t > fin - 8 && !titFinal) { titFinal = true; ui.pre.textContent = `Adiós ${viejo}`; ui.ano.textContent = nuevo; ui.sub.textContent = 'Gracias por correr en Boquerón'; ui.titulo.classList.add('ve'); }
       guion(dt);
       flash = Math.max(0, flash - dt * 1.6); ui.flash.style.opacity = flash.toFixed(3); ui.flash.style.background = `radial-gradient(ellipse at 40% 35%, rgba(${flashCol.map(v => Math.round(v * 255)).join(',')},.55), transparent 70%)`;
-      if (t >= FIN) terminar();
+      if (t >= fin) terminar();
     },
     /** Mueve la cámara; devuelve el campo de visión. */
     camara(dt, cam, mir) {

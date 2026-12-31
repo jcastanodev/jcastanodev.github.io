@@ -2,6 +2,14 @@
 // Cómo agregar una: sección "Versiones y notas" del README.
 export const VERSIONES = [
   {
+    version: '0.9.0', fecha: '2026-12-31T16:27:48-05:00', titulo: 'Un show más largo y con tu música',
+    resumen: 'El show de año nuevo dura casi tres minutos y puedes ponerle la canción que quieras desde tu equipo.',
+    cambios: [
+      { texto: 'El show de año nuevo dura ahora 2 minutos y 47 segundos, con más figuras de drones: Pereira, Dosquebradas, Santa Rosa, una estrella y el 2027 de colores, y más pólvora hasta el gran final.', capturas: [{ archivo: 'cancion.webp', alt: 'Corazones de pólvora y de drones sobre el valle, con los botones Quitar mi canción, Silenciar y Saltar show' }] },
+      { texto: 'Nuevo botón Poner mi canción en la pantalla del show: eliges un audio de tu equipo y suena justo al terminar la cuenta regresiva. El show dura lo que dura la canción. El archivo no se sube a ningún lado y se recuerda en este navegador para la medianoche; Quitar mi canción vuelve a la cajita de música.' },
+    ],
+  },
+  {
     version: '0.8.0', fecha: '2026-12-31T15:54:35-05:00', titulo: 'Viaja al fin del año',
     resumen: 'Un botón te lleva a las 11:59 p. m. del 31 de diciembre para ver el año nuevo desde el Alto de Boquerón: cuenta regresiva, drones, pólvora y reflectores sobre Pereira y Dosquebradas.',
     cambios: [
